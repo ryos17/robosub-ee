@@ -28,7 +28,12 @@
     "equivalence_files": []
   },
   "erc": {
-    "erc_exclusions": [],
+    "erc_exclusions": [
+      [
+        "pin_not_connected|1955800|1206500|a82187d2-6ec6-4aca-93a8-7871399a853b|00000000-0000-0000-0000-000000000000|/d002f4c5-a1e1-4686-b0cc-4c57ed9dc99e|/d002f4c5-a1e1-4686-b0cc-4c57ed9dc99e|",
+        ""
+      ]
+    ],
     "meta": {
       "version": 0
     },
@@ -430,7 +435,7 @@
         "uuid": "d002f4c5-a1e1-4686-b0cc-4c57ed9dc99e"
       }
     ],
-    "used_designators": "U1-2",
+    "used_designators": "#FLG1-2,#PWR1-10,J1-5,TP1-10,U1-2",
     "variants": []
   },
   "sheets": [
