@@ -279,8 +279,8 @@ depth {hv('pool_depth_m', ' m')}  operators ______  amp knob position (taped) __
 ## Level setting (once, before take 1; the knob is never touched again)
 
 1. `python scripts/run_session.py levels --session-dir <this dir> --target-sl-db 160 --brick-v <brick V>`
-   prints the tone Vrms that puts speech at the target (about 2.0 Vrms speech-active for 160 dB
-   re 1 uPa @ 1 m, 0.63 Vrms for 150 dB) and the PREDICTED peak drive at that setting; on a
+   prints the tone Vrms that puts speech at the target (about 2.5 Vrms at the amplifier, 2.0 Vrms at the
+   projector through the AC205C, for 160 dB re 1 uPa @ 1 m; 0.8 Vrms for 150 dB) and the PREDICTED peak drive at that setting; on a
    peak-vs-brick warning lower `--target-sl-db` (desk, before the day).
 2. `python scripts/run_session.py tone --session-dir <this dir>` plays the 1 kHz tone; raise the knob
    from minimum ONLY until the DMM reads that Vrms; tape the knob. Hard cap 20 Vrms on the LL916.
@@ -406,6 +406,10 @@ def cmd_levels(a: argparse.Namespace) -> int:
     and 20 Vrms checks run before the day too. The 160 dB ceiling applies to the speech-type
     files only; ``sweeps.wav`` (sine sweeps, about 3 dB above the speech active RMS) is reported
     on its own line and checked only against the 20 Vrms cap and the brick voltage.
+
+    The DMM reads the amplifier terminals; the AC205C steps the voltage down by ``--xfmr-ratio``
+    (default 20/25) before the projector, so the source level and the 20 Vrms cap use the
+    projector-side voltage and the brick check uses the amplifier-side peak.
     """
     meta, plan, cmap = _load_session(a.session_dir)
     bench = _bench(meta)
@@ -420,15 +424,19 @@ def cmd_levels(a: argparse.Namespace) -> int:
         del x
     speech_active = [lv["active_rms_dBFS"] for f, lv in levels.items() if f != SWEEPS_FILE]
     max_active = max(speech_active) if speech_active else -np.inf
+    xr = a.xfmr_ratio
+    if not xr > 0:
+        raise SystemExit("--xfmr-ratio must be > 0")
     out = {"time": _now(), "tone_vrms": a.tone_vrms, "brick_v": a.brick_v, "target_sl_db": a.target_sl_db,
-           "vrms_at_0dbfs": a.vrms_at_0dbfs, "amp_gain_db": a.amp_gain_db}
+           "xfmr_ratio": xr, "vrms_at_0dbfs": a.vrms_at_0dbfs, "amp_gain_db": a.amp_gain_db}
     warn = []
     tv = None
     if tone is not None and np.isfinite(max_active):
-        tv = ss.tone_target_vrms(a.target_sl_db, max_active, tone["rms_dBFS"])
+        tv = ss.tone_target_vrms(a.target_sl_db, max_active, tone["rms_dBFS"], xfmr_ratio=xr)
         out["tone_target_vrms"] = round(tv, 3)
-        if tv > ss.LL916_MAX_VRMS:
-            warn.append(f"the tone target {tv:.1f} Vrms is above the LL916 {ss.LL916_MAX_VRMS:g} Vrms cap")
+        if tv * xr > ss.LL916_MAX_VRMS:
+            warn.append(f"the tone target {tv:.1f} Vrms ({tv * xr:.1f} Vrms at the projector) is above the "
+                        f"LL916 {ss.LL916_MAX_VRMS:g} Vrms cap")
     if a.tone_vrms is not None:
         basis, tone_v = f"measured tone {a.tone_vrms:g} Vrms", a.tone_vrms
     elif tv is not None:
@@ -443,14 +451,15 @@ def cmd_levels(a: argparse.Namespace) -> int:
                "crest_dB": round(lv["peak_dBFS"] - lv["active_rms_dBFS"], 1)}
         d = None
         if tone_v is not None:
-            d = ss.tone_drive(lv["active_rms_dBFS"], lv["peak_dBFS"], tone_v, tone["rms_dBFS"])
+            d = ss.tone_drive(lv["active_rms_dBFS"], lv["peak_dBFS"], tone_v, tone["rms_dBFS"], xfmr_ratio=xr)
         elif a.vrms_at_0dbfs and a.amp_gain_db is not None:
-            d = ss.drive_estimate(lv["active_rms_dBFS"], a.vrms_at_0dbfs, a.amp_gain_db, peak_dbfs=lv["peak_dBFS"])
+            d = ss.drive_estimate(lv["active_rms_dBFS"], a.vrms_at_0dbfs, a.amp_gain_db, peak_dbfs=lv["peak_dBFS"],
+                                  xfmr_ratio=xr)
         if d is not None:
             row.update({k: round(v, 2) for k, v in d.items()})
             kind = "sweeps" if f == SWEEPS_FILE else "speech"
             sl, v = worst[kind]
-            worst[kind] = (max(sl, d["SL_est_dB"]), max(v, d["drive_vrms"]))
+            worst[kind] = (max(sl, d["SL_est_dB"]), max(v, d["speaker_vrms"]))
             if d["drive_peak_v"] > worst_pk:
                 worst_pk, worst_pk_file = d["drive_peak_v"], f
         rows.append(row)
@@ -461,24 +470,26 @@ def cmd_levels(a: argparse.Namespace) -> int:
         print(f"set the 1 kHz tone to {tv:.2f} Vrms for {a.target_sl_db:g} dB re 1 uPa @ 1 m nominal speech-active SL "
               f"(loudest speech file active RMS {max_active:.1f} dBFS, tone {tone['rms_dBFS']:.1f} dBFS)")
     if basis:
-        print(f"drive below: {basis}")
+        print(f"drive below: {basis}; drive_vrms/drive_peak_v at the amplifier, speaker_vrms = "
+              f"{xr:g} x drive_vrms at the projector (AC205C)")
     sl, v = worst["speech"]
     if np.isfinite(sl):
         print(f"speech files: highest nominal SL {sl:.1f} dB re 1 uPa @ 1 m (target 150-160; nobody in the water "
-              f"while transmitting; any person in the water: RL <= {ss.RL_LIMIT_DB:.0f} dB); drive {v:.2f} Vrms active")
+              f"while transmitting; any person in the water: RL <= {ss.RL_LIMIT_DB:.0f} dB); "
+              f"projector drive {v:.2f} Vrms active")
         if sl > 160 + 0.05:
             warn.append(f"speech SL {sl:.1f} dB is above the 160 dB plan ceiling; turn the knob down")
     sl_sw, v_sw = worst["sweeps"]
     if np.isfinite(sl_sw):
         print(f"sweeps.wav (sine sweeps; not held to the 160 dB speech ceiling): nominal SL {sl_sw:.1f} dB, "
-              f"drive {v_sw:.2f} Vrms")
+              f"projector drive {v_sw:.2f} Vrms")
     if worst_pk_file is not None:
-        print(f"peak drive {worst_pk:.1f} V ({worst_pk_file})" + (
+        print(f"peak drive at the amplifier {worst_pk:.1f} V ({worst_pk_file})" + (
             f"; limit {ss.PEAK_SUPPLY_FRACTION:g} x {a.brick_v:g} V brick = {ss.PEAK_SUPPLY_FRACTION * a.brick_v:.1f} V"
             if a.brick_v else "; pass --brick-v to check it against the amplifier supply"))
         vmax = max(v, v_sw)
         if vmax > ss.LL916_MAX_VRMS:
-            warn.append(f"drive {vmax:.1f} Vrms is above the LL916 {ss.LL916_MAX_VRMS:g} Vrms cap")
+            warn.append(f"projector drive {vmax:.1f} Vrms is above the LL916 {ss.LL916_MAX_VRMS:g} Vrms cap")
         if a.brick_v:
             lim = ss.PEAK_SUPPLY_FRACTION * a.brick_v
             if worst_pk > lim:
@@ -903,6 +914,9 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p.add_argument("--tone-vrms", type=float, default=None, help="DMM reading of the 1 kHz tone (pool plan)")
     p.add_argument("--target-sl-db", type=float, default=160.0, help="speech-active nominal SL to dial in")
     p.add_argument("--brick-v", type=float, default=None, help="amplifier DC supply voltage (peak headroom check)")
+    p.add_argument("--xfmr-ratio", type=float, default=ss.AC205C_RATIO,
+                   help="transformer box voltage ratio, projector side / amplifier side (AC205C: 20/25 = 0.8; "
+                        "1 if the DMM reads the projector side)")
     p.add_argument("--vrms-at-0dbfs", type=float, default=None,
                    help="legacy: interface output Vrms for a full-scale (0 dBFS peak) sine")
     p.add_argument("--amp-gain-db", type=float, default=None, help="legacy: amplifier voltage gain (dB)")

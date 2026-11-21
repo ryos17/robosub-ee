@@ -337,6 +337,38 @@ def test_tone_and_drive_agree():
     assert ss.tone_target_vrms(160, -23.0, -26.0) == pytest.approx(2.0 * 10 ** (-3 / 20), rel=1e-6)
 
 
+def test_xfmr_ratio():
+    """The DMM reads the amplifier side; the AC205C (25 -> 20 Vrms) feeds the projector 0.8 of it."""
+    r = ss.AC205C_RATIO
+    assert r == pytest.approx(0.8)
+    # 160 dB needs 2.0 Vrms at the projector, so 2.5 Vrms at the amplifier
+    assert ss.tone_target_vrms(160, -26.0, -26.0, xfmr_ratio=r) == pytest.approx(2.5, rel=1e-6)
+    d = ss.tone_drive(-26.0, -10.0, 2.5, -26.0, xfmr_ratio=r)
+    assert d["drive_vrms"] == pytest.approx(2.5) and d["speaker_vrms"] == pytest.approx(2.0)
+    assert d["SL_est_dB"] == pytest.approx(160.0, abs=1e-9)
+    assert d["drive_peak_v"] == pytest.approx(2.5 * 10 ** (16 / 20))  # peak stays amplifier side
+    # without the ratio the same reading overstates the SL by 20 log10(1.25) = 1.94 dB
+    assert ss.tone_drive(-26.0, -10.0, 2.5, -26.0)["SL_est_dB"] - d["SL_est_dB"] == pytest.approx(1.938, abs=1e-3)
+    e = ss.drive_estimate(-26.0, 2.5, 0.0, xfmr_ratio=r)
+    assert e["speaker_vrms"] == pytest.approx(0.8 * e["drive_vrms"])
+
+
+def test_levels_cli_xfmr_ratio(pool_bench, tmp_path):
+    """The CLI defaults to the AC205C ratio: the tone target is 1/0.8 of the ratio-1 target."""
+    sdir = tmp_path / "sess"
+    rs = _plan(pool_bench, sdir)
+    assert rs.main(["levels", "--session-dir", str(sdir), "--target-sl-db", "160", "--xfmr-ratio", "1"]) == 0
+    tv1 = json.loads((sdir / "levels.json").read_text())["tone_target_vrms"]
+    assert rs.main(["levels", "--session-dir", str(sdir), "--target-sl-db", "160"]) == 0
+    lv = json.loads((sdir / "levels.json").read_text())
+    assert lv["xfmr_ratio"] == pytest.approx(0.8)
+    assert lv["tone_target_vrms"] == pytest.approx(tv1 / 0.8, rel=2e-3)
+    f = next(r for r in lv["files"] if r["file"] == "pilot.wav")
+    assert f["speaker_vrms"] == pytest.approx(0.8 * f["drive_vrms"], rel=1e-2)
+    with pytest.raises(SystemExit):
+        rs.main(["levels", "--session-dir", str(sdir), "--xfmr-ratio", "0"])
+
+
 def test_levels_cli_tone(pool_bench, tmp_path, capsys):
     sdir = tmp_path / "sess"
     rs = _plan(pool_bench, sdir)

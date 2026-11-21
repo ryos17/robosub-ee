@@ -57,6 +57,9 @@ LL916_MAX_VRMS = 20.0
 RL_LIMIT_DB = 150.0
 #: sample RMS of a full-scale (peak 1.0) sine, dBFS: 20 log10(1/sqrt 2) = -3.01
 SINE_RMS_DBFS = 20.0 * float(np.log10(np.sqrt(0.5)))
+#: AC205C transformer box voltage ratio, projector side / amplifier side (25 Vrms in -> 20 Vrms out,
+#: Lubell). The DMM reads the amplifier side; the LL916 SL and its 20 Vrms cap are projector side.
+AC205C_RATIO = 20.0 / 25.0
 #: peak drive must stay under this fraction of the amplifier's DC supply (bridged TPA3255 headroom)
 PEAK_SUPPLY_FRACTION = 0.9
 EXTRA_NOISE = ("quiet_pool", "thruster", "bubbles_splashing", "pumps")
@@ -550,7 +553,8 @@ def sl_from_vrms(v: float, sl_at_20vrms: float = LL916_SL_DB_AT_20VRMS) -> float
 
 
 def drive_estimate(rms_dbfs: float, vrms_at_0dbfs: float, amp_gain_db: float,
-                   sl_at_20vrms: float = LL916_SL_DB_AT_20VRMS, peak_dbfs: float | None = None) -> dict[str, float]:
+                   sl_at_20vrms: float = LL916_SL_DB_AT_20VRMS, peak_dbfs: float | None = None,
+                   xfmr_ratio: float = 1.0) -> dict[str, float]:
     """Projector drive (Vrms) and nominal source level for a digital (sample) RMS level.
 
     ``vrms_at_0dbfs`` is the playback interface's output Vrms for a full-scale 0 dBFS sine
@@ -559,33 +563,39 @@ def drive_estimate(rms_dbfs: float, vrms_at_0dbfs: float, amp_gain_db: float,
     therefore drives ``vrms_at_0dbfs * 10^((rms_dbfs - SINE_RMS_DBFS + gain) / 20)``
     (fix 2026-11-19: this was 3.01 dB low). With ``peak_dbfs`` the peak drive voltage
     ``drive_peak_v`` is added. The source level uses the projector's nominal 1 kHz
-    sensitivity, so it is an uncalibrated estimate.
+    sensitivity, so it is an uncalibrated estimate. ``xfmr_ratio`` (see `tone_drive`) maps the
+    amplifier-side drive to the projector-side ``speaker_vrms`` that sets the source level.
     """
     k = vrms_at_0dbfs * 10 ** ((amp_gain_db - SINE_RMS_DBFS) / 20)  # volts per unit sample (RMS = RMS)
     v = k * 10 ** (rms_dbfs / 20)
-    out = {"drive_vrms": v, "SL_est_dB": sl_from_vrms(v, sl_at_20vrms)}
+    out = {"drive_vrms": v, "speaker_vrms": v * xfmr_ratio, "SL_est_dB": sl_from_vrms(v * xfmr_ratio, sl_at_20vrms)}
     if peak_dbfs is not None:
         out["drive_peak_v"] = k * 10 ** (peak_dbfs / 20)
     return out
 
 
 def tone_drive(rms_dbfs: float, peak_dbfs: float, tone_vrms: float, tone_rms_dbfs: float,
-               sl_at_20vrms: float = LL916_SL_DB_AT_20VRMS) -> dict[str, float]:
+               sl_at_20vrms: float = LL916_SL_DB_AT_20VRMS, xfmr_ratio: float = 1.0) -> dict[str, float]:
     """Drive of a file from the measured Vrms of the level tone (``tone_1k.wav``, sample RMS ``tone_rms_dbfs``).
 
     The chain is linear, so volts per unit sample is ``tone_vrms / 10^(tone_rms_dbfs / 20)``; a file
     of active sample RMS ``rms_dbfs`` drives that times its RMS, and its sample peak maps to the peak
     drive voltage ``drive_peak_v`` (compare with the amplifier supply: `PEAK_SUPPLY_FRACTION`).
+    ``tone_vrms``, ``drive_vrms`` and ``drive_peak_v`` are amplifier side (where the DMM reads);
+    ``speaker_vrms = xfmr_ratio * drive_vrms`` is the projector side (`AC205C_RATIO` through the
+    transformer box) and sets the source level and the 20 Vrms cap.
     """
     k = tone_vrms / 10 ** (tone_rms_dbfs / 20)
     v = k * 10 ** (rms_dbfs / 20)
-    return {"drive_vrms": v, "drive_peak_v": k * 10 ** (peak_dbfs / 20), "SL_est_dB": sl_from_vrms(v, sl_at_20vrms)}
+    return {"drive_vrms": v, "drive_peak_v": k * 10 ** (peak_dbfs / 20), "speaker_vrms": v * xfmr_ratio,
+            "SL_est_dB": sl_from_vrms(v * xfmr_ratio, sl_at_20vrms)}
 
 
 def tone_target_vrms(target_sl_db: float, speech_active_rms_dbfs: float, tone_rms_dbfs: float,
-                     sl_at_20vrms: float = LL916_SL_DB_AT_20VRMS) -> float:
-    """Tone Vrms to dial in so that speech at ``speech_active_rms_dbfs`` reaches ``target_sl_db`` (nominal)."""
-    v_speech = 20.0 * 10 ** ((target_sl_db - sl_at_20vrms) / 20)
+                     sl_at_20vrms: float = LL916_SL_DB_AT_20VRMS, xfmr_ratio: float = 1.0) -> float:
+    """Tone Vrms to dial in (amplifier side, where the DMM reads) so that speech at
+    ``speech_active_rms_dbfs`` reaches ``target_sl_db`` (nominal); see `tone_drive` for ``xfmr_ratio``."""
+    v_speech = 20.0 * 10 ** ((target_sl_db - sl_at_20vrms) / 20) / xfmr_ratio
     return float(v_speech * 10 ** ((tone_rms_dbfs - speech_active_rms_dbfs) / 20))
 
 

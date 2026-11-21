@@ -66,7 +66,8 @@ Start-Process powershell -ArgumentList @(
   ```
   python scripts/run_session.py levels --session-dir sessions/<date>_s2 --target-sl-db 160 --brick-v <V>
   ```
-  - The output is the 1 kHz tone Vrms to dial in for the target source level: about 2.0 Vrms for 160 dB re 1 µPa @ 1 m speech-active, or 0.63 Vrms for 150 dB.
+  - The output is the 1 kHz tone Vrms to dial in for the target source level, read on the DMM across the **amplifier's** SPK OUT + and −: about 2.5 Vrms for 160 dB re 1 µPa @ 1 m speech-active, or 0.8 Vrms for 150 dB.
+  - The AC205C steps the voltage down 25:20, so the projector sees 0.8 of the DMM reading (2.0 Vrms at 160 dB). `levels` applies this by default (`--xfmr-ratio 0.8`): the source level and the 20 Vrms cap use the projector-side voltage, the brick check the amplifier-side peak. Pass `--xfmr-ratio 1` only if you measure at the projector side instead.
   - It also prints, per file, the drive **predicted** at that tone setting (active Vrms, peak V) and the largest peak drive.
   - `<V>` is the voltage printed on the amplifier's DC brick.
   - If the command warns that the peak drive exceeds 0.9 × brick voltage, lower `--target-sl-db` and re-run until it does not. The speech files have a crest factor of about 23 dB.
@@ -152,9 +153,9 @@ The amplifier output is **bridged**: both speaker terminals are live, and neithe
   ```
   python scripts/run_session.py tone --session-dir sessions/<date>_s2
   ```
-  - While the tone plays, raise the knob only until the DMM reads the target Vrms from the desk `levels` run: about 2.0 Vrms for 160 dB, or 0.63 Vrms for 150 dB.
+  - While the tone plays, raise the knob only until the DMM reads the target Vrms from the desk `levels` run: about 2.5 Vrms for 160 dB, or 0.8 Vrms for 150 dB (amplifier side; the projector gets 0.8 of it).
   - **Tape the knob.** Never touch it again during the session.
-  - The hard cap is **20 Vrms** on the LL916 (Lubell maximum).
+  - The hard cap is **20 Vrms** at the LL916 (Lubell maximum), which is 25 Vrms on the DMM at the amplifier side.
 - [ ] **Check the set level:**
   ```
   python scripts/run_session.py levels --session-dir sessions/<date>_s2 --tone-vrms <DMM reading> --brick-v <V>
