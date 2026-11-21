@@ -111,7 +111,7 @@ Start-Process powershell -ArgumentList @(
 ### Pack list (the real gear)
 
 - [ ] **Projector and transformer:** Lubell LL916C-050-CXA (caged, 50 ft cable) and the Lubell AC205C transformer.
-- [ ] **Amplifier:** Amazon B07VHG2LR9 amplifier (TPA3255, bridged outputs) and its mains DC brick. Note the brick voltage.
+- [ ] **Amplifier:** Fosi Audio M03 (Amazon B07VHG2LR9; mono TPA3255, bridged outputs) and its 32 V / 5 A DC brick (`--brick-v 32`). Set the front switch to **PBTL** (full range), never SUB: SUB low-passes the speech. Use the SPK OUT + and − posts only; leave SUB OUT unused.
 - [ ] **Amplifier wiring:** speaker wire from one amplifier channel to the AC205C.
 - [ ] **Playback:** RCA (or 3.5 mm to RCA) cable from interface out1 to the amplifier input; USB audio interface and its cable.
 - [ ] **Mains safety:** a tested GFCI (outlet or portable GFCI adapter) and an extension long enough to keep the brick and amplifier on dry ground well back from the water.
