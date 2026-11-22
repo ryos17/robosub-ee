@@ -69,7 +69,7 @@ python scripts/make_playlists.py --plan pool --librispeech-root data/librispeech
 python scripts/make_session_audio.py --bench data/bench/v1
 python scripts/run_session.py plan --bench data/bench/v1 --session 2 --channel-map configs/session_channels_v1.json \
   --session-dir sessions/<date>_s2 --distances 1 3 6 --pool-length-m L --pool-width-m W --pool-depth-m D --date <date>
-python scripts/run_session.py levels --session-dir sessions/<date>_s2 --target-sl-db 160 --brick-v <V>
+python scripts/run_session.py levels --session-dir sessions/<date>_s2 --target-sl-db 157.5 --brick-v 32
 
 # at the pool, once: set the knob with the 1 kHz tone on a floating DMM, tape it, check
 python scripts/run_session.py tone   --session-dir sessions/<date>_s2

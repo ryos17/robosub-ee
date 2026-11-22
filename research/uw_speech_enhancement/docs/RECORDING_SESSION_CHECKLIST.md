@@ -64,12 +64,12 @@ Start-Process powershell -ArgumentList @(
   - Print `$S/RUN_SHEET.md`. It holds the safety and level steps, the take order, the Daisy command lines and the log columns. `$S/daisy_cmds.txt` has every Daisy line, and `$S/utterances_<take>.tsv` lists the utterances of each played file.
 - [ ] Expected levels:
   ```
-  python scripts/run_session.py levels --session-dir sessions/<date>_s2 --target-sl-db 160 --brick-v <V>
+  python scripts/run_session.py levels --session-dir sessions/<date>_s2 --target-sl-db 157.5 --brick-v 32
   ```
   - The output is the 1 kHz tone Vrms to dial in for the target source level, read on the DMM across the **amplifier's** SPK OUT + and −: about 2.5 Vrms for 160 dB re 1 µPa @ 1 m speech-active, or 0.8 Vrms for 150 dB.
   - The AC205C steps the voltage down 25:20, so the projector sees 0.8 of the DMM reading (2.0 Vrms at 160 dB). `levels` applies this by default (`--xfmr-ratio 0.8`): the source level and the 20 Vrms cap use the projector-side voltage, the brick check the amplifier-side peak. Pass `--xfmr-ratio 1` only if you measure at the projector side instead.
   - It also prints, per file, the drive **predicted** at that tone setting (active Vrms, peak V) and the largest peak drive.
-  - `<V>` is the voltage printed on the amplifier's DC brick.
+  - `32` is the Fosi M03's DC brick. With it, speech peaks clip above about 158 dB, so the plan level is **157.5 dB** (tone about 1.52 Vrms at the amplifier; checked on data/bench/v1, 2026-11-21). With a 48 V brick, use 160 and `--brick-v 48`.
   - If the command warns that the peak drive exceeds 0.9 × brick voltage, lower `--target-sl-db` and re-run until it does not. The speech files have a crest factor of about 23 dB.
 
 ### Linux capture machine

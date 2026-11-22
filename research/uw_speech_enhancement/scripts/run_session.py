@@ -7,7 +7,7 @@ thruster, no loopback; bench from ``make_playlists.py --plan pool``)::
     python scripts/run_session.py plan --bench data/bench/v1 --session 2 \
         --channel-map configs/session_channels_v1.json --session-dir sessions/2026-12-02_s2 \
         --distances 1 3 6 --pool-length-m 10 --pool-width-m 5 --pool-depth-m 2 --date 2026-12-02
-    python scripts/run_session.py levels --session-dir sessions/2026-12-02_s2 --target-sl-db 160 --brick-v 48
+    python scripts/run_session.py levels --session-dir sessions/2026-12-02_s2 --target-sl-db 157.5 --brick-v 32
 
     # at the pool: set the level with the 1 kHz tone (DMM across the amp terminals), then check it
     python scripts/run_session.py tone   --session-dir sessions/2026-12-02_s2
@@ -278,7 +278,7 @@ depth {hv('pool_depth_m', ' m')}  operators ______  amp knob position (taped) __
 
 ## Level setting (once, before take 1; the knob is never touched again)
 
-1. `python scripts/run_session.py levels --session-dir <this dir> --target-sl-db 160 --brick-v <brick V>`
+1. `python scripts/run_session.py levels --session-dir <this dir> --target-sl-db 157.5 --brick-v 32`
    prints the tone Vrms that puts speech at the target (about 2.5 Vrms at the amplifier, 2.0 Vrms at the
    projector through the AC205C, for 160 dB re 1 uPa @ 1 m; 0.8 Vrms for 150 dB) and the PREDICTED peak drive at that setting; on a
    peak-vs-brick warning lower `--target-sl-db` (desk, before the day).
