@@ -4137,6 +4137,10 @@
 		(uuid "f9e4c929-db36-458f-83af-dc90b8bfd003")
 	)
 	(no_connect
+		(at 316.23 -1.27)
+		(uuid "23926e8d-8688-446b-8e1e-49f76a8dfb74")
+	)
+	(no_connect
 		(at 143.51 161.29)
 		(uuid "a0720b69-b3f8-422c-b4d7-cd245214bf80")
 	)
@@ -21765,7 +21769,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "5c56b428-7e0b-4a14-9c7f-aa2f30f62629")
-		(property "Reference" "#PWR083"
+		(property "Reference" "#PWR206"
 			(at 193.04 175.26 0)
 			(hide yes)
 			(show_name no)
@@ -21825,7 +21829,7 @@
 		(instances
 			(project "merged_battery_power"
 				(path "/1c59de6a-87fe-4223-8898-4b0383164a31/6a06fea1-a946-4c1d-98eb-793a907f3f60"
-					(reference "#PWR083")
+					(reference "#PWR206")
 					(unit 1)
 				)
 			)
