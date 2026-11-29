@@ -14291,7 +14291,7 @@
 	(footprint "TestPoint:TestPoint_Keystone_5019_Miniature"
 		(layer "F.Cu")
 		(uuid "63bd5306-5a2d-4f6b-b776-a2f2aa6107a0")
-		(at 301.95 147.76 90)
+		(at 306.25 68.5 90)
 		(descr "Keystone SMT Miniature Test Point 5019, http://www.keyelco.com/product-pdf.cfm?p=1357")
 		(tags "Test Point")
 		(property "Reference" "TP1"
