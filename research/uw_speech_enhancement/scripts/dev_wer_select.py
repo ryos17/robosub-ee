@@ -1,6 +1,6 @@
 """Select a C8 (Whisper LoRA) checkpoint by WER on a uwsim dev set, with guarded decoding.
 
-Validation cross-entropy ranked the C8 seeds opposite to their WER (RESULTS_E7_SIM_DRYRUN.md,
+Validation cross-entropy ranked the C8 seeds opposite to their WER (docs/RESULTS_E7_SIM_DRYRUN.md,
 "C8 seed 1"), so runs with ``train.keep_every`` keep step checkpoints and this script picks
 one by dev WER instead.
 

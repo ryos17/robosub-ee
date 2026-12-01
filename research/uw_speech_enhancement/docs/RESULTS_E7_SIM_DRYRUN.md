@@ -907,3 +907,7 @@ Signed off by the lead on 2026-11-19. No pool recording of any kind exists at th
   - The speaker-cluster bootstrap statistics.
   - The per-utterance SNR method, with every cut in the thruster-off state and the noise taken from the cut's own `p<d>_noise` take.
   - Any change after the first pool take is scored is reported as a deviation.
+
+### Correction to the 2026-11-19 amendment (2026-12-01, before any pool take)
+
+- Item 3 says each `p<d>_speech` take plays "all 200 v0-test and 40 v0-dev utterances". The bench as built (`data/bench/v1`, SHA256SUMS manifest `35bf3d9c…c58`) plays the 200 v0-test utterances only, in 23 blocks (27.5 min). v0-dev is selected only for the disjointness check. The primary endpoint already excluded v0-dev cuts, so the analysis is unchanged. PROTOCOL.md is corrected to match.

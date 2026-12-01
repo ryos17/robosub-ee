@@ -11,13 +11,14 @@ thruster, no loopback; bench from ``make_playlists.py --plan pool``)::
 
     # at the pool: set the level with the 1 kHz tone (DMM across the amp terminals), then check it
     python scripts/run_session.py tone   --session-dir sessions/2026-12-02_s2
-    python scripts/run_session.py levels --session-dir sessions/2026-12-02_s2 --tone-vrms 1.80 --brick-v 48
+    python scripts/run_session.py levels --session-dir sessions/2026-12-02_s2 --tone-vrms 1.52 --brick-v 32 --target-sl-db 157.5
 
-    # per take: start the two record_daisy.py lines on the Linux capture machine (copied from
-    # RUN_SHEET.md / daisy_cmds.txt, or printed on the PC by `daisy-cmds`; the Linux machine has
-    # no session dir or bench, so run_session.py does not run there), then on the Windows PC
+    # per take: start the two record_daisy.py lines on the capture machine (Linux or macOS; copied
+    # from RUN_SHEET.md / daisy_cmds.txt, or printed on the PC by `daisy-cmds`; the capture machine
+    # has no session dir or bench, so run_session.py does not run there), then on the playback PC
+    # (Windows or macOS)
     python scripts/run_session.py take --session-dir sessions/2026-12-02_s2 --take-id p3_speech \
-        --distance-m 3.02 --speaker-depth-m 1.2 --hyd-depth-m 1.2 --water-temp-c 27 --amp-vrms 1.80 ...
+        --distance-m 3.02 --speaker-depth-m 1.2 --hyd-depth-m 1.2 --water-temp-c 27 --amp-vrms 1.52 ...
     # copy the Daisy files to <session>/raw/daisyA|daisyB/ (dry run: <session>/dryrun/raw/...), then
     python scripts/run_session.py verify --session-dir sessions/2026-12-02_s2 --take-id p3_speech
     python scripts/run_session.py check  --session-dir sessions/2026-12-02_s2 --take-id p3_speech [--run-import]
@@ -114,7 +115,7 @@ def _now() -> str:
 
 
 def _linux_sdir(sdir: Path) -> str:
-    """The session dir as the Linux machine sees it from the project root (relative when inside it)."""
+    """The session dir as the capture machine (Linux or macOS) sees it from the project root (relative when inside it)."""
     p = ss.portable_path(sdir, ROOT)
     return p if not Path(p).is_absolute() else Path(p).as_posix()
 
@@ -253,9 +254,9 @@ def pool_run_sheet(meta: dict, plan: list[ss.Take], cmap: ss.ChannelMap, linux_s
     for t in plan:
         lines = "\n".join(ss.daisy_commands(t, cmap, s, linux_sdir))
         win = f"python scripts/run_session.py take --session-dir {linux_sdir} --take-id {t.take_id}"
-        cmds.append(f"### {t.take_id}\n\nLinux (repository's project root; type or paste these), start "
-                    f"first:\n\n```bash\n{lines}\n```\n\n"
-                    f"Windows, within {20:d} s:\n\n```\n{win} --distance-m ... --speaker-depth-m ... "
+        cmds.append(f"### {t.take_id}\n\nCapture machine (Linux or macOS, project root; type or paste these), "
+                    f"start first:\n\n```bash\n{lines}\n```\n\n"
+                    f"Playback PC (Windows or macOS), within {20:d} s:\n\n```\n{win} --distance-m ... --speaker-depth-m ... "
                     f"--hyd-depth-m ... --water-temp-c ... --amp-vrms ... --brick-v ... --pump "
                     f"{'on' if t.bubbles else 'off'}\n```\n")
     cols = ("take", "attempt", "time", "distance (m)", "speaker depth (m)", "hydrophone depth (m)", "orientation",
@@ -279,12 +280,12 @@ depth {hv('pool_depth_m', ' m')}  operators ______  amp knob position (taped) __
 ## Level setting (once, before take 1; the knob is never touched again)
 
 1. `python scripts/run_session.py levels --session-dir <this dir> --target-sl-db 157.5 --brick-v 32`
-   prints the tone Vrms that puts speech at the target (about 2.5 Vrms at the amplifier, 2.0 Vrms at the
-   projector through the AC205C, for 160 dB re 1 uPa @ 1 m; 0.8 Vrms for 150 dB) and the PREDICTED peak drive at that setting; on a
+   prints the tone Vrms that puts speech at the target (about 1.5 Vrms at the amplifier, 1.2 Vrms at the
+   projector through the AC205C, for the 157.5 dB re 1 uPa @ 1 m plan level) and the PREDICTED peak drive at that setting; on a
    peak-vs-brick warning lower `--target-sl-db` (desk, before the day).
 2. `python scripts/run_session.py tone --session-dir <this dir>` plays the 1 kHz tone; raise the knob
    from minimum ONLY until the DMM reads that Vrms; tape the knob. Hard cap 20 Vrms on the LL916.
-3. `python scripts/run_session.py levels --session-dir <this dir> --tone-vrms <reading> --brick-v <brick V>`
+3. `python scripts/run_session.py levels --session-dir <this dir> --tone-vrms <reading> --brick-v <brick V> --target-sl-db 157.5`
    checks every file: the speech peaks (crest about 23 dB) must stay under {ss.PEAK_SUPPLY_FRACTION:g} x the
    brick voltage, else lower the target and repeat. The 160 dB ceiling applies to the speech files;
    `sweeps.wav` is listed on its own line (about 3 dB above speech) and is not a reason to turn down.
@@ -296,7 +297,7 @@ depth {hv('pool_depth_m', ' m')}  operators ______  amp knob position (taped) __
 {chr(10).join(_chan_rows(cmap))}
 
 Hydrophone channel ids are the `ch<N>` in every utt_id. Scored channel: ch{cmap.scored_channel}. The PC plays
-only; both Daisy boards record on the Linux machine and every file aligns on its own hydrophone chirps.
+only; both Daisy boards record on the capture machine (Linux or macOS) and every file aligns on its own hydrophone chirps.
 
 ## Takes, in order
 
@@ -323,7 +324,7 @@ there at once (slow: minutes per channel); do it at least for `pilot_speech` (th
 
 A FAIL means redo: `--attempt 2` on daisy-cmds and take (files `..._r2_<rec>.wav`; nothing is overwritten).
 The attempt-2 Daisy lines are at the end of `daisy_cmds.txt`; for attempt k, write `_r<k>` in `--out`
-(or run `daisy-cmds --take-id <take> --attempt <k>` on the PC and type the printed lines on Linux).
+(or run `daisy-cmds --take-id <take> --attempt <k>` on the PC and type the printed lines on the capture machine).
 
 ## Per-take log
 
@@ -396,6 +397,7 @@ Recorder gains: ______  pumps on/off ______  pool activity ______  operators ___
 
 # ------------------------------------------------------------------ levels
 SWEEPS_FILE = "sweeps.wav"
+DEFAULT_TARGET_SL_DB = 160.0  # used only when neither --target-sl-db nor a previous levels.json gives one
 
 
 def cmd_levels(a: argparse.Namespace) -> int:
@@ -413,6 +415,17 @@ def cmd_levels(a: argparse.Namespace) -> int:
     """
     meta, plan, cmap = _load_session(a.session_dir)
     bench = _bench(meta)
+    if a.target_sl_db is None:
+        # the pool check (--tone-vrms) must not fall back to 160 dB after a 157.5 dB desk run:
+        # inherit the target of the previous levels run of this session
+        prev_p = a.session_dir / "levels.json"
+        try:
+            prev = json.loads(prev_p.read_text(encoding="utf-8")).get("target_sl_db")
+        except (OSError, ValueError):
+            prev = None
+        a.target_sl_db = float(prev) if prev is not None else DEFAULT_TARGET_SL_DB
+        print(f"target SL {a.target_sl_db:g} dB re 1 uPa @ 1 m "
+              f"({'from the previous levels.json' if prev is not None else 'default'}; set --target-sl-db to change)")
     tone_meta_p = bench / "session" / "tone_1k.json"
     tone = json.loads(tone_meta_p.read_text(encoding="utf-8")) if tone_meta_p.exists() else None
     if a.tone_vrms is not None and tone is None:
@@ -469,6 +482,9 @@ def cmd_levels(a: argparse.Namespace) -> int:
     if tv is not None:
         print(f"set the 1 kHz tone to {tv:.2f} Vrms for {a.target_sl_db:g} dB re 1 uPa @ 1 m nominal speech-active SL "
               f"(loudest speech file active RMS {max_active:.1f} dBFS, tone {tone['rms_dBFS']:.1f} dBFS)")
+        if a.tone_vrms is not None:
+            dv = 20 * np.log10(a.tone_vrms / tv) if a.tone_vrms > 0 else -np.inf
+            print(f"measured tone {a.tone_vrms:g} Vrms is {dv:+.1f} dB from that target")
     if basis:
         print(f"drive below: {basis}; drive_vrms/drive_peak_v at the amplifier, speaker_vrms = "
               f"{xr:g} x drive_vrms at the projector (AC205C)")
@@ -530,9 +546,13 @@ def _sounddevice():
         import sounddevice as sd
     except ImportError as e:
         raise SystemExit("live playback needs the 'sounddevice' package, which this Python env lacks "
-                         f"({e}). Install it into the uwse env (conda env update -f environment.yml, or "
-                         "pip install sounddevice), then run: python -c \"import sounddevice; "
-                         "print(sounddevice.query_devices())\" and pass the interface as --device") from None
+                         f"({e}). Install it into the env (conda env update -f environment.yml or "
+                         "environment-session.yml, or pip install sounddevice), then run: python -c \"import "
+                         "sounddevice; print(sounddevice.query_devices())\" and pass the interface as --device") from None
+    except OSError as e:  # Linux: the pip wheel does not bundle the PortAudio library
+        raise SystemExit(f"sounddevice cannot load the PortAudio library ({e}). On Linux install it "
+                         "(Debian/Ubuntu: sudo apt install libportaudio2); the Windows and macOS wheels "
+                         "bundle it.") from None
     return sd
 
 
@@ -748,7 +768,7 @@ def cmd_verify(a: argparse.Namespace) -> int:
         if a.take_id:
             _append(sdir, {"type": "verify", "time": _now(), **v})
     if not all_ok:
-        print("missing or short files: copy them from the Linux machine (or redo the take) before check")
+        print("missing or short files: copy them from the capture machine (or redo the take) before check")
     return 0 if all_ok else 1
 
 
@@ -863,6 +883,15 @@ def cmd_check(a: argparse.Namespace) -> int:
 
 
 # ------------------------------------------------------------------ CLI
+def device_arg(s: str) -> int | str:
+    """``--device``: a digit string is a sounddevice index (int); anything else is a name substring.
+
+    sounddevice treats a ``str`` as a name substring only, so ``'3'`` would match no device.
+    """
+    t = s.strip()
+    return int(t) if t.lstrip("-").isdigit() else s
+
+
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -904,7 +933,9 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     def audio_args(p):
         p.add_argument("--session-dir", type=Path, required=True)
         p.add_argument("--iface", default=None, help="recorder name of the playback interface")
-        p.add_argument("--device", default=None, help="sounddevice device name or index")
+        p.add_argument("--device", type=device_arg, default=None,
+                       help="sounddevice output device: index (as listed by sounddevice.query_devices()) or a "
+                            "substring of its name")
         p.add_argument("--out-channel", type=int, default=1, help="interface output feeding the amplifier (1-based)")
         p.add_argument("--pre-roll-s", type=float, default=2.0)
         p.add_argument("--post-roll-s", type=float, default=3.0)
@@ -912,7 +943,9 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p = sub.add_parser("levels", help="file levels, drive (active Vrms, peak V) and nominal source level")
     audio_args(p)
     p.add_argument("--tone-vrms", type=float, default=None, help="DMM reading of the 1 kHz tone (pool plan)")
-    p.add_argument("--target-sl-db", type=float, default=160.0, help="speech-active nominal SL to dial in")
+    p.add_argument("--target-sl-db", type=float, default=None,
+                   help="speech-active nominal SL to dial in (default: the target of the session's previous "
+                        "levels run, i.e. the desk run, else 160; the pool plan level is 157.5)")
     p.add_argument("--brick-v", type=float, default=None, help="amplifier DC supply voltage (peak headroom check)")
     p.add_argument("--xfmr-ratio", type=float, default=ss.AC205C_RATIO,
                    help="transformer box voltage ratio, projector side / amplifier side (AC205C: 20/25 = 0.8; "
@@ -954,14 +987,19 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p.add_argument("--rec-gain-db", type=float)
     p.add_argument("--pumps", choices=("on", "off"))
 
-    p = sub.add_parser("daisy-cmds", help="print the record_daisy.py lines of takes (run on the PC; type them on Linux)")
+    p = sub.add_parser("daisy-cmds", help="print the record_daisy.py lines of takes (run on the PC; type them on the "
+                                          "Linux or macOS capture machine)")
     p.add_argument("--session-dir", type=Path, required=True)
     p.add_argument("--take-id", nargs="+", default=None, help="default: every take")
     p.add_argument("--attempt", type=int, default=1)
-    p.add_argument("--linux-sdir", default=None, help="session dir on the Linux machine (default: same relative path)")
+    p.add_argument("--linux-sdir", default=None,
+                   help="session dir on the capture machine (Linux or macOS), absolute or relative to its project "
+                        "root, posix separators (default: the same relative path, e.g. sessions/<date>_s2)")
     p.add_argument("--lead-s", type=float, default=20.0, help="seconds recorded before the PC starts the take")
     p.add_argument("--tail-s", type=float, default=10.0)
-    p.add_argument("--python", default="python")
+    p.add_argument("--python", default="python",
+                   help="interpreter in the printed lines (default python, which is right inside a conda env; "
+                        "use python3 on a capture machine without conda)")
 
     p = sub.add_parser("verify", help="are the copied Daisy files of a take (or all takes) present and complete?")
     p.add_argument("--session-dir", type=Path, required=True)

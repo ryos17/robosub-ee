@@ -86,7 +86,8 @@ def test_pilot_manifest(tmp_path, monkeypatch, capsys, hyp, wer, decision):
     assert rec["wer"] == pytest.approx(wer)
     assert rec["decision"] == decision and decision in capsys.readouterr().out
     assert rec["n_utts"] == 6 and rec["n_speakers"] == 3  # C0 rows only (the C8 rows are ignored)
-    assert rec["level_normalize"] and rec["asr_key"] == "whisper-large-v3+lnorm+guard"
+    # --device cpu decodes in fp32: its cached transcripts carry their own key
+    assert rec["level_normalize"] and rec["asr_key"] == "whisper-large-v3+lnorm+guard+fp32-cpu"
     assert rec["timestamp"] and rec["threshold"] == 0.10 and rec["threshold_preregistered"]
     assert len(rec["input_sha256"]) == 64 and len(rec["per_utt"]) == 6
     assert made == [{"decode": PW.SCORE.A.DecodeConfig.guarded(), "lora": None, "device": "cpu"}]
@@ -99,8 +100,23 @@ def test_align_input_and_chainref(tmp_path, monkeypatch):
     _, align = _setup(tmp_path)
     monkeypatch.setattr(PW.SCORE.A, "WhisperASR", _fake("a b", []))
     out = tmp_path / "chain.json"
-    assert PW.main(["--align", str(align), "--out", str(out), "--role", "chainref", "--n-boot", "20"]) == 0
+    assert PW.main(["--align", str(align), "--out", str(out), "--role", "chainref", "--n-boot", "20",
+                    "--device", "cuda"]) == 0
     rec = json.loads(out.read_text(encoding="utf-8"))
     assert rec["role"] == "chainref" and "decision" not in rec
     assert rec["n_utts"] == 6 and not rec["level_normalize"] and rec["asr_key"] == "whisper-large-v3+guard"
     assert rec["wer"] == pytest.approx(0.5) and rec["positions"] == ["p3"]
+
+
+def test_cache_not_shared_across_devices(tmp_path, monkeypatch):
+    """An interrupted fp32 (mps/cpu) run's cached transcripts are not reused by a CUDA run."""
+    man, _ = _setup(tmp_path)
+    monkeypatch.setattr(PW.SCORE.A, "WhisperASR", _fake("a b c x", []))
+    out = tmp_path / "pilot.json"
+    assert PW.main(["--manifest", str(man), "--out", str(out), "--device", "mps", "--n-boot", "20"]) == 0
+    assert json.loads(out.read_text(encoding="utf-8"))["wer"] == pytest.approx(0.25)
+    monkeypatch.setattr(PW.SCORE.A, "WhisperASR", _fake("a b c d", []))
+    assert PW.main(["--manifest", str(man), "--out", str(out), "--device", "cuda", "--n-boot", "20",
+                    "--overwrite"]) == 0
+    rec = json.loads(out.read_text(encoding="utf-8"))
+    assert rec["asr_key"] == "whisper-large-v3+lnorm+guard" and rec["wer"] == pytest.approx(0.0)

@@ -15,7 +15,7 @@ Pool plan (2026-11-19; no thruster; bench from ``make_playlists.py --plan pool``
   suffixes ``ref``, ``pilot``, ``bub`` so their utt_ids are separable from the main takes.
 - `plan_from_meta`: the plan of a session.json (pool or legacy).
 - `raw_path` / `take_label`: recorder file names, with ``_r<k>`` for redo attempt k >= 2.
-- `daisy_commands` / `verify_files`: the Linux ``record_daisy.py`` lines of a take and the
+- `daisy_commands` / `verify_files`: the capture-machine (Linux or macOS) ``record_daisy.py`` lines of a take and the
   check that the copied Daisy files are all there before ``run_session.py check``.
 - `tone_drive` / `tone_target_vrms`: the drive (active Vrms, peak V) and nominal source level
   of every file from the measured Vrms of the 1 kHz level tone.
@@ -323,7 +323,7 @@ def record_seconds(take: Take, lead_s: float = 20.0, tail_s: float = 10.0) -> in
 
 def daisy_commands(take: Take, cmap: "ChannelMap", session: int, linux_sdir: str, attempt: int = 1,
                    lead_s: float = 20.0, tail_s: float = 10.0, python: str = "python") -> list[str]:
-    """Shell lines (Linux capture machine, project root) that record every Daisy board of a take at once.
+    """Shell lines (capture machine, Linux or macOS, project root) that record every Daisy board of a take at once.
 
     Both boards run in the background with ``--seconds``, so they stop on their own after
     the file; ``wait`` returns when both have written their WAV and sidecar JSON.

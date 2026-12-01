@@ -10,7 +10,9 @@ dependencies:
       # passed on (2026-10-28). Install torch FIRST from the CUDA index: a
       # later plain-PyPI resolve otherwise replaces it with a CPU build.
       # On the Orin use the Jetson wheels pinned in
-      # ../whisper_ivc/environment.yaml instead.
+      # ../whisper_ivc/environment.yaml instead. On a Mac use
+      # environment-mac.yml (no CUDA index); for the pool-session tools
+      # alone, on any OS, environment-session.yml ("uwse-session").
       - --extra-index-url https://download.pytorch.org/whl/cu126
       - torch==2.14.1
       - torchaudio==2.11.1

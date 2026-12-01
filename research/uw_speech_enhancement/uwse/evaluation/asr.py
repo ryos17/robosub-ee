@@ -5,6 +5,9 @@ secondary ASR of §8.1):
 
 - ``openai-whisper`` ``large-v3`` by default, fp16 on CUDA; the package
   version and the checkpoint sha256 are recorded (:meth:`WhisperASR.info`).
+  ``device="cpu"`` or ``"mps"`` (Apple Silicon, explicit only) decode in fp32: they
+  work but are much slower than CUDA for large-v3 (not measured here; CPU is
+  the slowest) and may differ slightly from the CUDA fp16 transcripts.
   openai-whisper re-verifies the sha256 embedded in its download URL every
   time it loads a checkpoint, so the recorded hash is the verified one.
 - Decoding: ``language="en"``, ``task="transcribe"``, ``temperature=0``
@@ -428,6 +431,24 @@ def _load_whisper_on_device(name: str, device: str, download_root: str | None = 
     return model.to(device)
 
 
+def _load_whisper_mps(name: str, device: str = "mps", download_root: str | None = None):
+    """``whisper.load_model`` on the CPU, then moved to Apple's MPS device (fp32).
+
+    openai-whisper keeps ``alignment_heads`` as a sparse buffer, and sparse tensors may not
+    move to MPS (depending on the torch version). The buffer is used only for word timestamps,
+    which this protocol never requests, so it is stored dense before the move. Decoding on
+    MPS runs in fp32 (``WhisperASR.fp16`` is False off CUDA), so transcripts can differ
+    slightly from the CUDA fp16 decode; the device is recorded by ``WhisperASR.info``.
+    """
+    import whisper
+
+    model = whisper.load_model(name, device="cpu", download_root=download_root)
+    heads = getattr(model, "alignment_heads", None)
+    if heads is not None and getattr(heads, "is_sparse", False):
+        model.register_buffer("alignment_heads", heads.to_dense(), persistent=False)
+    return model.to(device)
+
+
 class WhisperASR:
     """openai-whisper backend with the §8.3 protocol; the model loads lazily.
 
@@ -456,6 +477,7 @@ class WhisperASR:
 
     @property
     def device(self) -> str:
+        """``cuda`` when available, else ``cpu``; pass ``device="mps"`` explicitly for Apple Silicon (never automatic)."""
         if self._device is None:
             import torch
 
@@ -473,6 +495,8 @@ class WhisperASR:
 
             if self.device.startswith("cuda") and self.model_name in whisper._MODELS:
                 self._model = _load_whisper_on_device(self.model_name, self.device, self.download_root)
+            elif self.device.startswith("mps"):
+                self._model = _load_whisper_mps(self.model_name, self.device, self.download_root)
             else:
                 self._model = whisper.load_model(self.model_name, device=self.device, download_root=self.download_root)
             if self.lora_ckpt is not None:

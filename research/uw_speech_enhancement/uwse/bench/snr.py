@@ -1,6 +1,6 @@
 """Per-utterance SNR of pool recordings (measurement method signed off 2026-11-08).
 
-Method (RESULTS_E7_SIM_DRYRUN.md, frozen protocol):
+Method (docs/RESULTS_E7_SIM_DRYRUN.md, frozen protocol):
 
 - **Speech power** of an utterance comes from its own thruster-off cut at the same
   session, position and channel (every content block is played in both states,

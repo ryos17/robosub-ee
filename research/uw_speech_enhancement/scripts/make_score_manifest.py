@@ -113,21 +113,22 @@ def main(argv=None) -> int:
         lags.append({"utt_id": r["utt_id"], "lag_samples": lag.lag, "lag_ms": 1e3 * lag.lag / fs,
                      "psr_dB": lag.psr_db, "low_psr": lag.flagged, "fs": fs})
         spk = r["librispeech_id"].split("-")[0]
-        base = {"utt_id": r["utt_id"], "r0_wav": str(r0p), "transcript": r.get("transcript") or "",
+        base = {"utt_id": r["utt_id"], "r0_wav": audio.portable_path(r0p), "transcript": r.get("transcript") or "",
                 "speaker": spk, "position": r["position_id"], "thruster": r["thruster_state"],
                 "kind": "speech", "flags": list(r.get("flags", [])) + (["r0_low_psr"] if lag.flagged else [])}
         if spk in sex:
             base["sex"] = sex[spk]
         if a.r1_dir:
-            base["ref_wav"] = str(a.r1_dir / f"{r['utt_id']}.wav")
+            base["ref_wav"] = audio.portable_path(a.r1_dir / f"{r['utt_id']}.wav")
         m = snr.get(r["utt_id"])
         if m:
             base.update(snr_db_500_8000=m["snr_db_500_8000"], snr_db_50_8000=m["snr_db_50_8000"],
                         snr_level_drift="snr_level_drift" in m.get("flags", []))
-        systems = {"C0": r["wav"], **({"C8": r["wav"]} if a.c8 else {}),
-                   **{n: str(d / f"{r['utt_id']}.wav") for n, d in se.items()}}
+        c0 = audio.portable_path(audio.find_path(r["wav"]))  # align.jsonl may come from another OS
+        systems = {"C0": c0, **({"C8": c0} if a.c8 else {}),
+                   **{n: audio.portable_path(d / f"{r['utt_id']}.wav") for n, d in se.items()}}
         for name, wav in systems.items():
-            if not Path(wav).exists():
+            if not Path(audio.find_path(wav)).exists():
                 raise SystemExit(f"{name}: missing {wav}")
             manifest.append({**base, "system": name, "wav": wav})
     with open(a.out / "manifest.jsonl", "w", encoding="utf-8", newline="\n") as f:

@@ -201,11 +201,12 @@ def main(argv=None) -> int:
                         for lo, hi in (band, (50.0, 8000.0))}
                 info = {"kind": kind, "snr_db": snr, "file": str(p), "offset_samples": off,
                         "offset_s": off / fs, "gain": gain, "band_hz": list(band), "seed": a.seed}
-                mix_rows.append({"utt_id": r["utt_id"], "condition": cond, "wav": str(wp),
+                wps = audio.portable_path(wp)
+                mix_rows.append({"utt_id": r["utt_id"], "condition": cond, "wav": wps,
                                  "source_wav": r["wav"], **info, **meas})
                 base = {k: v for k, v in r.items() if k not in SNR_KEYS}
                 for sysname in ("C0", *mirrored):
-                    manifests[cond].append({**base, "system": sysname, "wav": str(wp), "condition": cond,
+                    manifests[cond].append({**base, "system": sysname, "wav": wps, "condition": cond,
                                             "added_noise": info, **meas})
     for cond, ms in manifests.items():
         with open(a.out / cond / "manifest.jsonl", "w", encoding="utf-8", newline="\n") as f:

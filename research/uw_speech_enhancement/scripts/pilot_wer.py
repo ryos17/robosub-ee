@@ -103,7 +103,9 @@ def parse_args(argv=None) -> argparse.Namespace:
     ap.add_argument("--channel", type=int, default=0, help="scored channel id (--align only)")
     ap.add_argument("--out", type=Path, required=True, help="output json")
     ap.add_argument("--role", choices=("pilot", "chainref"), default="pilot")
-    ap.add_argument("--device", choices=("cuda", "cpu"), default=None)
+    ap.add_argument("--device", choices=("cuda", "mps", "cpu"), default=None,
+                    help="default: cuda if available, else cpu. mps (Apple Silicon) and cpu decode in fp32 and are "
+                         "much slower for large-v3; the device is recorded in the json")
     ap.add_argument("--asr-model", default="large-v3")
     ap.add_argument("--n-boot", type=int, default=SCORE.S.DEFAULT_N_BOOT)
     ap.add_argument("--seed", type=int, default=0)
@@ -131,6 +133,18 @@ def main(argv=None) -> int:
         return SCORE.A.WhisperASR(a.asr_model, device=a.device, decode=dec, lora_ckpt=None)
 
     key = f"whisper-{a.asr_model}" + ("+lnorm" if lnorm else "") + "+guard"
+    # The transcript cache is keyed on (system, utt_id, key): an fp32 decode (mps/cpu) must never be
+    # reused by a CUDA fp16 run, or the other way round, so the non-CUDA key says so.
+    dev = a.device
+    if dev is None:
+        try:
+            import torch
+
+            dev = "cuda" if torch.cuda.is_available() else "cpu"
+        except ImportError:
+            dev = "cpu"
+    if dev != "cuda":
+        key += f"+fp32-{dev}"
     a.out.parent.mkdir(parents=True, exist_ok=True)
     cache = a.out.with_name(a.out.stem + "_transcripts.jsonl")
     asr_info = SCORE.score_asr(rows, make_asr, str(cache), key, None)

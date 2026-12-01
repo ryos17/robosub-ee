@@ -1,6 +1,6 @@
 """Front-end inference on real cuts: frozen C1 / C2 / C10 outputs for scripts/score.py.
 
-The frozen protocol (RESULTS_E7_SIM_DRYRUN.md, 2026-11-09 amendment) scores the SE front
+The frozen protocol (docs/RESULTS_E7_SIM_DRYRUN.md, 2026-11-09 amendment) scores the SE front
 ends minus C0 as secondary endpoints "once a front-end inference script for real cuts
 exists"; this is that script. No training, and no change to weights.
 
@@ -212,7 +212,7 @@ def inspect_cuts(rows: list[dict]) -> list[dict]:
     anything else, and picking a channel here could silently score the wrong hydrophone."""
     cuts = []
     for r in tqdm(rows, desc="inspect cuts"):
-        p = r["wav"]
+        p = audio.find_path(r["wav"])  # cut paths written on another OS/machine
         if not os.path.isfile(p):
             raise SystemExit(f"{r['utt_id']}: missing cut {p}")
         try:

@@ -1,7 +1,7 @@
 """One command after a pool session: score C0, C8 and the enhancers per condition and distance.
 
 Runs the existing scorer (``scripts/score.py``, in-process via ``score.main``) with the frozen
-settings of RESULTS_E7_SIM_DRYRUN.md: ``--level-normalize`` (decode key
+settings of docs/RESULTS_E7_SIM_DRYRUN.md: ``--level-normalize`` (decode key
 ``whisper-large-v3+lnorm+guard``), C8 decoded with ``--asr-lora C8=<frozen ckpt>`` (sha256
 checked before any decode), corpus WER CIs from ``--n-boot 10000`` and paired deltas from a
 separate ``--n-boot 2000`` run (the 2026-11-10 bootstrap-count amendment). WER, flags and the
@@ -168,7 +168,9 @@ def parse_args(argv=None) -> argparse.Namespace:
     ap.add_argument("--c8-ckpt", type=Path, default=C8_CKPT)
     ap.add_argument("--c8-sha256-prefix", default=C8_SHA_PREFIX)
     ap.add_argument("--speaker-sex", type=Path, default=None, metavar="SPEAKERS.TXT")
-    ap.add_argument("--device", default=None)
+    ap.add_argument("--device", default=None,
+                    help="cuda, mps or cpu (default: cuda if available, else cpu); also passed to enhance_cuts.py. "
+                         "The frozen numbers are CUDA fp16 decodes; mps/cpu decode in fp32 and are much slower")
     ap.add_argument("--asr-model", default="large-v3")
     ap.add_argument("--n-boot-ci", type=int, default=N_BOOT_CI)
     ap.add_argument("--n-boot-paired", type=int, default=N_BOOT_PAIRED)

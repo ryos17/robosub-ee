@@ -14,7 +14,7 @@ that output using Whisper's own no-speech probability:
 data/dev_wer_v0, two-fold out of fold) and then scored once on held-out simulated test data:
 0/360 non-speech segments with output (C8: 151/360), and 0 of 1800 held-out speech clips gated
 (0 of 480 on dev), so WER is unchanged (FINDINGS.md, "No-speech gate"). It has not been tested
-on underwater recordings; the S1 pool session is its first test (RESULTS_E7_SIM_DRYRUN.md).
+on underwater recordings; the S1 pool session is its first test (docs/RESULTS_E7_SIM_DRYRUN.md).
 """
 
 from __future__ import annotations

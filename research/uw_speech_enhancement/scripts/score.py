@@ -15,7 +15,7 @@ Manifest: JSONL, one row per (system, utterance) with keys
               through the same chain) from which both SNRs are measured here
 
 Every system must use the same cut of each utterance (§8.3). Decoding follows the
-frozen protocol (RESULTS_E7_SIM_DRYRUN.md): guarded decode by default, and C8-style
+frozen protocol (docs/RESULTS_E7_SIM_DRYRUN.md): guarded decode by default, and C8-style
 systems (the unprocessed audio decoded by a LoRA-adapted Whisper) via ``--asr-lora``.
 Hallucination flags are the §8.3 flag and the substitution flag (signed off 2026-11-08);
 "WER unflagged" is computed on one paired subset that drops an utterance flagged for any
@@ -447,7 +447,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--manifest", required=True)
     ap.add_argument("--out-dir", required=True)
     ap.add_argument("--asr-model", default="large-v3", help="openai-whisper model name")
-    ap.add_argument("--device", default=None)
+    ap.add_argument("--device", default=None,
+                    help="cuda, mps or cpu (default: cuda if available, else cpu); mps/cpu decode in fp32, slowly")
     ap.add_argument("--no-asr", action="store_true")
     ap.add_argument("--no-metrics", action="store_true")
     ap.add_argument("--level-normalize", action="store_true",

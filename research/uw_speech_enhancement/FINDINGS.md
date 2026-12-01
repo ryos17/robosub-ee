@@ -846,10 +846,10 @@ Checked 2026-10-27. Anything a source did not confirm is marked **(unverified)**
 | Projector, main option | **Lubell LL916C + AC205C** (bought; update 2026-11-19). | about $1,750–2,050 |
 | Projector, budget option | **EV UW30** (100 Hz–10 kHz) or **Clark AQ339** | about $500 / $1,350 |
 | Pilot projector (week 1–2 IR and THD shakedown) | DAEX25W-8 on a sealed plate or hull, plus a small class-D amp | about $60 |
-| Amplifier | Crown XLi800, unbridged, on GFCI | $349 |
+| Amplifier | Crown XLi800, unbridged, on GFCI. *(Update 2026-12-01: the rig uses a Fosi Audio M03 with bridged outputs and its 32 V brick; see (b) and the checklist.)* | $349 |
 | Preamp | 4× JFET or charge amp, ≥10 MΩ input, 20/40 dB switchable, ±1.8 V clamp (custom PCB); or Aquarian boards at $70 each if the elements are ≥10 nF | about $50–280 |
 | Reference hydrophone | Aquarian **H2d** ($232–280), or **S1e + $99 coupler** for an absolute anchor at 250 Hz | $280–690 |
-| Loopback | Amplifier output → attenuator → spare Daisy channel or a USB interface, for alignment and drift ([loopback precedent, FA2026](https://dael.euracoustics.org/confs/fa2026/data/articles/000077.pdf)) | about $0–100 |
+| Loopback | Amplifier output → attenuator → spare Daisy channel or a USB interface, for alignment and drift ([loopback precedent, FA2026](https://dael.euracoustics.org/confs/fa2026/data/articles/000077.pdf)). *(Update 2026-12-01: dropped; the pool plan has no loopback and aligns on the chirps each hydrophone hears.)* | about $0–100 |
 
 The Lubell path comes to about $2.4–3.4k, above the $2k target. The UW30 path comes to about $1.2–1.5k (Calc).
 
@@ -1091,7 +1091,7 @@ You need pilot pool recordings before 2027-01-15.
 - Weak speech: at −10 to 0 dB SNR, 2 of 120 harder-dev clips were gated (p_ns up to 0.085), and both already had garbage C8 output.
 
 **Limits.**
-- Simulation only. Nothing here shows how p_ns behaves on underwater recordings. The S1 pool session was to be the first test (`RESULTS_E7_SIM_DRYRUN.md`, amendment of 2026-11-18). *(Update 2026-11-19: S1 was retired unrecorded, and that amendment lapsed with it. A C8g test on pool-plan data would need its own amendment.)*
+- Simulation only. Nothing here shows how p_ns behaves on underwater recordings. The S1 pool session was to be the first test (`docs/RESULTS_E7_SIM_DRYRUN.md`, amendment of 2026-11-18). *(Update 2026-11-19: S1 was retired unrecorded, and that amendment lapsed with it. A C8g test on pool-plan data would need its own amendment.)*
 - No clip in the test splits is longer than 14.7 s, so the per-window rule was only exercised on dev.
 - Whisper sometimes appends a padded-tail " Thank you." segment that starts at the clip's end. The gate keeps it when that window is not gated (8 dev and 29 E7 speech outputs).
 

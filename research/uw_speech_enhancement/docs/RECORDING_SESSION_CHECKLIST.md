@@ -1,12 +1,14 @@
 # Pool recording session checklist (pool plan v1, 2026-11-19)
 
-This checklist covers one session, from desk preparation to the numbers in the abstract. The protocol behind it is [`PROTOCOL.md`](../PROTOCOL.md). The binding version of that protocol is the amendment "Amendment 2026-11-19: no-thruster pool plan" in [`RESULTS_E7_SIM_DRYRUN.md`](../RESULTS_E7_SIM_DRYRUN.md). Anything not decided there is not decided, so ask the lead.
+This checklist covers one session, from desk preparation to the numbers in the abstract. The protocol behind it is [`PROTOCOL.md`](../PROTOCOL.md). The binding version of that protocol is the amendment "Amendment 2026-11-19: no-thruster pool plan" in [`RESULTS_E7_SIM_DRYRUN.md`](RESULTS_E7_SIM_DRYRUN.md). Anything not decided there is not decided, so ask the lead.
 
 The thruster S1 checklist that this replaces is in git history. S1 was never recorded. `data/bench/v0_s1` and `data/bench/v0_pilot` are frozen and must not be touched.
 
 **Machines.**
-- **PC:** the Windows PC. It plays the audio and does every check, import and scoring step. It runs in the `uwse` conda env, from the project root `research/uw_speech_enhancement`.
-- **Linux:** the Daisy capture machine (laptop or the Orin). It runs only `record_daisy.py`. It has no session dir and no bench (both are git-ignored), so `run_session.py` never runs there: the `record_daisy.py` lines come from the PC (`RUN_SHEET.md`, `daisy_cmds.txt`, or `run_session.py daisy-cmds` run on the PC) and are typed or pasted on Linux.
+- **PC:** the playback PC, Windows or macOS. It plays the audio and does every check and import, and the pilot scoring. It runs in the `uwse` conda env (`environment.yml` on Windows, `environment-mac.yml` on an Apple Silicon Mac with macOS 14 or later, after `xcode-select --install`; `CODE.md` §1), from the project root `research/uw_speech_enhancement`. The session steps alone also run in the light `uwse-session` env (`environment-session.yml`). Whisper scoring after the session is meant for the Windows CUDA machine.
+- **Capture machine:** the Daisy capture machine, Linux (laptop or the Orin) or macOS. It runs only `record_daisy.py` (never on Windows). It has no session dir and no bench (both are git-ignored), so `run_session.py` never runs there: the `record_daisy.py` lines come from the PC (`RUN_SHEET.md`, `daisy_cmds.txt`, or `run_session.py daisy-cmds` run on the PC) and are typed or pasted on the capture machine.
+
+All commands use forward slashes and `python`; they work unchanged in PowerShell, macOS zsh and Linux bash inside an activated conda env (outside conda on macOS or Linux, type `python3`). [`POOL_RECORDING/README.md`](../POOL_RECORDING/README.md) explains the whole process in depth.
 
 **Names used below.**
 - Session number `2`.
@@ -25,22 +27,25 @@ Start-Process powershell -ArgumentList @(
 ) -WindowStyle Minimized
 ```
 
+On macOS or Linux: `nohup <command> > /tmp/<name>.log 2>&1 &` from the project root with the env active (or run it in `tmux`), and follow it with `tail -f /tmp/<name>.log`.
+
 ## 1. Days before (desk)
 
 ### Bench (PC, CPU)
 
-- [ ] Build the bench once:
+- [ ] Build the bench once and check it: `python scripts/get_audio.py` (any OS). It checks that LibriSpeech dev-clean and test-clean are in `data/librispeech/LibriSpeech/` (and prints the download commands, or downloads them with `--download`), runs the two commands below if `data/bench/v1/session/speech.wav` is missing, and checks the six session files against the SHA-256 values in `POOL_RECORDING/AUDIO_FILES.md`. It must end with `All six files match`. The two build commands are:
   ```
   python scripts/make_playlists.py --plan pool --librispeech-root data/librispeech --out data/bench/v1
   python scripts/make_session_audio.py --bench data/bench/v1
   ```
+  - On a second machine, copy the whole `data/bench/v1` folder from the machine that built it rather than rebuilding: a rebuild on another OS or CPU can differ in the last bit of some samples. Then run `get_audio.py` to check the copy.
   - Use the default settings. The optional flags `--pilot-n 20 --bubble-min 10 --target-speech-s 60` and `--max-take-min 35` already hold the frozen defaults.
   - `make_playlists.py` refuses to write into `v0_s1` or `v0_pilot`.
-  - `make_session_audio.py` writes the program files (`pilot`, `speech`, `anchor`, `bubble`), `sweeps.wav`, `tone_1k.wav` and `programs.json`. A program longer than 35 min is split into `speech_1.wav`, `speech_2.wav`, …. The speech program is 27.1 min, so it is one file.
+  - `make_session_audio.py` writes the program files (`pilot`, `speech`, `anchor`, `bubble`), `sweeps.wav`, `tone_1k.wav` and `programs.json`. A program longer than 35 min is split into `speech_1.wav`, `speech_2.wav`, …. The speech program is 27.5 min (27.1 min of blocks plus the gaps), so it is one file.
   - Last, it writes `data/bench/v1/SHA256SUMS.txt` (one `<sha256>  <path>` line per bench file, sorted posix paths, UTF-8 without BOM, LF) and prints the sha256 of that manifest. `python scripts/make_session_audio.py --bench data/bench/v1 --sums-only` rewrites only the manifest.
 - [ ] Freeze the bench.
-  - Record the git hash of the build (`git rev-parse HEAD`) and the sha256 of the manifest in the session notes. The manifest hash is the one `make_session_audio.py` printed; to recompute it, run `sha256sum data/bench/v1/SHA256SUMS.txt` (Git Bash) or `(Get-FileHash data/bench/v1/SHA256SUMS.txt -Algorithm SHA256).Hash` (PowerShell).
-  - To check the bench files later: `cd data/bench/v1 && sha256sum -c --quiet SHA256SUMS.txt` (Git Bash; silent when all match).
+  - Record the git hash of the build (`git rev-parse HEAD`) and the sha256 of the manifest in the session notes. The manifest hash is the one `make_session_audio.py` printed; to recompute it, run `sha256sum data/bench/v1/SHA256SUMS.txt` (Git Bash, Linux), `shasum -a 256 data/bench/v1/SHA256SUMS.txt` (macOS) or `(Get-FileHash data/bench/v1/SHA256SUMS.txt -Algorithm SHA256).Hash` (PowerShell).
+  - To check the bench files later: `python scripts/get_audio.py --check-only --full` (any OS), or `cd data/bench/v1 && sha256sum -c --quiet SHA256SUMS.txt` (Git Bash, Linux; on macOS `shasum -a 256 -c SHA256SUMS.txt`).
   - Send both hashes to the lead to add to the frozen record.
   - Never rebuild the bench after a take: the import reads the same block and session JSONs that made the played files.
 - [ ] Check the selection: `data/bench/v1/selection/pilot_rule.json` must list the 20 pilot sentences (dev-clean, one per speaker, none of them in v0-dev or the test set).
@@ -66,20 +71,23 @@ Start-Process powershell -ArgumentList @(
   ```
   python scripts/run_session.py levels --session-dir sessions/<date>_s2 --target-sl-db 157.5 --brick-v 32
   ```
-  - The output is the 1 kHz tone Vrms to dial in for the target source level, read on the DMM across the **amplifier's** SPK OUT + and −: about 2.5 Vrms for 160 dB re 1 µPa @ 1 m speech-active, or 0.8 Vrms for 150 dB.
-  - The AC205C steps the voltage down 25:20, so the projector sees 0.8 of the DMM reading (2.0 Vrms at 160 dB). `levels` applies this by default (`--xfmr-ratio 0.8`): the source level and the 20 Vrms cap use the projector-side voltage, the brick check the amplifier-side peak. Pass `--xfmr-ratio 1` only if you measure at the projector side instead.
+  - The output is the 1 kHz tone Vrms to dial in for the target source level, read on the DMM across the **amplifier's** SPK OUT + and −. At the plan level of 157.5 dB re 1 µPa @ 1 m speech-active it is about 1.5 Vrms on data/bench/v1; 150 dB would be about 0.65 Vrms.
+  - The AC205C steps the voltage down 25:20, so the projector sees 0.8 of the DMM reading (about 1.2 Vrms at 157.5 dB). `levels` applies this by default (`--xfmr-ratio 0.8`): the source level and the 20 Vrms cap use the projector-side voltage, the brick check the amplifier-side peak. Pass `--xfmr-ratio 1` only if you measure at the projector side instead.
   - It also prints, per file, the drive **predicted** at that tone setting (active Vrms, peak V) and the largest peak drive.
   - `32` is the Fosi M03's DC brick. With it, speech peaks clip above about 158 dB, so the plan level is **157.5 dB** (tone about 1.52 Vrms at the amplifier; checked on data/bench/v1, 2026-11-21). With a 48 V brick, use 160 and `--brick-v 48`.
   - If the command warns that the peak drive exceeds 0.9 × brick voltage, lower `--target-sl-db` and re-run until it does not. The speech files have a crest factor of about 23 dB.
 
-### Linux capture machine
+### Capture machine (Linux or macOS)
 
-- [ ] Put the repository (branch `ryota_research`) on the Linux machine. `record_daisy.py` imports `../whisper_ivc/daisy_stream.py`, so keep the `research/` layout.
-- [ ] Install Python 3 with `numpy`, `soundfile` and `pyserial` (all that `record_daisy.py` needs; nothing else of the project runs on Linux).
-- [ ] Give the user access to the serial port (for example, add it to the `dialout` group).
-- [ ] With both boards plugged in, run `python scripts/record_daisy.py --board 376636603433 --rate 96000 --seconds 10 --out /tmp/testA.wav`, and the same for `376C36573433`.
+- [ ] Put the repository (branch `ryota_research`) on the capture machine. `record_daisy.py` imports `../whisper_ivc/daisy_stream.py`, so keep the `research/` layout.
+- [ ] Install the light env: `conda env create -f environment-session.yml`, then `conda activate uwse-session`. Without conda, any Python 3 with `numpy`, `soundfile` and `pyserial` will do (all that `record_daisy.py` needs; nothing else of the project runs there); then type `python3` and print the Daisy lines with `daisy-cmds --python python3`.
+- [ ] Linux: give the user access to the serial port (for example, add it to the `dialout` group and log in again). macOS needs nothing.
+- [ ] With both boards plugged in, run `python scripts/record_daisy.py --list-ports`. It lists every serial port with its USB serial number: `/dev/ttyACM*` (and `/dev/serial/by-id/usb-Electrosmith_Daisy_Seed_*`) on Linux, `/dev/cu.usbmodem*` on macOS. Both boards must appear.
+- [ ] Run `python scripts/record_daisy.py --board 376636603433 --rate 96000 --seconds 10 --out /tmp/testA.wav`, and the same for `376C36573433`. `--board` finds the board by its USB serial on both systems; if it does not on a Mac, pass `--port /dev/cu.usbmodem…` from `--list-ports` instead (and edit the Daisy lines the same way).
+  - A Mac cannot enlarge the pipe that buffers the serial stream as Linux does (1 MB), so it tolerates shorter stalls: close other heavy programs while recording, and prefer the Linux machine when both are available.
   - Each file must have 2 channels at 96 kHz.
   - Each sidecar `.json` must say `dropped: 0`.
+- [ ] **Keep the capture machine awake.** A speech take records for about 28 minutes with nobody at the keyboard, and a laptop that sleeps or suspends breaks the take (stalled stream, early end or frame drops). Run it on mains power. macOS: keep `caffeinate -dis` running in a second Terminal window all session (or start each recorder line with `caffeinate -i`). Linux: turn off automatic suspend, or run the session inside `systemd-inhibit --what=sleep:idle bash`. Leave it untouched for 30 minutes with a recorder running once, and check `dropped: 0`.
 - [ ] Check the clock and free disk space. A full session (three distances) is about 2 h of 2 × 2-channel 96 kHz / 24-bit audio, roughly 8–9 GB.
 
 ### Playback on the PC (desk, before the dry run)
@@ -89,7 +97,7 @@ Start-Process powershell -ArgumentList @(
   ```
   python -c "import sounddevice; print(sounddevice.query_devices())"
   ```
-  Note the interface's index or name. If it is not the default output, pass it as `--device <index or name>` to every `tone` and `take` (and `--out-channel` if out1 is not the first output).
+  Note the interface's index (the number at the start of its line) or a unique part of its name (for example `UGREEN`). The index can change when devices are plugged in or out; the name does not. If it is not the default output, pass it as `--device <index or name>` to every `tone` and `take` (and `--out-channel` if out1 is not the first output).
 - [ ] Play the tone once with the amplifier **off**, to prove the playback path: `python scripts/run_session.py tone --session-dir sessions/<date>_s2 --repeat 1 [--device …]`.
 
 ### Dry run (desk, before the pool day)
@@ -98,7 +106,7 @@ Start-Process powershell -ArgumentList @(
   - PC and USB interface out1 to the amplifier;
   - one amplifier channel's + and − to the AC205C primary;
   - AC205C to the LL916;
-  - hydrophones in the same bucket, into both Daisy boards on the Linux machine.
+  - hydrophones in the same bucket, into both Daisy boards on the capture machine.
 
   Follow the safety rules in §3 even at the desk. Set the knob just above minimum: with `tone` playing, raise it only until the DMM reads about 0.1 Vrms. At the literal minimum the projector can be silent and the chirp QC cannot pass; if QC fails for a weak chirp, raise the knob a little (to about 0.3 Vrms at most) and redo the dry run as attempt 2.
 - [ ] Run the `dryrun` take exactly like a pool take (§4). Its files go to `$S/dryrun/raw/daisyA|daisyB/`, never to `$S/raw/`.
@@ -114,12 +122,12 @@ Start-Process powershell -ArgumentList @(
 - [ ] **Projector and transformer:** Lubell LL916C-050-CXA (caged, 50 ft cable) and the Lubell AC205C transformer.
 - [ ] **Amplifier:** Fosi Audio M03 (Amazon B07VHG2LR9; mono TPA3255, bridged outputs) and its 32 V / 5 A DC brick (`--brick-v 32`). Set the front switch to **PBTL** (full range), never SUB: SUB low-passes the speech. Use the SPK OUT + and − posts only; leave SUB OUT unused.
 - [ ] **Amplifier wiring:** speaker wire from one amplifier channel to the AC205C.
-- [ ] **Playback:** RCA (or 3.5 mm to RCA) cable from interface out1 to the amplifier input; USB audio interface and its cable.
+- [ ] **Playback:** RCA (or 3.5 mm to RCA) cable from interface out1 to the amplifier input; USB audio output (the UGREEN USB-C DAC, or any USB audio interface) and its cable.
 - [ ] **Mains safety:** a tested GFCI (outlet or portable GFCI adapter) and an extension long enough to keep the brick and amplifier on dry ground well back from the water.
 - [ ] **Meter:** a battery DMM with AC volts, floating (not connected to anything else).
 - [ ] **Knob:** tape for the amplifier knob.
-- [ ] **PC:** the Windows PC, charged, with its charger.
-- [ ] **Capture:** the Linux machine (laptop or Orin, with its power); both Daisy Seed boards and their USB cables; the 4 hydrophones and their cables; spare cables.
+- [ ] **PC:** the playback PC (Windows or macOS), charged, with its charger.
+- [ ] **Capture:** the capture machine (Linux laptop, Orin or Mac, with its power); both Daisy Seed boards and their USB cables; the 4 hydrophones and their cables; spare cables.
 - [ ] **Rigging:** rope with depth marks, weights and flooded or perforated mounts. No air-filled tubing near the hydrophones. A tape measure and a laser meter.
 - [ ] **Bubble pass:** air pump, air stone and tubing.
 - [ ] **Water:** a thermometer.
@@ -153,17 +161,18 @@ The amplifier output is **bridged**: both speaker terminals are live, and neithe
   ```
   python scripts/run_session.py tone --session-dir sessions/<date>_s2
   ```
-  - While the tone plays, raise the knob only until the DMM reads the target Vrms from the desk `levels` run: about 2.5 Vrms for 160 dB, or 0.8 Vrms for 150 dB (amplifier side; the projector gets 0.8 of it).
+  - While the tone plays, raise the knob only until the DMM reads the target Vrms from the desk `levels` run: about 1.5 Vrms for the 157.5 dB plan level (amplifier side; the projector gets 0.8 of it).
   - **Tape the knob.** Never touch it again during the session.
   - The hard cap is **20 Vrms** at the LL916 (Lubell maximum), which is 25 Vrms on the DMM at the amplifier side.
 - [ ] **Check the set level:**
   ```
-  python scripts/run_session.py levels --session-dir sessions/<date>_s2 --tone-vrms <DMM reading> --brick-v <V>
+  python scripts/run_session.py levels --session-dir sessions/<date>_s2 --tone-vrms <DMM reading> --brick-v <V> --target-sl-db 157.5
   ```
+  - Always pass `--target-sl-db 157.5` here too (without it, `levels` reuses the target of the desk run's `levels.json`, else 160 dB). It prints the target again and how far the reading is from it.
   - It prints the active Vrms, the peak drive V, the crest factor and the estimated source level for each file.
   - It warns when a speech file is above 160 dB, when any drive is above 20 Vrms, or when the peak drive exceeds 0.9 × brick voltage. On a warning, lower the knob, re-read the tone and re-run `levels`.
-  - `sweeps.wav` is listed on its own line. Its sine sweeps sit about 3 dB above the speech active RMS, so its SL is above 160 dB at the 160 dB setting; that is expected and is not a reason to turn down. It is still held to the 20 Vrms cap and the brick check.
-  - With the knob set exactly at the printed target, the speech files read 160 dB and nothing warns. A DMM reading a little above the target gives a small ceiling warning: trim the knob down.
+  - `sweeps.wav` is listed on its own line. Its sine sweeps sit about 3 dB above the speech active RMS, so its SL is about 3 dB above the speech level; that is expected and is not a reason to turn down. It is still held to the 20 Vrms cap and the brick check.
+  - With the knob set exactly at the printed target, the speech files read the target level (157.5 dB) and nothing warns. The 160 dB warning is a ceiling, not the target, and at the plan level it is 2.5 dB away, so a reading a little high passes silently. The first warning above the target is the brick-clip warning ("peak drive … the amplifier will clip", from about 1.62 Vrms with the 32 V brick). Stay at the printed target (within about 0.05 Vrms) and trim the knob down on any warning.
   - Write the DMM reading and the brick voltage on the run sheet. They go into every `take` as `--amp-vrms` and `--brick-v`.
 - [ ] **Recorder gains.** Set the recorder gains, then write them down for `--rec-gain`.
 
@@ -181,10 +190,10 @@ The rig only moves between distances. Each setup line on the run sheet says what
 
 ### 4.1 Each take
 
-1. **Linux:** start the two Daisy recorders. Type or paste the take's lines from the printed `RUN_SHEET.md` (or `$S/daisy_cmds.txt`), from the project root on the Linux machine:
+1. **Capture machine:** start the two Daisy recorders. Type or paste the take's lines from the printed `RUN_SHEET.md` (or `$S/daisy_cmds.txt`), from the project root on the capture machine (bash on Linux, zsh on macOS):
    - They are both `record_daisy.py --board … --rate 96000 --seconds … --out … &` lines plus `wait`.
    - They stop on their own after the take length, plus 20 s of lead and 10 s of tail.
-   - For a redo, use the attempt-2 lines at the end of `daisy_cmds.txt`. For attempt k ≥ 3, write `_r<k>` in place of `_r2` in both `--out` paths, or print the lines on the **PC** with `python scripts/run_session.py daisy-cmds --session-dir sessions/<date>_s2 --take-id <take> --attempt <k> [--linux-sdir <path on Linux>]` (it reads the session dir and bench, so it runs on the PC only).
+   - For a redo, use the attempt-2 lines at the end of `daisy_cmds.txt`. For attempt k ≥ 3, write `_r<k>` in place of `_r2` in both `--out` paths, or print the lines on the **PC** with `python scripts/run_session.py daisy-cmds --session-dir sessions/<date>_s2 --take-id <take> --attempt <k> [--linux-sdir <path on the capture machine>] [--python python3]` (it reads the session dir and bench, so it runs on the PC only).
 2. **PC, within 20 s:** play the take and log its metadata:
    ```
    python scripts/run_session.py take --session-dir sessions/<date>_s2 --take-id <take> [--attempt N] \
@@ -194,7 +203,7 @@ The rig only moves between distances. Each setup line on the run sheet says what
    ```
    - For noise takes, nothing plays; stay quiet.
    - For the bubble takes, run the air stone near the speaker and pass `--pump on`.
-3. **Copy** both Daisy files (and their `.json` sidecars) from Linux to the PC: `sessions/<date>_s2/raw/daisyA/` and `raw/daisyB/`. The dry run goes to `sessions/<date>_s2/dryrun/raw/...` instead.
+3. **Copy** both Daisy files (and their `.json` sidecars) from the capture machine to the PC (USB stick, or `scp`, which Windows 10/11 and macOS both have): `sessions/<date>_s2/raw/daisyA/` and `raw/daisyB/`. The dry run goes to `sessions/<date>_s2/dryrun/raw/...` instead.
 4. **PC:** check that the files are complete:
    ```
    python scripts/run_session.py verify --session-dir sessions/<date>_s2 --take-id <take>
@@ -229,6 +238,7 @@ python scripts/pilot_wer.py --manifest data/real/v1_s2/pilot/score/manifest.json
   - **< 10%:** ADDED-NOISE primary (pool noise at 0 dB).
 - Write both on the run sheet.
 - `pilot_wer.json` is written once. Never re-run it with `--overwrite` to change the decision.
+- On a Mac, pass `--device mps` (Apple Silicon) or `--device cpu`. Both decode Whisper large-v3 in fp32 and much more slowly than CUDA; the frozen protocol decodes in fp16 on CUDA, so prefer a CUDA machine for the pilot when one is at the pool. The device is recorded in the json, and an fp32 decode gets its own transcript-cache key (`…+guard+fp32-mps`), so a stopped Mac run is never mixed into a later CUDA run.
 - The decision changes nothing on site: record every remaining take as planned.
 
 ## 5. End of session
@@ -239,7 +249,7 @@ python scripts/pilot_wer.py --manifest data/real/v1_s2/pilot/score/manifest.json
   ```
   python scripts/run_session.py verify --session-dir sessions/<date>_s2
   ```
-- [ ] **Two backup copies before leaving the pool.** Copy the whole of `$S` (raw files, sidecars, `takes.jsonl`, `RUN_SHEET.md`, `session.json`) to both backup drives. Keep the originals on the Linux machine until the lead has the copies.
+- [ ] **Two backup copies before leaving the pool.** Copy the whole of `$S` (raw files, sidecars, `takes.jsonl`, `RUN_SHEET.md`, `session.json`) to both backup drives. Keep the originals on the capture machine until the lead has the copies.
 - [ ] Run `check` on every speech and anchor take that has not passed it yet.
 - [ ] **Import** (PC, slow: drift correction takes minutes per channel for a 27 min take, so run it detached). Peak memory is about 2–3 GB per import (only the cut channels are loaded, one at a time, as float32); run one import at a time.
   - Run the lines in `$S/import_cmds.txt` as they stand (lines starting with `#` are QC failures and are skipped), or `check --take-id <take> --run-import` per take. The `--out` of each line is already set by take:
@@ -301,9 +311,9 @@ python scripts/pilot_wer.py --manifest data/real/v1_s2/pilot/score/manifest.json
 - [ ] Make the paper numbers and the figure:
   ```
   python scripts/make_paper_numbers.py --results runs/score/v1_s2
-  C:/Users/ryota/anaconda3/python.exe scripts/make_paper_numbers.py --results runs/score/v1_s2 --fig-only
+  <python with matplotlib> scripts/make_paper_numbers.py --results runs/score/v1_s2 --fig-only
   ```
-  - The first command writes `paper/results_real.tex`, then exits 3 in `uwse`, which has no matplotlib. The second writes `paper/fig_real.pdf` from base anaconda.
+  - The first command writes `paper/results_real.tex`, then exits 3 in `uwse`, which has no matplotlib. The second writes `paper/fig_real.pdf` with a Python that has matplotlib, for example base anaconda (`C:/Users/ryota/anaconda3/python.exe` on Windows, `~/anaconda3/bin/python` on macOS).
   - A number that is not available is typeset as a bold `??`. There must be none in the final abstract.
 - [ ] Build the abstract. The build steps are in the header of `paper/oceans2027_abstract.tex`; follow that header if it differs from this list.
   - `paper/oceans2027_abstract.tex` reads `results_real.tex` and `fig_real.pdf` when they exist; otherwise it uses `results_placeholder.tex` and the simulation figure.

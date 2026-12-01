@@ -10,7 +10,7 @@ scenes and per-item seed as `sim_baseline.py`), run through the stress-suite mac
   energy below 500 Hz counts towards the SNR instead of being a free bonus.
 
 Systems: C0 (``noisy``) and the frozen C8 adapter (``c8``), guarded decode. The reading
-(F - M gap per cell vs the E7 noise0 gap) is fixed in RESULTS_E7_SIM_DRYRUN.md before the run.
+(F - M gap per cell vs the E7 noise0 gap) is fixed in docs/RESULTS_E7_SIM_DRYRUN.md before the run.
 
     python scripts/sexgap_eval.py --out runs/sexgap_v0
 """

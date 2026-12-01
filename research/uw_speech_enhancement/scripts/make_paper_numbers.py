@@ -7,7 +7,10 @@ The uwse env has no matplotlib: there the figure step exits 3 and prints the com
 it with a python that has matplotlib (the script needs only the stdlib, numpy and matplotlib),
 as paper/fig_wer.py is built::
 
-    C:/Users/ryota/anaconda3/python.exe scripts/make_paper_numbers.py --results runs/score/v1_s2 --fig-only
+    <python with matplotlib> scripts/make_paper_numbers.py --results runs/score/v1_s2 --fig-only
+
+for example base anaconda (``C:/Users/<you>/anaconda3/python.exe`` on Windows,
+``~/anaconda3/bin/python`` on macOS/Linux) or any ``python3`` with numpy and matplotlib.
 
 In the paper: ``\\input{results_real}`` in the preamble, then e.g. ``\\PrimWerCZeroThree``.
 Every number comes from score.py's own outputs (``<cond>/all/summary.csv`` for WER and its
@@ -375,8 +378,9 @@ def main(argv=None) -> int:
         make_figure(nums, a.fig, a.fig_conds.split(",") if a.fig_conds else None)
     except ImportError:
         # the uwse env has no matplotlib; this script needs only the stdlib, numpy and matplotlib
-        print(f"[error] no matplotlib here; make the figure with a python that has it, e.g.\n"
-              f"  C:/Users/ryota/anaconda3/python.exe scripts/make_paper_numbers.py --results {a.results} "
+        print(f"[error] no matplotlib here; make the figure with a python that has it (e.g. base anaconda: "
+              f"C:/Users/<you>/anaconda3/python.exe on Windows, ~/anaconda3/bin/python on macOS/Linux):\n"
+              f"  <python with matplotlib> scripts/make_paper_numbers.py --results {a.results} "
               f"--fig {a.fig} --fig-only")
         return 3
     print(f"figure -> {a.fig}")

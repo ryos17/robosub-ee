@@ -2,15 +2,70 @@
 
 from __future__ import annotations
 
+import os
+import re
 from fractions import Fraction
+from pathlib import Path
 
 import numpy as np
 import soundfile as sf
 from scipy.signal import resample_poly
 
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+_REROOT_DIRS = ("data", "sessions", "runs")
+
+
+def find_path(path: str | os.PathLike) -> str:
+    """A data path from a manifest or ``align.jsonl``, found on this machine.
+
+    New rows store cut paths relative to the project root with ``/`` separators
+    (`uwse.bench.session.portable_path`), which open on every OS from the project root. Rows
+    written elsewhere may hold a Windows path with backslashes, or an absolute path from another
+    machine (``/Users/<you>/.../data/real/...`` or ``C:\\...\\data\\real\\...``). When the path
+    does not exist as given, this tries it with ``/`` separators, then relative to the project
+    root, then re-rooted at its first ``data``/``sessions``/``runs`` component under the project
+    root. If nothing exists, the path is returned unchanged (the caller reports it missing).
+    """
+    s = os.fspath(path)
+    if os.path.exists(s):
+        return s
+    t = s.replace("\\", "/")
+    if t != s and os.path.exists(t):
+        return t
+    parts = [q for q in t.split("/") if q]
+    if not parts:
+        return s
+    if not (t.startswith("/") or re.match(r"^[A-Za-z]:", t)):
+        cand = PROJECT_ROOT.joinpath(*parts)
+        if cand.exists():
+            return str(cand)
+    for i, q in enumerate(parts):
+        if q in _REROOT_DIRS:
+            cand = PROJECT_ROOT.joinpath(*parts[i:])
+            if cand.exists():
+                return str(cand)
+    return s
+
+
+def portable_path(path: str | os.PathLike) -> str:
+    """A path to store in a manifest: relative to the project root with ``/`` separators when it
+    lies inside the project (opens on every OS from the project root, and `find_path` finds it
+    from anywhere); any other path is returned unchanged."""
+    p = Path(path)
+    try:
+        return p.resolve().relative_to(PROJECT_ROOT).as_posix()
+    except (ValueError, OSError):
+        return os.fspath(path)
+
 
 def load(path: str, always_2d: bool = False) -> tuple[np.ndarray, int]:
-    """Read a WAV as float64. Mono -> (T,), multichannel -> (C, T)."""
+    """Read a WAV as float64. Mono -> (T,), multichannel -> (C, T).
+
+    A ``str``/path that does not exist is looked up with `find_path` (cut paths written on
+    another OS or machine).
+    """
+    if isinstance(path, (str, os.PathLike)):
+        path = find_path(path)
     x, fs = sf.read(path, dtype="float64", always_2d=True)
     x = x.T
     if x.shape[0] == 1 and not always_2d:

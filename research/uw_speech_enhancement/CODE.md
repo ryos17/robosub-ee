@@ -4,15 +4,35 @@ This document describes the `uwse` package: the code behind the underwater speec
 
 ## 1. Installation
 
-The project uses a conda environment called `uwse`, defined in `environment.yml`. It contains Python, the CUDA 12.4 build of PyTorch, NumPy below 2.1, SciPy, soundfile, tqdm, PyYAML, pytest, jiwer, pystoi, pesq, openai-whisper, SpeechBrain, nara_wpe, peft, transformers, DeepFilterNet and pyroomacoustics.
+The project uses a conda environment called `uwse`, defined in `environment.yml`. It contains Python 3.10, the CUDA 12.6 build of PyTorch, NumPy 1.26.4, SciPy, soundfile, sounddevice, tqdm, PyYAML, pytest, jiwer, pystoi, pesq, openai-whisper, SpeechBrain, nara_wpe, peft, transformers, DeepFilterNet and pyroomacoustics. Three env files cover the three kinds of machine:
 
-```powershell
-conda env create -f environment.yml          # creates the "uwse" env
-conda activate uwse
+| File | Env name | For | Contents |
+|---|---|---|---|
+| `environment.yml` | `uwse` | Windows or Linux with an NVIDIA GPU: training, scoring, everything | full, torch from the CUDA 12.6 index |
+| `environment-mac.yml` | `uwse` | macOS 14 (Sonoma) or later on Apple Silicon | full, torch from PyPI (CPU and MPS); same pins otherwise |
+| `environment-session.yml` | `uwse-session` | any OS: the pool-session tools only (bench build, `get_audio.py`, `run_session.py`, `record_daisy.py`, import, score manifests, same-day analysis, added noise) | numpy, scipy, soundfile, sounddevice, pyserial, tqdm, pyyaml, pytest; no torch |
+
+```
+conda env create -f environment.yml          # Windows/Linux + CUDA: creates "uwse"
+xcode-select --install                       # macOS, once: pesq is always compiled from source
+conda env create -f environment-mac.yml      # macOS 14+ (Apple Silicon): creates "uwse"
+conda env create -f environment-session.yml  # any OS, session tools only: creates "uwse-session"
+conda activate uwse                          # or uwse-session
 pip install -e .                             # optional; the tests and scripts also work from the project root
 ```
 
-On this machine the interpreter is `C:\Users\ryota\anaconda3\envs\uwse\python.exe`. `environment.yml` pins Python 3.10, and the env as built reports Python 3.10. The code is compatible with 3.10 and later.
+On the Windows workstation the interpreter is `C:\Users\ryota\anaconda3\envs\uwse\python.exe`. All env files pin Python 3.10. The code is compatible with 3.10 and later. Inside an activated conda env, `python` is the env's interpreter on every OS; outside conda on macOS or Linux, use `python3`.
+
+**The light env.** No session tool needs torch, Whisper or an enhancement model: the heavy imports are lazy (inside the functions that decode or enhance). `tests/test_light_env.py` imports every session script and the package modules they use, and runs each script's `--help`, in a fresh interpreter in which torch, torchaudio, whisper, transformers, speechbrain, peft, DeepFilterNet, pyroomacoustics, nara_wpe, pystoi, pesq, jiwer, accelerate, numba and matplotlib are blocked; it also checks `environment-session.yml` against that list. With the same block, the session test files (`test_session_pool.py`, `test_session_run.py`, `test_ingest.py`, `test_postsession.py`, `test_score_manifest.py`, `test_mix_real_noise.py`, `test_bench.py`, `test_get_audio.py`) pass, so they can be run in `uwse-session`. On Linux, playback through sounddevice also needs the PortAudio library (`sudo apt install libportaudio2`); the macOS and Windows wheels bundle it.
+
+**macOS.** Status as of 2026-12-01, worked out from the package metadata, not yet tried on a Mac:
+
+- Apple Silicon on macOS 14 (Sonoma) or later: `environment-mac.yml` installs torch 2.14.1 and torchaudio 2.11.1 from PyPI; their macOS arm64 wheels include the MPS backend. PyPI publishes these versions for macOS only as `macosx_14_0_arm64` wheels, so on macOS 13 or earlier the env creation fails with "No matching distribution found for torch==2.14.1"; use `uwse-session` there, as on an Intel Mac. The pure-Python packages (openai-whisper, transformers, peft, speechbrain, nara_wpe, pystoi, jiwer, deepfilternet) install anywhere. openai-whisper's `triton` dependency is Linux-only and is skipped.
+- Intel Macs: PyTorch publishes no macOS x86_64 wheels after 2.2, so the full env does not install. Use `uwse-session` there, and score on the Windows CUDA machine.
+- Compiled packages: `pesq` 0.0.4 is published on PyPI only as a source package, with no wheels for any platform, so pip always compiles it (on Windows too). On a Mac, install the Xcode command line tools (`xcode-select --install`) before `conda env create -f environment-mac.yml`, or the env creation fails at `pesq`. `deepfilterlib` 0.5.6 (`cp310-macosx_11_0_arm64`) and `pyroomacoustics` 0.10.1 (`cp310-macosx_10_9_universal2`) have macOS wheels on PyPI, so no Rust toolchain is needed. If `deepfilterlib` cannot be installed anyway, remove its two lines from `environment-mac.yml`: only the C2 (`dfn3`) adapter needs it, and the adapter registry disables an adapter whose import fails.
+- Decoding: `WhisperASR(device="mps")` (scripts: `--device mps`) loads Whisper on the CPU, stores its sparse `alignment_heads` buffer dense (it is used only for word timestamps, which the protocol never requests) and moves it to MPS. MPS and CPU decode in fp32, much more slowly than CUDA, and can differ slightly from the CUDA fp16 transcripts of the frozen protocol. MPS is never chosen automatically: with no `--device`, the code picks CUDA if available, else CPU. The enhancers on MPS are untested.
+- `record_daisy.py` runs on macOS (the Daisy port is `/dev/cu.usbmodem…`; `--board` finds it by USB serial through pyserial, and `--list-ports` lists the ports). It does not run on Windows. macOS cannot enlarge the pipe that buffers the serial stream (Linux sets it to 1 MB), so a Mac capture machine is more sensitive to stalls; check `dropped` in every sidecar.
+- Long jobs: on macOS or Linux run them detached with `nohup <command> > /tmp/<name>.log 2>&1 &` (or in `tmux`), and follow them with `tail -f /tmp/<name>.log`. The PowerShell `Start-Process` recipe in §5 is for Windows.
 
 Optional packages that are not in the env:
 
@@ -58,8 +78,9 @@ Never write anything under `/datasets/`. The scripts that write data (`make_rir_
 | `scripts/make_rir_bank.py` | Pre-renders the RIR bank | §5.3 |
 | `scripts/make_playlists.py`, `scripts/fetch_librispeech.py` | Builds the bench (`--plan pool` for the 2026-11-19 pool plan, into `data/bench/v1`; `--plan legacy` is the thruster plan of the frozen v0_s1 and refuses to overwrite `v0_s1`/`v0_pilot`); downloads LibriSpeech | §5.1, §6.5 |
 | `scripts/make_session_audio.py` | Writes the played files of a bench block by block: programs (split at `--max-take-min`, default 35), `sweeps.wav`, `tone_1k.wav`, `programs.json` | §6.4, §6.5 |
+| `scripts/get_audio.py` | Cross-platform: checks LibriSpeech dev-clean/test-clean (prints the download commands, or `--download`), builds `data/bench/v1` if `session/speech.wav` is missing (never over a partial bench), and checks the six session WAVs against their SHA-256 (`POOL_RECORDING/AUDIO_FILES.md`) | §6.5 |
 | `scripts/run_session.py` | Session CLI: `plan` (run sheet, utterance lists, Daisy lines), `levels`, `tone`, `take` (streamed playback, metadata log), `daisy-cmds`, `verify`, `check` (QC on the Daisy hydrophone files; idempotent `import_cmds.txt`; `--run-import`) | §6.2–6.8 |
-| `scripts/record_daisy.py` | Records one Daisy board (2 hydrophones, 96 kHz / 24-bit) on the Linux capture machine; never overwrites a file or sidecar | §6.5 |
+| `scripts/record_daisy.py` | Records one Daisy board (2 hydrophones, 96 kHz / 24-bit) on the capture machine (Linux or macOS, not Windows); finds the board by USB serial (`/dev/serial/by-id` on Linux, pyserial's port list on macOS), `--list-ports`; never overwrites a file or sidecar | §6.5 |
 | `scripts/import_recording.py` | Imports one recorder file of a take into cuts and `align.jsonl` (`--played <program>` for pool-plan benches) | §6.5 |
 | `scripts/analyze_session.py` | Same-day sweep and noise analysis of a session directory (`all`), into `<session>/analysis/` | §4.3, §6.4 |
 | `scripts/pilot_wer.py` | Pilot C0 WER and the pre-registered quiet / added-noise decision (writes its json once); `--role chainref` for the chain-reference WER | PROTOCOL.md |
@@ -93,7 +114,7 @@ Run the tests from the project root:
 & "C:\Users\ryota\anaconda3\envs\uwse\python.exe" -m pytest -q -m gpu             # needs CUDA
 ```
 
-The default run deselects anything marked `slow`, `network` or `gpu`; this is set in `pyproject.toml`. Each module has a builder test file and a reviewer test file (`test_*_review.py`). `tests/test_integration.py` covers the cross-module contracts listed above. The pool-plan session tooling is covered by `tests/test_session_pool.py` (about 110 s, mostly the import test's drift correction). The post-session scripts are covered by `tests/test_pilot_wer.py`, `tests/test_mix_real_noise.py` and `tests/test_make_paper_numbers.py`; the figure test is skipped in `uwse`, which has no matplotlib.
+The default run deselects anything marked `slow`, `network` or `gpu`; this is set in `pyproject.toml`. Each module has a builder test file and a reviewer test file (`test_*_review.py`). `tests/test_integration.py` covers the cross-module contracts listed above. The pool-plan session tooling is covered by `tests/test_session_pool.py` (about 110 s, mostly the import test's drift correction); `tests/test_get_audio.py` covers the hash check of `get_audio.py` and the serial-port discovery of `record_daisy.py`, and `tests/test_light_env.py` checks that the session tools run without torch (§1). On macOS or Linux, with the env activated, the same runs are `python -m pytest -q` (and `-m slow`, and so on). The post-session scripts are covered by `tests/test_pilot_wer.py`, `tests/test_mix_real_noise.py` and `tests/test_make_paper_numbers.py`; the figure test is skipped in `uwse`, which has no matplotlib.
 
 ## 4. Smoke test
 

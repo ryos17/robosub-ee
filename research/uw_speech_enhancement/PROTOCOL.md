@@ -1,6 +1,6 @@
 # Current protocol (pool plan, 2026-11-19)
 
-This page is a short summary of what is frozen for the real-data study. It contains no results. The binding text is the frozen record [`RESULTS_E7_SIM_DRYRUN.md`](RESULTS_E7_SIM_DRYRUN.md): see its section "Frozen evaluation protocol for real data" (signed off 2026-11-05) and every amendment after it. The amendment that defines the current plan is **"Amendment 2026-11-19: no-thruster pool plan"** at the end of that file. If this page and the frozen record disagree, the frozen record wins.
+This page is a short summary of what is frozen for the real-data study. It contains no results. The binding text is the frozen record [`docs/RESULTS_E7_SIM_DRYRUN.md`](docs/RESULTS_E7_SIM_DRYRUN.md): see its section "Frozen evaluation protocol for real data" (signed off 2026-11-05) and every amendment after it. The amendment that defines the current plan is **"Amendment 2026-11-19: no-thruster pool plan"** at the end of that file. If this page and the frozen record disagree, the frozen record wins.
 
 The original plan is in [`docs/history/RESEARCH_PLAN.md`](docs/history/RESEARCH_PLAN.md). Its pool protocol (thruster ABBA, Avery pool, E0–E4) is superseded. The operator steps are in [`docs/RECORDING_SESSION_CHECKLIST.md`](docs/RECORDING_SESSION_CHECKLIST.md).
 
@@ -18,7 +18,7 @@ Does a recognizer adapted only on simulated underwater speech (C8: Whisper large
 | Statistics | Corpus WER with speaker-cluster bootstrap 95% CIs (10000 resamples). Paired speaker-cluster bootstrap ΔWER (2000 resamples, seed 0). |
 | Flags | §8.3 hallucination flag and the substitution flag (n_hyp ≥ 0.5 n_ref and hits/n_ref < 0.3). Both are reported per system. "WER without flagged" is computed on one paired subset. Flags never filter the primary endpoint. |
 | Reporting extras | Speech-band SNR over 50–8000 and 500–8000 Hz. WER by speaker sex. The anchor level-drift flag (\|drift\| > 1.0 dB). |
-| Bench | `data/bench/v1` (`make_playlists.py --plan pool`, default settings). It holds the same 200 v0-test (test-clean, 40 speakers) and 40 v0-dev utterances as v0_s1, plus 20 pilot sentences (dev-clean, outside v0-dev and the test set) and a bubble subset. It is never rebuilt after the first take. |
+| Bench | `data/bench/v1` (`make_playlists.py --plan pool`, default settings). It plays the same 200 v0-test utterances as v0_s1 (test-clean, 40 speakers; v0-dev is selected only for the disjointness check and is not played), plus 20 pilot sentences (dev-clean, outside v0-dev and the test set) and a bubble subset. It is never rebuilt after the first take. |
 | Retired | S1 (`data/bench/v0_s1`, `sessions/2026-11-09_s1`) was never recorded. It stays frozen and unused, as does `data/bench/v0_pilot`. |
 
 ## Session (one pool day)
@@ -28,7 +28,7 @@ The lead's own pool. Projector: Lubell LL916C through an AC205C, driven by a bri
 1. Desk dry run (`dryrun`): QC must pass. Never imported.
 2. Chain reference at 0.5–1 m (`ref_sweeps`, `ref_speech`).
 3. Pilot at 3 m (`pilot_speech`), scored with C0 on site.
-4. For each distance (default 1, 3 and 6 m): `p<d>_noise` (1 min), `p<d>_sweeps` (1 min), `p<d>_speech` (all 240 sentences, 27 min), `p<d>_anchor`.
+4. For each distance (default 1, 3 and 6 m): `p<d>_noise` (1 min), `p<d>_sweeps` (1 min), `p<d>_speech` (all 200 test sentences, 27.5 min), `p<d>_anchor`.
 5. Bubble pass at 3 m: `p3bub_noise` (2 min), `p3bub_speech` (about 10 min).
 
 A failed take is redone as `--attempt 2`, 3, and so on. Takes are never overwritten, and a take is never redone because of its WER.

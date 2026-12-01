@@ -401,6 +401,35 @@ def test_levels_cli_tone(pool_bench, tmp_path, capsys):
     assert any("ceiling" in w for w in json.loads((sdir / "levels.json").read_text())["warnings"])
 
 
+def test_levels_pool_check_keeps_desk_target(pool_bench, tmp_path, capsys):
+    """The pool check (--tone-vrms, no --target-sl-db) keeps the desk run's 157.5 dB target."""
+    sdir = tmp_path / "sess"
+    rs = _plan(pool_bench, sdir)
+    assert rs.main(["levels", "--session-dir", str(sdir), "--target-sl-db", "157.5"]) == 0
+    tv = json.loads((sdir / "levels.json").read_text())["tone_target_vrms"]
+    capsys.readouterr()
+    assert rs.main(["levels", "--session-dir", str(sdir), "--tone-vrms", str(tv)]) == 0
+    out = capsys.readouterr().out
+    lv = json.loads((sdir / "levels.json").read_text())
+    assert lv["target_sl_db"] == 157.5 and lv["tone_target_vrms"] == pytest.approx(tv)
+    assert "for 157.5 dB" in out and "from the previous levels.json" in out and "+0.0 dB from that target" in out
+    # an explicit flag still wins
+    assert rs.main(["levels", "--session-dir", str(sdir), "--target-sl-db", "160"]) == 0
+    assert json.loads((sdir / "levels.json").read_text())["target_sl_db"] == 160
+
+
+def test_device_arg_index_or_name():
+    """sounddevice reads a str as a name substring only: an index must reach it as an int."""
+    rs = _script("run_session")
+    assert rs.device_arg("3") == 3 and isinstance(rs.device_arg("12"), int)
+    assert rs.device_arg("UGREEN") == "UGREEN" and rs.device_arg("USB Audio 2") == "USB Audio 2"
+    for cmd in ("tone", "take"):
+        extra = ["--take-id", "p1_speech"] if cmd == "take" else []
+        assert rs.parse_args([cmd, "--session-dir", "x", "--device", "5", *extra]).device == 5
+        assert rs.parse_args([cmd, "--session-dir", "x", "--device", "MacBook", *extra]).device == "MacBook"
+        assert rs.parse_args([cmd, "--session-dir", "x", *extra]).device is None
+
+
 def test_import_subdir_routing(pool_bench, tmp_path):
     """Pilot, chain-reference and bubble cuts never enter the main (quiet) align.jsonl."""
     sdir = tmp_path / "sess"

@@ -150,7 +150,8 @@ def main(argv=None) -> int:
                     "raw_file": str(a.rec), "start_sample_raw": s_raw, "end_sample_raw": e_raw,
                     "drift_ppm": res.drift_ppm, "drift_source": res.drift_source,
                     "chirp_psr_dB": min(c.psr_db for c in res.chirps), "pad_s": a.pad_s,
-                    "wav": str(wav_dir / f"{uid}.wav"), "fs": fs, "flags": flags,
+                    # project-relative, posix: the align/score manifests move between OSes
+                    "wav": audio.portable_path(wav_dir / f"{uid}.wav"), "fs": fs, "flags": flags,
                 })
     merge_align(a.out / "align.jsonl", rows)
     blocks_qc = [{"session_order_idx": r.block.session_order_idx, "content_block": r.block.content_block,
