@@ -10,10 +10,10 @@ speaker-cluster bootstrap are score.py's; nothing is reimplemented.
 Conditions:
 
 - ``--condition NAME=MANIFEST`` (repeatable): a score.py manifest from
-  scripts/make_score_manifest.py, e.g. ``quiet=data/real/v1_s2/score/manifest.jsonl`` and, for
-  the live bubble pass, ``bubblelive=data/real/v1_s2/bubble/score/manifest.jsonl``.
+  scripts/make_score_manifest.py, e.g. ``quiet=data/real/v1_s2/score/manifest.jsonl`` (and, only if the
+  optional bubble pass was recorded, ``bubblelive=data/real/v1_s2/bubble/score/manifest.jsonl``).
 - ``--added-noise-dir DIR``: scripts/mix_real_noise.py output; every ``DIR/<cond>/manifest.jsonl``
-  (``pool0dB``, ``pool5dB``, ``bubble0dB``, ...) becomes a condition.
+  (``pool0dB``, ``pool5dB``, ...) becomes a condition.
 
 Each condition keeps its C0 rows, adds C8 rows (the same cut) if missing, and adds enhancer rows
 either from ``--se-manifest COND=PATH`` (enhance_cuts.py output) or by running

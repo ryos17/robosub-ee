@@ -72,7 +72,7 @@ Never write anything under `/datasets/`. The scripts that write data (`make_rir_
 | `uwse/train/` | Model-agnostic loop (`fit`/`train`) and datasets for C2/C7/C9 (`SimPairsDataset`, `InAirPairs`, `ReplayPairs`); Whisper-LoRA (C8) | §7.2–7.4 |
 | `uwse/bench/schema.py`, `librispeech.py`, `splits.py` | Metadata schema (bench splits include `v0-pilot`, the pool-plan pilot sentences; `block_order` includes `"none"` for blocks played once), LibriSpeech manifests and v0/v1/pilot selection, split guards | §5.1, §5.4, §6.8 |
 | `uwse/bench/playlist.py` | Chirp-framed playback blocks; the pool-plan programs (pilot, speech, anchor, bubble; no thruster state); the legacy ABBA thruster schedule and playback budget (frozen v0_s1 only) | §6.5, §6.6 |
-| `uwse/bench/session.py` | Session plan (`build_pool_plan`: dry run, chain reference, pilot, per-distance noise/sweeps/speech/anchor, bubble pass; position labels `p1`, `p0p5`, `p3bub`), channel maps, redo file names (`_r<k>`), Daisy command lines, import arguments, drive and source-level estimate (tone-based, peak drive V), paths stored relative to the project root | §6.4–6.6, §6.8 |
+| `uwse/bench/session.py` | Session plan (`build_pool_plan`: dry run, chain reference, pilot, per-distance noise/sweeps/speech/anchor, optional bubble pass (off by default since 2026-12-01: no air pump); position labels `p1`, `p0p5`, `p3bub`), channel maps, redo file names (`_r<k>`), Daisy command lines, import arguments, drive and source-level estimate (tone-based, peak drive V), paths stored relative to the project root | §6.4–6.6, §6.8 |
 | `uwse/bench/ingest.py` | Import of one recorder file: chirp sync on the hydrophone channel, per-block drift correction, utterance cuts, `align.jsonl` (rows replaced by utt_id on re-import) | §6.5 |
 | `uwse/bench/postsession.py`, `snr.py` | Same-day sweep and noise analysis of a session; per-utterance SNR of pool takes | §4.3, §4.4, §5.2, §6.4, §6.8 |
 | `scripts/make_rir_bank.py` | Pre-renders the RIR bank | §5.3 |
@@ -84,7 +84,7 @@ Never write anything under `/datasets/`. The scripts that write data (`make_rir_
 | `scripts/import_recording.py` | Imports one recorder file of a take into cuts and `align.jsonl` (`--played <program>` for pool-plan benches) | §6.5 |
 | `scripts/analyze_session.py` | Same-day sweep and noise analysis of a session directory (`all`), into `<session>/analysis/` | §4.3, §6.4 |
 | `scripts/pilot_wer.py` | Pilot C0 WER and the pre-registered quiet / added-noise decision (writes its json once); `--role chainref` for the chain-reference WER | PROTOCOL.md |
-| `scripts/mix_real_noise.py` | Added-noise conditions: real pool and bubble noise mixed into the real cuts at 0 and 5 dB SNR (deterministic offsets), C0/C8 rows rebuilt on the noisy wavs | PROTOCOL.md |
+| `scripts/mix_real_noise.py` | Added-noise conditions: real pool noise (and, if an optional bubble pass is recorded, bubble noise) mixed into the real cuts at 0 and 5 dB SNR (deterministic offsets), C0/C8 rows rebuilt on the noisy wavs | PROTOCOL.md |
 | `scripts/score_session.py` | One command after a session: `score.py` with the frozen settings per condition and distance, C8 sha256 check, 10000 / 2000 bootstrap runs, enhancers via `enhance_cuts.py` | §8, PROTOCOL.md |
 | `scripts/make_paper_numbers.py` | LaTeX macros (`paper/results_real.tex`) and the real-data figure (`paper/fig_real.pdf`; needs matplotlib, so `--fig-only` from base anaconda) from a `score_session.py` output | PROTOCOL.md |
 | `scripts/train.py` | Training CLI driven by `configs/*.yaml` | §7.3, §7.4 |
@@ -304,7 +304,7 @@ RAM on the laptop is tight, so run only one heavy process at a time: training, R
 - Only v0, v1-test and pool-plan (`data/bench/v1`) playlists are generated.
 - The playback budget and ABBA notes above apply to the legacy thruster plan only.
 - Import is slow: drift-correction resampling takes about 5 s per channel for a ~40 s block, so a 27 min speech take takes several minutes per channel. Run it detached.
-- `run_session.py check` routes each take's import (`session.import_subdir`): `p<d>_speech` / `p<d>_anchor` to the session's import dir, `ref_speech` to `chainref/`, `pilot_speech` to `pilot/`, the bubble pass to `bubble/`, because `make_score_manifest.py` and `score_session.py` take every row of an `align.jsonl`. `import_cmds.txt` holds the latest QC-passing attempt per take x recorder.
+- `run_session.py check` routes each take's import (`session.import_subdir`): `p<d>_speech` / `p<d>_anchor` to the session's import dir, `ref_speech` to `chainref/`, `pilot_speech` to `pilot/`, the optional bubble pass (off by default) to `bubble/`, because `make_score_manifest.py` and `score_session.py` take every row of an `align.jsonl`. `import_cmds.txt` holds the latest QC-passing attempt per take x recorder.
 - Import memory: `import_recording.py` loads only the cut channels (+ sync), one at a time, as float32 (`ingest.load_channels`), about 2–3 GB peak for a 35 min two-channel 96 kHz take. Run one import at a time.
 - Live playback (`run_session.py tone` / `take`) needs `sounddevice` in the env (in `environment.yml` since 2026-11-19).
 - No script yet derives h_chain / R1 cuts from the chain-reference sweeps, so the intrusive metrics are skipped on real data.

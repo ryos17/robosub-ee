@@ -60,7 +60,7 @@ def parse_args(argv=None) -> argparse.Namespace:
     ap.add_argument("--anchor", action="store_true", help="the take is anchor_<pos>.wav (legacy bench)")
     ap.add_argument("--played", default=None,
                     help="pool-plan bench: stem of the played session file (speech, speech_2, pilot, anchor, "
-                         "bubble); --position is then only the utt_id position label (e.g. p3, p3bub)")
+                         "bubble, optional pass only); --position is then only the utt_id position label (e.g. p3)")
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--pad-s", type=float, default=0.25)
     ap.add_argument("--psr-db", type=float, default=6.0, help="chirp PSR threshold (6.5; frozen on v0-dev)")

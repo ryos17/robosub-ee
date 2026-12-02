@@ -12,7 +12,7 @@ and how it is built is explained in [`README.md`](README.md), section 2.
 | `pilot.wav` | 2.7 min | 20 sentences, one per speaker, not in the test set | `ref_speech`, `pilot_speech` |
 | `speech.wav` | 27.5 min | **The test set:** 200 sentences in 23 blocks, with sync chirps | `p1_speech`, `p3_speech`, `p6_speech` |
 | `anchor.wav` | 1.2 min | The first block of the test set again (9 sentences) | `dryrun`, `p1_anchor`, `p3_anchor`, `p6_anchor` |
-| `bubble.wav` | 9.5 min | 68 sentences (8 of the 23 test blocks) for the bubble take | `p3bub_speech` |
+| `bubble.wav` | 9.5 min | 68 sentences (8 of the 23 test blocks), built for the bubble pass that was dropped on 2026-12-01 (no air pump) | None: frozen in the bench, not played |
 
 Each file comes with a `.json` index (which block, and so which sentence, plays when). The
 session tools use it to cut and score the recordings, so play the files only through

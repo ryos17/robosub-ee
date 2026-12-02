@@ -136,14 +136,14 @@ def test_pool_plan_takes_and_run_sheet(pool_bench, tmp_path, capsys):
                    if f["program"] == "speech"])
     per_d = lambda p: [f"{p}_noise", f"{p}_sweeps", *[f"{p}_speech_{k}" for k in range(1, n_parts + 1)],  # noqa: E731
                        f"{p}_anchor"]
-    assert ids == ["dryrun", "ref_sweeps", "ref_speech", "pilot_speech", *per_d("p1"), *per_d("p3"), *per_d("p6"),
-                   "p3bub_noise", "p3bub_speech"]
+    # no air pump for the pool session (2026-12-01): the default plan has no bubble pass
+    assert ids == ["dryrun", "ref_sweeps", "ref_speech", "pilot_speech", *per_d("p1"), *per_d("p3"), *per_d("p6")]
+    assert not any(tk.bubbles for tk in plan)
     t = {t.take_id: t for t in plan}
     assert t["dryrun"].dryrun and not t["dryrun"].importable and t["dryrun"].played == "anchor"
     assert t["ref_speech"].played == "pilot" and t["ref_speech"].position_id == "p1ref"
     assert t["pilot_speech"].position_id == "p3pilot" and t["pilot_speech"].n_utts == 20
-    assert t["p3bub_noise"].duration_s == 120.0 and t["p3bub_noise"].bubbles
-    assert t["p3bub_speech"].played == "bubble" and t["p6_speech_1"].distance_m == 6.0
+    assert t["p6_speech_1"].distance_m == 6.0
     assert not any("THRUSTER" in c.text for tk in plan for c in tk.cues)
     # distances are a plan option, chosen on the day
     sd2 = tmp_path / "sess2"
@@ -168,7 +168,7 @@ def test_pool_plan_takes_and_run_sheet(pool_bench, tmp_path, capsys):
     assert daisy_txt.count("record_daisy.py") == 2 * 2 * len(plan)  # attempt 1 + the attempt-2 redo lines
     assert "s2_p3_anchor_r2_daisyA.wav" in daisy_txt
     assert "--take-id <take> --run-import" not in sheet
-    assert "/chainref" in sheet and "/pilot" in sheet and "/bubble" in sheet
+    assert "/chainref" in sheet and "/pilot" in sheet and "/bubble" not in sheet and "--pump on" not in sheet
     assert (sdir / "dryrun" / "raw" / "daisyA").is_dir() and not (sdir / "raw" / "iface").exists()
     assert (sdir / "utterances_pilot_speech.tsv").read_text().count("\n") == 21
 
@@ -430,10 +430,29 @@ def test_device_arg_index_or_name():
         assert rs.parse_args([cmd, "--session-dir", "x", *extra]).device is None
 
 
+def test_optional_bubble_pass(pool_bench, tmp_path):
+    """--bubble-m adds the two bubble takes at that distance; --no-bubbles (old commands) still forces it off."""
+    sdir = tmp_path / "sess"
+    _plan(pool_bench, sdir, "--bubble-m", "3")
+    meta = json.loads((sdir / "session.json").read_text())
+    assert meta["pool"]["bubble_m"] == 3.0
+    plan = ss.plan_from_meta(meta)
+    assert [t.take_id for t in plan][-2:] == ["p3bub_noise", "p3bub_speech"]
+    t = {t.take_id: t for t in plan}
+    assert t["p3bub_noise"].duration_s == 120.0 and t["p3bub_noise"].bubbles
+    assert t["p3bub_speech"].played == "bubble" and t["p3bub_speech"].bubbles
+    sheet = (sdir / "RUN_SHEET.md").read_text(encoding="utf-8")
+    assert "/bubble" in sheet and "--pump on" in sheet and "AIR STONE" in sheet
+    sd2 = tmp_path / "sess2"
+    _plan(pool_bench, sd2, "--bubble-m", "3", "--no-bubbles")
+    meta2 = json.loads((sd2 / "session.json").read_text())
+    assert meta2["pool"]["bubble_m"] is None and not any("bub" in x.take_id for x in ss.plan_from_meta(meta2))
+
+
 def test_import_subdir_routing(pool_bench, tmp_path):
     """Pilot, chain-reference and bubble cuts never enter the main (quiet) align.jsonl."""
     sdir = tmp_path / "sess"
-    rs = _plan(pool_bench, sdir)
+    rs = _plan(pool_bench, sdir, "--bubble-m", "3")
     meta = json.loads((sdir / "session.json").read_text())
     plan = {t.take_id: t for t in ss.plan_from_meta(meta)}
     out = meta["out"]

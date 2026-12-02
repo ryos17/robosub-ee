@@ -59,11 +59,12 @@ On macOS or Linux: `nohup <command> > /tmp/<name>.log 2>&1 &` from the project r
   ```
   python scripts/run_session.py plan --bench data/bench/v1 --session 2 \
     --channel-map configs/session_channels_v1.json --session-dir sessions/<date>_s2 \
-    --distances 1 3 6 --ref-m 1.0 --pilot-m 3.0 --bubble-m 3.0 \
+    --distances 1 3 6 --ref-m 1.0 --pilot-m 3.0 \
     --pool-length-m L --pool-width-m W --pool-depth-m D --date <date>
   ```
   - Choose the distances to fit the pool. The longest should leave at least 1 m to the far wall.
-  - Optional flags: `--no-bubbles`, `--no-dry-run`, `--noise-s 60`, `--bubble-noise-s 120`.
+  - Optional flags: `--no-dry-run`, `--noise-s 60`.
+  - There is no bubble pass: no air pump is available, so it was dropped on 2026-12-01. `bubble.wav` stays in the frozen bench but is not played.
   - To re-plan an existing session dir, pass `--replan`. Recordings are kept.
   - The default import dir is `data/real/v1_s2`.
   - Print `$S/RUN_SHEET.md`. It holds the safety and level steps, the take order, the Daisy command lines and the log columns. `$S/daisy_cmds.txt` has every Daisy line, and `$S/utterances_<take>.tsv` lists the utterances of each played file.
@@ -129,7 +130,6 @@ On macOS or Linux: `nohup <command> > /tmp/<name>.log 2>&1 &` from the project r
 - [ ] **PC:** the playback PC (Windows or macOS), charged, with its charger.
 - [ ] **Capture:** the capture machine (Linux laptop, Orin or Mac, with its power); both Daisy Seed boards and their USB cables; the 4 hydrophones and their cables; spare cables.
 - [ ] **Rigging:** rope with depth marks, weights and flooded or perforated mounts. No air-filled tubing near the hydrophones. A tape measure and a laser meter.
-- [ ] **Bubble pass:** air pump, air stone and tubing.
 - [ ] **Water:** a thermometer.
 - [ ] **Records:** a phone or camera for rig photos.
 - [ ] **Backups:** two backup drives (USB SSD or stick, at least 32 GB each).
@@ -183,10 +183,9 @@ The order is:
 1. `dryrun` (already done at the desk; skip it if it passed there);
 2. `ref_sweeps`, `ref_speech`;
 3. `pilot_speech`;
-4. for each distance, `p<d>_noise`, `p<d>_sweeps`, `p<d>_speech`, `p<d>_anchor`;
-5. `p3bub_noise`, `p3bub_speech`.
+4. for each distance, `p<d>_noise`, `p<d>_sweeps`, `p<d>_speech`, `p<d>_anchor`.
 
-The rig only moves between distances. Each setup line on the run sheet says what the rig must be: chain reference on axis at `--ref-m`, pilot at 3 m, air stone on for the bubble takes.
+The rig only moves between distances. Each setup line on the run sheet says what the rig must be: chain reference on axis at `--ref-m`, pilot at 3 m.
 
 ### 4.1 Each take
 
@@ -198,11 +197,10 @@ The rig only moves between distances. Each setup line on the run sheet says what
    ```
    python scripts/run_session.py take --session-dir sessions/<date>_s2 --take-id <take> [--attempt N] \
      --distance-m <measured> --speaker-depth-m <m> --hyd-depth-m <m> --orientation <mark> \
-     --water-temp-c <T> --amp-vrms <DMM> --brick-v <V> --rec-gain <A=..,B=..> --pump on|off \
+     --water-temp-c <T> --amp-vrms <DMM> --brick-v <V> --rec-gain <A=..,B=..> \
      --qc-note "<remark>" --notes "<free text>"
    ```
    - For noise takes, nothing plays; stay quiet.
-   - For the bubble takes, run the air stone near the speaker and pass `--pump on`.
 3. **Copy** both Daisy files (and their `.json` sidecars) from the capture machine to the PC (USB stick, or `scp`, which Windows 10/11 and macOS both have): `sessions/<date>_s2/raw/daisyA/` and `raw/daisyB/`. The dry run goes to `sessions/<date>_s2/dryrun/raw/...` instead.
 4. **PC:** check that the files are complete:
    ```
@@ -217,7 +215,7 @@ The rig only moves between distances. Each setup line on the run sheet says what
    - Speech, anchor and dry-run takes: every file must print `PASS` (all chirps found, no flagged block, no clipping). Noise and sweeps takes print `OK … present` (no chirp QC; `verify` checked them).
    - On `FAIL`, read the reason and redo the take before moving the rig.
    - `check` writes the take's import lines into `$S/import_cmds.txt` with `--out` already set by take (table in §5). It keeps one line per take × recorder: the latest attempt that **passed** QC. A failing attempt appears only as a `# QC FAIL` comment line and never replaces a passing one. Re-running `check` rewrites the file; it does not append.
-   - `--run-import` also imports the take at once into that dir (slow: minutes per channel). It is safe on every take, because the routing keeps the pilot, chain-reference and bubble cuts out of the main dir.
+   - `--run-import` also imports the take at once into that dir (slow: minutes per channel). It is safe on every take, because the routing keeps the pilot and chain-reference cuts out of the main dir.
 
 ### 4.2 Redo
 
@@ -259,7 +257,6 @@ python scripts/pilot_wer.py --manifest data/real/v1_s2/pilot/score/manifest.json
     | `p<d>_speech`, `p<d>_anchor` | `data/real/v1_s2` (the main dir: the quiet condition) |
     | `pilot_speech` | `data/real/v1_s2/pilot` (already done in §4.3) |
     | `ref_speech` | `data/real/v1_s2/chainref` |
-    | `p3bub_speech` | `data/real/v1_s2/bubble` |
 
   - Only the `p<d>_speech` and `p<d>_anchor` cuts belong in `data/real/v1_s2/align.jsonl`. `make_score_manifest.py` and `score_session.py` take every row of an `align.jsonl`, so mixed rows would enter the quiet condition; the routing above prevents that.
   - Re-importing a take replaces its rows in `align.jsonl`; it does not duplicate them.
@@ -277,7 +274,6 @@ python scripts/pilot_wer.py --manifest data/real/v1_s2/pilot/score/manifest.json
   ```
   python scripts/make_score_manifest.py --align data/real/v1_s2/chainref/align.jsonl --bench data/bench/v1 --out data/real/v1_s2/chainref/score
   python scripts/make_score_manifest.py --align data/real/v1_s2/align.jsonl          --bench data/bench/v1 --out data/real/v1_s2/score --c8 --speaker-sex data/librispeech/LibriSpeech/SPEAKERS.TXT
-  python scripts/make_score_manifest.py --align data/real/v1_s2/bubble/align.jsonl   --bench data/bench/v1 --out data/real/v1_s2/bubble/score --c8
   ```
 - [ ] Score the chain-reference WER (C0 only, no decision):
   ```
@@ -289,7 +285,6 @@ python scripts/pilot_wer.py --manifest data/real/v1_s2/pilot/score/manifest.json
     --noise pool@p1=sessions/<date>_s2/raw/daisyA/s2_p1_noise_daisyA.wav \
     --noise pool@p3=sessions/<date>_s2/raw/daisyA/s2_p3_noise_daisyA.wav \
     --noise pool@p6=sessions/<date>_s2/raw/daisyA/s2_p6_noise_daisyA.wav \
-    --noise bubble=sessions/<date>_s2/raw/daisyA/s2_p3bub_noise_daisyA.wav \
     --snr 0,5 --out data/real/v1_s2/added
   ```
   - Add one `pool@p<d>=` per distance actually recorded.
@@ -298,9 +293,8 @@ python scripts/pilot_wer.py --manifest data/real/v1_s2/pilot/score/manifest.json
   ```
   python scripts/score_session.py --out runs/score/v1_s2 \
     --condition quiet=data/real/v1_s2/score/manifest.jsonl \
-    --condition bubblelive=data/real/v1_s2/bubble/score/manifest.jsonl \
     --added-noise-dir data/real/v1_s2/added --enhance C1,C2,C10 \
-    --align data/real/v1_s2/align.jsonl --align data/real/v1_s2/bubble/align.jsonl --splits v0-test \
+    --align data/real/v1_s2/align.jsonl --splits v0-test \
     --speaker-sex data/librispeech/LibriSpeech/SPEAKERS.TXT \
     --pilot data/real/v1_s2/pilot/pilot_wer.json --chainref data/real/v1_s2/chainref/chainref_wer.json --device cuda
   ```
@@ -319,7 +313,7 @@ python scripts/pilot_wer.py --manifest data/real/v1_s2/pilot/score/manifest.json
   - `paper/oceans2027_abstract.tex` reads `results_real.tex` and `fig_real.pdf` when they exist; otherwise it uses `results_placeholder.tex` and the simulation figure.
   - It picks the results paragraph (quiet primary or added-noise primary) from `\PrimCondName`, which comes from the pilot rule.
   - The variant cannot be forced: only the pilot rule decides (a `paper_variant.tex` is no longer read).
-  - If the distances chosen on the day are not 1, 3 and 6 m, edit the `\FarDist` / `\BubDist` lines as the header says.
+  - If the distances chosen on the day are not 1, 3 and 6 m, edit the `\FarDist` lines as the header says.
   - Build:
     ```
     cd paper && latexmk -pdf -interaction=nonstopmode -outdir=build oceans2027_abstract.tex

@@ -1,8 +1,8 @@
 % OCEANS 2027 full paper (IEEE conference format).
 % Status: draft started 2026-11-09. On 2026-11-19 the thruster-based S1 plan was replaced by the pool plan
-% (own pool, no thruster; chain-reference, pilot, per-distance and air-stone bubble takes; recorded noise
-% added at 0 and 5 dB SNR; see paper/oceans2027_abstract.tex). Section II (Methods) is drafted; Section III
-% is a short outline of the pool plan with TODOs (the old S1 text sits inside \iffalse); the rest are stubs.
+% (own pool, no thruster; chain-reference, pilot and per-distance takes; recorded noise added at 0 and
+% 5 dB SNR; the air-stone bubble pass was dropped on 2026-12-01, no air pump; see
+% paper/oceans2027_abstract.tex). Section II (Methods) is drafted; Section III is a short outline of the pool plan with TODOs (the old S1 text sits inside \iffalse); the rest are stubs.
 % Every number is taken from a repository source (docs/RESULTS_E7_SIM_DRYRUN.md, RESEARCH_PLAN.md,
 % docs/RECORDING_SESSION_CHECKLIST.md, sessions/2026-11-09_s1/, configs/, uwse/, scripts/,
 % data/bench/v0_s1/). Real-data quantities that do not exist yet are marked \tbd.
@@ -258,13 +258,11 @@ at a fixed rotation. No vehicle noise source is present. The takes, in order, ar
 (not part of the data); a chain-reference take at 0.5--1~m (sweeps and about 20 utterances) that
 measures $h_{\mathrm{chain}}$ for $R_1$ (Section~\ref{sec:refs}); a pilot take at 3~m; at each
 distance (default 1, 3 and 6~m \tbd) 1~min of noise only, 1~min of sweeps, all 200 test utterances
-once and a drift anchor repeating the first block; and a bubble pass at one distance, with an air
-stone running near the projector, over a fixed subset of test utterances plus 2~min of bubble noise
-only. Values: \tbd.
+once and a drift anchor repeating the first block. Values: \tbd.
 
 \subsection{Added recorded noise}
 \label{sec:addednoise}
-Recorded pool noise (from the noise-only takes) and recorded bubble noise are mixed into the recorded
+Recorded pool noise (from the noise-only takes) is mixed into the recorded
 speech cuts at 0 and 5~dB SNR with deterministic offsets, so the water path is real and only the noise
 level is controlled. These conditions are always labelled as added noise.
 
@@ -278,15 +276,14 @@ $h_{\mathrm{chain}}$. The aligned $R_0$ cut is used for the VAD of level normali
 \subsection{Pre-registered decision rule and endpoints}
 \label{sec:endpoint}
 The pool plan was fixed on 2026-11-19 in the project's protocol record (\texttt{PROTOCOL.md} and its
-amendment), before any pool recording existed. \textit{Decision rule.} The unadapted recognizer (C0, guarded decoding) decodes the
+amendments), before any pool recording existed. \textit{Decision rule.} The unadapted recognizer (C0, guarded decoding) decodes the
 pilot take on site. If its corpus WER is at least 10\%, the quiet recordings are the primary condition
 and added pool noise at 0~dB SNR is secondary; otherwise added pool noise at 0~dB SNR is primary and
 quiet secondary. \textit{Primary endpoint.} The paired $\Delta\mathrm{WER}$ of C8 (the frozen adapter
 of Section~\ref{sec:c8}) minus C0 in the primary condition, on the v0-test cuts of channel
 \texttt{ch0}, pooled over distances and per distance, with the frozen decoding
 (Section~\ref{sec:decode}) and statistics (Section~\ref{sec:stats}). \textit{Secondary.} The same
-comparison in the secondary condition, at 5~dB SNR, with recorded bubble noise and in the live-bubble
-take; each SE front end (C1, C2, C10) minus C0; flag rates; WER by speaker sex. Result:
+comparison in the secondary condition and at 5~dB SNR; each SE front end (C1, C2, C10) minus C0; flag rates; WER by speaker sex. Result:
 \tbd.
 
 % ---- SUPERSEDED: thruster-based S1 protocol (2026-11-09), not typeset; kept for reference only.

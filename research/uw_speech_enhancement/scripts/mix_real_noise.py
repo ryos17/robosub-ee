@@ -1,8 +1,8 @@
-"""Added-noise conditions: real pool / bubble noise mixed into the real speech cuts.
+"""Added-noise conditions: real pool noise mixed into the real speech cuts.
 
 Pool plan of 2026-11-19. The water path stays real: each noisy cut is the recorded pool cut
 (unchanged; the original stays where it is) plus a segment of a real noise-only recording
-(take ``p<d>_noise`` per distance, ``p3bub_noise`` from the bubble pass), scaled so that
+(take ``p<d>_noise`` per distance; ``p3bub_noise`` only if the optional bubble pass was recorded), scaled so that
 
     SNR = 10 log10( mean(s_b^2 | active) / mean(n_b^2 | active) )
 
@@ -26,7 +26,7 @@ channel, default 0 = Daisy A ch0, the scored hydrophone) and resampled to the cu
         --noise pool@p1=sessions/<date>_s2/raw/daisyA/s2_p1_noise_daisyA.wav \
         --noise pool@p3=sessions/<date>_s2/raw/daisyA/s2_p3_noise_daisyA.wav \
         --noise pool@p6=sessions/<date>_s2/raw/daisyA/s2_p6_noise_daisyA.wav \
-        --noise bubble=sessions/<date>_s2/raw/daisyA/s2_p3bub_noise_daisyA.wav --snr 0,5 --out data/real/v1_s2/added
+        --snr 0,5 --out data/real/v1_s2/added
 
 Input rows: the C0 rows of the score.py manifest (and C8 rows, which share the C0 wav, are
 re-made on the noisy wav); enhanced rows are dropped (they must be re-enhanced on the noisy

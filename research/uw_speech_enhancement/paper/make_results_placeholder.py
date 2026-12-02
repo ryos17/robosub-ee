@@ -2,8 +2,8 @@
 
 The abstract inputs results_real.tex (written by scripts/make_paper_numbers.py from a scored pool
 session) when it exists, else this placeholder. The placeholder is generated with the same
-build_macros() as the real file, for the default pool plan (quiet at 1, 3 and 6 m; pool and bubble
-noise added at 0 and 5 dB SNR; live bubbles at 3 m; systems C0, C1, C2, C10, C8), so the two files
+build_macros() as the real file, for the default pool plan (quiet at 1, 3 and 6 m; pool noise added at
+0 and 5 dB SNR; no bubble pass since 2026-12-01; systems C0, C1, C2, C10, C8), so the two files
 define the same macro names. Re-run after changing the plan or make_paper_numbers.py:
 
     python paper/make_results_placeholder.py          # from the uw_speech_enhancement root
@@ -23,10 +23,9 @@ _spec.loader.exec_module(MPN)
 
 PLACEHOLDER = r"\textbf{[XX]}"
 POSITIONS = ["p1", "p3", "p6"]
-DISTANCES = {"p1": 1.0, "p3": 3.0, "p6": 6.0, "p3bub": 3.0}
+DISTANCES = {"p1": 1.0, "p3": 3.0, "p6": 6.0}
 SYSTEMS = ["C0", "C1", "C2", "C10", "C8"]
-CONDS = {"quiet": POSITIONS, "pool0dB": POSITIONS, "pool5dB": POSITIONS, "bubble0dB": POSITIONS,
-         "bubble5dB": POSITIONS, "bubblelive": ["p3bub"]}
+CONDS = {"quiet": POSITIONS, "pool0dB": POSITIONS, "pool5dB": POSITIONS}
 
 
 def build_nums(value=None, pilot: dict | None = None, chainref: dict | None = None,
@@ -56,7 +55,7 @@ def build_nums(value=None, pilot: dict | None = None, chainref: dict | None = No
                 nu[p] = (n_utts or 0) * (len(poss) if p == "ALL" else 1)
                 ns[p] = n_spk or 0
         conds[cond] = {"wer": wer, "dwer": dwer, "n_utts": nu, "n_spk": ns, "positions": poss,
-                       "added_noise": cond not in ("quiet", "bubblelive"), "systems": SYSTEMS}
+                       "added_noise": cond != "quiet", "systems": SYSTEMS}
     index = {"n_boot_ci": 10000, "n_boot_paired": 2000, "c8_sha256": "5063f02f"}
     return {"index": index, "positions": POSITIONS, "distances": DISTANCES, "conds": conds,
             "pilot": pilot, "chainref": chainref}

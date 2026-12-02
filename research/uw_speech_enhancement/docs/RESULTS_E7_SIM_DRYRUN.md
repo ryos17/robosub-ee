@@ -911,3 +911,9 @@ Signed off by the lead on 2026-11-19. No pool recording of any kind exists at th
 ### Correction to the 2026-11-19 amendment (2026-12-01, before any pool take)
 
 - Item 3 says each `p<d>_speech` take plays "all 200 v0-test and 40 v0-dev utterances". The bench as built (`data/bench/v1`, SHA256SUMS manifest `35bf3d9c…c58`) plays the 200 v0-test utterances only, in 23 blocks (27.5 min). v0-dev is selected only for the disjointness check. The primary endpoint already excluded v0-dev cuts, so the analysis is unchanged. PROTOCOL.md is corrected to match.
+
+### Amendment 2026-12-01: bubble pass dropped (before any pool take)
+
+- The bubble pass of the 2026-11-19 pool plan (`p3bub_noise`, `p3bub_speech`; air stone near the projector at 3 m) is dropped because no air pump is available. The secondary conditions that depended on it go with it: added bubble noise at 0 and 5 dB SNR and the live bubble pass.
+- The primary endpoint, the decision rule, the frozen decode, the C8 checkpoint and the statistics are unchanged. The bench `data/bench/v1` is unchanged: `bubble.wav` keeps its hash but is not played.
+- The session is now 16 takes, about 1 h 40 min of playback. If bubble takes are recorded later with `run_session.py plan --bubble-m`, they are reported as an extra condition that was not pre-registered. PROTOCOL.md carries the same amendment.

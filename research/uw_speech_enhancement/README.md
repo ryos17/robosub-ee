@@ -1,6 +1,6 @@
 # Underwater Speech Enhancement: Sim-to-Real
 
-> **Recording in the pool? Start at [`POOL_RECORDING/`](POOL_RECORDING/).** It lists the audio files to play, the 18 takes in order and the commands for the day. The full operator procedure is [`docs/RECORDING_SESSION_CHECKLIST.md`](docs/RECORDING_SESSION_CHECKLIST.md).
+> **Recording in the pool? Start at [`POOL_RECORDING/`](POOL_RECORDING/).** It lists the audio files to play, the 16 takes in order and the commands for the day. The full operator procedure is [`docs/RECORDING_SESSION_CHECKLIST.md`](docs/RECORDING_SESSION_CHECKLIST.md).
 
 Research project (lead and sole author: Ryota Sato). The project asks whether speech that has travelled through water from a projector to a hydrophone is better served by **speech enhancement** (an SE front end before an off-the-shelf recognizer) or by **recognizer adaptation** (Whisper large-v3 with a LoRA trained only on simulated underwater speech). Both are trained on a physics-based underwater channel simulator (`uwsim`) and tested on real pool recordings.
 
@@ -114,7 +114,7 @@ python scripts/run_session.py check      --session-dir sessions/<date>_s2 --take
 **Score:**
 
 ```
-import_recording.py (lines from import_cmds.txt, or check --run-import; --out routed by take: main, pilot/, chainref/, bubble/)
+import_recording.py (lines from import_cmds.txt, or check --run-import; --out routed by take: main, pilot/, chainref/; bubble/ only for the optional bubble pass)
 make_score_manifest.py -> pilot_wer.py (pilot decision on site; chain reference later)
 mix_real_noise.py      -> score_session.py -> make_paper_numbers.py -> paper/results_real.tex, paper/fig_real.pdf
 ```

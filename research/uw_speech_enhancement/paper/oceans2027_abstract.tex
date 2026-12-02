@@ -2,7 +2,8 @@
 % figures, equations and references; PDF; due 2027-01-15; sole author Ryota Sato.
 %
 % Status (2026-11-19): written for the pool plan of 2026-11-19 (own pool, no thruster; chain-reference,
-% pilot, per-distance and air-stone bubble takes; recorded noise added at 0 and 5 dB SNR). The text is
+% pilot and per-distance takes; recorded noise added at 0 and 5 dB SNR). The air-stone bubble pass was
+% dropped on 2026-12-01 (no air pump; PROTOCOL.md amendment). The text is
 % final in form; every pool number is a macro from results_real.tex, or a bold [XX] from
 % results_placeholder.tex while no session has been scored. Simulation results are condensed context.
 %
@@ -14,9 +15,9 @@
 %     override (the \Prim* numbers follow the pilot rule, so a forced variant would mislabel them). With
 %     the placeholder the quiet variant is shown; real results with any other \PrimCondName stop the
 %     build with a "paper Error".
-%   * Distance-specific macros are named with \FarDist (default Six, i.e. 6 m) and \BubDist (default
-%     Three, the p3bub take). If the distances chosen on the day differ, edit the four \newcommand lines
-%     after \begin{document}. A missing macro prints as a bold [name?] and logs "Package paper Warning".
+%   * Distance-specific macros are named with \FarDist (default Six, i.e. 6 m). If the distances chosen
+%     on the day differ, edit the two \newcommand lines after \begin{document}. A missing macro prints as a bold [name?] and
+%     logs "Package paper Warning".
 %   * fig_real.pdf (scripts/make_paper_numbers.py --fig-only) replaces the simulation figure when it exists.
 %
 % Build (from the uw_speech_enhancement root, uwse env unless noted):
@@ -63,8 +64,6 @@
 % distance names used in macro names (results_real.tex spells numbers out: 6 m -> Six, 0.5 m -> ZeroPtFive)
 \newcommand{\FarDist}{Six}   % farthest distance of the quiet series
 \newcommand{\FarDistM}{6}
-\newcommand{\BubDist}{Three} % distance of the live air-stone bubble take (p3bub -> Three)
-\newcommand{\BubDistM}{3}
 % primary / secondary condition names as used in macro names
 \ifquietprimary \newcommand{\PrimTag}{Quiet}\newcommand{\SecTag}{PoolZero}
 \else \newcommand{\PrimTag}{PoolZero}\newcommand{\SecTag}{Quiet}\fi
@@ -105,8 +104,7 @@ The 200 LibriSpeech test-clean utterances~\cite{panayotov2015} (\NSpk{} speakers
 of \DistList~m in chirp-framed blocks for clock-drift correction and cutting, the first block
 repeated to check level drift. Sweeps and \ChainRefN{} utterances at
 \ChainRefDist~m measured the transducer-chain response, giving the chain reference (the utterance through the
-projector and hydrophone only). Noise was recorded alone at every distance, and an air stone beside the
-projector produced live bubbles during a subset of utterances. Recorded pool and bubble noise was also
+projector and hydrophone only). Noise was recorded alone at every distance. Recorded pool noise was also
 added to the recorded utterances at 0 and 5~dB signal-to-noise ratio (SNR), keeping the water path real.
 No vehicle noise was recorded. A rule fixed before recording chose the primary condition: if the
 unadapted word error rate (WER) on \PilotN{} pilot utterances (not in the test set) at \PilotDist~m reached \PilotThreshold\%, the quiet
@@ -131,9 +129,7 @@ from \PrimWerCZeroAll\% to \PrimWerCEightAll\% (\PrimDWerAll{} points, CI \PrimD
 \PrimRelDWerAll\% relative), and at \FarDistM~m from \M{PrimWerCZero\FarDist}\% to
 \M{PrimWerCEight\FarDist}\% (\M{PrimDWer\FarDist} points, CI \M{PrimDWer\FarDist CI})\ifrealfig{} (Fig.~\ref{fig:wer})\fi. In the
 secondary condition the change was \SecDWerAll{} points (CI \SecDWerAllCI). Fine-tuned DeepFilterNet3
-changed pooled primary WER by \M{DWerCTwo\PrimTag All} points (CI \M{DWerCTwo\PrimTag AllCI}). With live
-bubbles at \BubDistM~m, WER went from \M{WerCZeroBubblelive\BubDist}\% to
-\M{WerCEightBubblelive\BubDist}\%. The chain-reference take gave \ChainRefWer\%. The adapter, unlike
+changed pooled primary WER by \M{DWerCTwo\PrimTag All} points (CI \M{DWerCTwo\PrimTag AllCI}). The chain-reference take gave \ChainRefWer\%. The adapter, unlike
 the enhancers, saw synthetic stationary noise in training, which may favor it in added pool noise.
 % TODO (lead, after results): one sentence of interpretation; keep it within the CIs.
 
@@ -161,7 +157,7 @@ noise at 0~dB SNR.}
 \end{figure}
 
 \section{Contributions of the full paper}
-An open pool benchmark of projector-to-hydrophone speech (quiet, live bubbles, added recorded noise;
+An open pool benchmark of projector-to-hydrophone speech (quiet and with added recorded noise;
 aligned cuts, chain reference, frozen protocol), the simulator calibrated on it, and a comparison of
 enhancing the audio with adapting the recognizer on simulated and recorded speech.
 

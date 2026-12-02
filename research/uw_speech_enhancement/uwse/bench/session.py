@@ -9,8 +9,9 @@ Pool plan (2026-11-19; no thruster; bench from ``make_playlists.py --plan pool``
   ``<session>/dryrun/``, never the session raw dir); (1) chain reference at ``ref_m``:
   ``ref_sweeps`` + ``ref_speech`` (the pilot sentences); (2) ``pilot_speech`` at ``pilot_m``;
   (3) per distance d (chosen on the day): ``<p>_noise``, ``<p>_sweeps``, ``<p>_speech``
-  (``<p>_speech_<k>`` if the bench split the file), ``<p>_anchor``; (4) bubble pass at
-  ``bubble_m``: ``<p>bub_noise`` and ``<p>bub_speech``. Position labels are ``p`` + distance
+  (``<p>_speech_<k>`` if the bench split the file), ``<p>_anchor``; (4) optional bubble pass,
+  only when ``bubble_m`` is set (off by default since 2026-12-01: no air pump for the pool
+  session): ``<p>bub_noise`` and ``<p>bub_speech``. Position labels are ``p`` + distance
   (`pos_label`: 1 -> p1, 0.5 -> p0p5); the chain reference, pilot and bubble takes get the
   suffixes ``ref``, ``pilot``, ``bub`` so their utt_ids are separable from the main takes.
 - `plan_from_meta`: the plan of a session.json (pool or legacy).
@@ -164,7 +165,7 @@ def audio_duration(path: Path, fallback: float = 0.0) -> float:
 
 
 # ------------------------------------------------------------------ pool plan (2026-11-19)
-POOL_DEFAULTS = {"distances_m": [1.0, 3.0, 6.0], "ref_m": 1.0, "pilot_m": 3.0, "bubble_m": 3.0,
+POOL_DEFAULTS = {"distances_m": [1.0, 3.0, 6.0], "ref_m": 1.0, "pilot_m": 3.0, "bubble_m": None,
                  "noise_s": 60.0, "bubble_noise_s": 120.0, "dry_run": True}
 SAFETY_CUE = "NOBODY IN THE WATER while the projector plays"
 BUBBLE_SETUP = "AIR STONE RUNNING near the speaker (pump on, steady) BEFORE the recorders start"
@@ -221,7 +222,11 @@ def build_pool_plan(bench: str | Path, distances_m: Sequence[float] = POOL_DEFAU
                     bubble_m: float | None = POOL_DEFAULTS["bubble_m"], noise_s: float = POOL_DEFAULTS["noise_s"],
                     bubble_noise_s: float = POOL_DEFAULTS["bubble_noise_s"],
                     dry_run: bool = POOL_DEFAULTS["dry_run"]) -> list[Take]:
-    """Take order of the no-thruster pool plan (module docstring). ``bubble_m=None`` drops the bubble pass."""
+    """Take order of the no-thruster pool plan (module docstring).
+
+    ``bubble_m=None`` (the default) has no bubble pass; a distance adds the optional bubble pass
+    (needs an air pump and an air stone near the speaker) at that distance.
+    """
     bench = Path(bench)
     progs = json.loads((bench / "session" / "programs.json").read_text(encoding="utf-8"))
     by_prog: dict[str, list[str]] = {}
@@ -739,7 +744,7 @@ def import_subdir(take: Take) -> str:
 
     The main ``align.jsonl`` holds only the per-distance ``speech`` / ``anchor`` takes, because
     ``make_score_manifest.py`` and ``score_session.py`` score every row of it as the quiet
-    condition. The chain reference, the pilot and the bubble pass each get their own dir.
+    condition. The chain reference, the pilot and the optional bubble pass each get their own dir.
     Legacy (thruster) takes have no program and always go to the main dir.
     """
     if take.take_id.startswith("ref_"):

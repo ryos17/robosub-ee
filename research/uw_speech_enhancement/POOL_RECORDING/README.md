@@ -16,10 +16,11 @@ recordings afterwards.
 All paths are relative to the project folder `research/uw_speech_enhancement/` (the parent of this
 folder), and every command is run from there.
 
-**In short:** the PC plays six WAV files (speech, sine sweeps, a level tone) through an amplifier
+**In short:** the PC plays five WAV files (speech, sine sweeps, a level tone; the sixth file in
+`session/`, `bubble.wav`, is not played) through an amplifier
 into a Lubell LL916C underwater projector. Four hydrophones, read by two Daisy Seed boards at
-96 kHz / 24-bit, record the pool on a separate capture machine. There are 18 takes: about
-1 h 50 min of playback, and about 3.5 to 4 h with setup and moves.
+96 kHz / 24-bit, record the pool on a separate capture machine. There are 16 takes: about
+1 h 40 min of playback, and about 3.25 to 3.75 h with setup and moves.
 
 ## Contents
 
@@ -76,13 +77,11 @@ is. Distances are from projector to hydrophone, at the same depth, on the projec
 | 13 | `p6_sweeps` | 6 m | `sweeps.wav` | 1.0 min | Channel at 6 m. |
 | 14 | `p6_speech` | 6 m | `speech.wav` | 27.5 min | Main test set at 6 m. |
 | 15 | `p6_anchor` | 6 m | `anchor.wav` | 1.2 min | Drift check. |
-| 16 | `p3bub_noise` | 3 m | nothing, **air stone on** | 2.0 min | Bubble noise only. |
-| 17 | `p3bub_speech` | 3 m | `bubble.wav`, **air stone on** | 9.5 min | Speech in real bubble noise (68 sentences). |
 
 The level tone `tone_1k.wav` is played once before take 1, only to set the amplifier knob. The
 distances depend on the pool: if it is too small for 6 m, plan with other `--distances` (the
-take ids follow, for example `p4p5_speech` for 4.5 m). Without an air pump, plan with
-`--no-bubbles` and skip takes 16 and 17.
+take ids follow, for example `p4p5_speech` for 4.5 m). There is no bubble pass: no air pump is
+available, so it was dropped from the plan on 2026-12-01, before any pool take was recorded.
 
 ### Why each kind of take exists
 
@@ -119,10 +118,6 @@ take ids follow, for example `p4p5_speech` for 4.5 m). Without an air pump, plan
   - `p<d>_anchor`: the first block of the test set again, at the end of the distance. Comparing
     it with the same block at the start of `p<d>_speech` shows recorder clock drift and any level
     change during the take (a level drift over 1 dB is flagged).
-- **Bubble pass (at 3 m, air stone running).** `p3bub_noise` records bubble noise alone, which
-  is mixed into the quiet cuts as a second added-noise condition. `p3bub_speech` plays a
-  subset of the test sentences with real bubbles in the water, as a live check of what the
-  added bubble noise approximates.
 - **No thruster.** The earlier plan had thruster on/off blocks (ABBA). It was retired on
   2026-11-19; nothing in this session runs a thruster.
 
@@ -139,7 +134,7 @@ to get them.
 | `pilot.wav` | 2.7 min | 20 pilot sentences in 3 blocks | `ref_speech`, `pilot_speech` |
 | `speech.wav` | 27.5 min | **The test set:** 200 sentences in 23 blocks | `p1_speech`, `p3_speech`, `p6_speech` |
 | `anchor.wav` | 1.2 min | Test block 0 again (9 sentences) | `dryrun`, `p1_anchor`, `p3_anchor`, `p6_anchor` |
-| `bubble.wav` | 9.5 min | 8 of the 23 test blocks (68 sentences) | `p3bub_speech` |
+| `bubble.wav` | 9.5 min | 8 of the 23 test blocks (68 sentences) | none (frozen in the bench, not played) |
 
 ### Where the sentences come from
 
@@ -199,6 +194,8 @@ file (which block starts at which sample):
 - `anchor.wav`: test block `v0-test_000` (9 sentences) on its own.
 - `bubble.wav`: 8 test blocks spread evenly over the set (`000, 003, 006, 009, 013, 016, 019,
   022`), about 9.5 minutes (the rule's target is 10), chosen by a fixed rule recorded in `selection/bubble_rule.json`.
+  It was built for a bubble pass that was dropped on 2026-12-01 (no air pump); the file stays in
+  the frozen bench but is not played.
 - `sweeps.wav`: 0.5 s of silence, one sync chirp, 1 s of silence, then 4 repeats of a 10 s
   exponential sine sweep from 150 Hz (the LL916's lower limit) to 20 kHz followed by 5 s of
   silence. The sweep peaks at −20 dBFS, and its level below about 300 Hz is reduced by up to
@@ -408,10 +405,9 @@ Notes for every command below:
    `--linux-sdir <path>` if its session folder is somewhere else (posix path, absolute or
    relative to its project folder).
 2. **Playback PC, within 20 s:**
-   `python scripts/run_session.py take --session-dir sessions/<date>_s2 --take-id <take> --device <N> --distance-m <measured> --speaker-depth-m <m> --hyd-depth-m <m> --orientation <mark> --water-temp-c <T> --amp-vrms <reading> --brick-v 32 --pump off`
+   `python scripts/run_session.py take --session-dir sessions/<date>_s2 --take-id <take> --device <N> --distance-m <measured> --speaker-depth-m <m> --hyd-depth-m <m> --orientation <mark> --water-temp-c <T> --amp-vrms <reading> --brick-v 32`
    It streams the file to the DAC, prints the cues (safety reminder, block starts) and logs the
-   take. For noise takes nothing plays: keep quiet. For the bubble takes start the air stone
-   first and pass `--pump on`.
+   take. For noise takes nothing plays: keep quiet.
 3. **Copy the files** (WAV and `.json`) from the capture machine to the same path on the PC:
    `sessions/<date>_s2/raw/daisyA/` and `raw/daisyB/` (the dry run: `dryrun/raw/...`). A USB
    stick works, or from the PC (Windows 10/11 and macOS both have `scp`):
@@ -433,9 +429,9 @@ because of a transcript.
 
 ### 5.5 Timing
 
-Playback is about 111 minutes. With the dry run done at the desk, the rest of the day is rigging,
+Playback is about 100 minutes. With the dry run done at the desk, the rest of the day is rigging,
 the level procedure, three rig moves, the copies and checks after each take, and the pilot
-scoring: plan for 3.5 to 4 hours at the pool.
+scoring: plan for 3.25 to 3.75 hours at the pool.
 
 ### 5.6 The pilot decision (after take 3)
 
@@ -504,8 +500,7 @@ rerun the import (`import_cmds.txt`) and `make_score_manifest.py` on the scoring
    Utterance ids look like `v0_s2_p3_b03_ch0_1089-134686-0000`: release, session, position,
    block, hydrophone channel, LibriSpeech id. Imports are routed by take, so the main
    `data/real/v1_s2/align.jsonl` holds only the per-distance speech and anchor cuts (the quiet
-   condition); the chain reference goes to `chainref/`, the pilot to `pilot/` and the live bubble
-   pass to `bubble/`.
+   condition); the chain reference goes to `chainref/` and the pilot to `pilot/`.
 3. **Score manifests** (`scripts/make_score_manifest.py`): for each cut on the scored channel
    ch0 it cuts the clean reference R0 (the played utterance) from the block WAV with the same
    padding and shifts it by the fine lag against the recording (within ±20 ms, sub-sample), so
@@ -518,13 +513,11 @@ rerun the import (`import_cmds.txt`) and `make_score_manifest.py` on the scoring
    applies the decision rule; `--role chainref` gives the chain-reference WER only.
 5. **Added real noise** (`scripts/mix_real_noise.py`): the recorded noise-only takes are mixed
    into the quiet cuts at **0 and 5 dB SNR**, measured over 500 to 8000 Hz on the R0
-   speech-active samples. Pool noise comes from each distance's own `p<d>_noise` take, bubble
-   noise from `p3bub_noise`. The noise segment of each cut is chosen deterministically (seed 0)
+   speech-active samples. Pool noise comes from each distance's own `p<d>_noise` take. The noise segment of each cut is chosen deterministically (seed 0)
    and is the same at both SNRs. The water path of the speech stays real; these conditions are
    always labelled as added noise.
 6. **Score everything** (`scripts/score_session.py`, GPU, hours): runs `scripts/score.py` with
-   the frozen settings for every condition (quiet, pool 0/5 dB, bubble 0/5 dB, the live bubble
-   pass) and every distance. It refuses to decode with any C8 checkpoint other than the frozen
+   the frozen settings for every condition (quiet, pool 0/5 dB) and every distance. It refuses to decode with any C8 checkpoint other than the frozen
    one (sha256 `5063f02f…`). It reports corpus WER for C0, C8 and the enhancers C1, C2 and C10
    with speaker-cluster bootstrap 95 % CIs (10000 resamples), and the **paired** difference
    C8 − C0 (and each enhancer − C0) with a paired speaker-cluster bootstrap CI (2000 resamples):
