@@ -4561,7 +4561,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.recom-power.com/pdf/Innoline/R-78Exx-1.0.pdf"
+		(property "Datasheet" "https://datasheet.lcsc.com/datasheet/pdf/6cfcc639a995aec755af52e0feb439a9.pdf?productCode=C53159158"
 			(at 43.18 53.34 0)
 			(hide yes)
 			(show_name no)
@@ -4572,7 +4572,7 @@
 				)
 			)
 		)
-		(property "Description" "1A Step-Down DC/DC-Regulator, 7-28V input, 5V fixed Output Voltage, LM78xx replacement, -40°C to +85°C, SIP3"
+		(property "Description" "EVISUN 5V 1A non-isolated buck module; 6.8-36V input; SIP3, 2.54mm pitch; pin 1 VIN, 2 GND, 3 VOUT."
 			(at 43.18 53.34 0)
 			(hide yes)
 			(show_name no)
@@ -4600,5 +4600,10 @@
 				)
 			)
 		)
-	)
+
+(property "Manufacturer" "EVISUN" (at 0 0 0) (effects (font (size 1 1)) (hide yes)))
+(property "MPN" "R-78E5.0-1.0" (at 0 0 0) (effects (font (size 1 1)) (hide yes)))
+(property "LCSC" "C53159158" (at 0 0 0) (effects (font (size 1 1)) (hide yes)))
+(property "AssemblyNote" "Specify EVISUN C53159158, not RECOM with the same MPN. JLC browser check 2026-12-02: stock 66, available order quantity 63; wave soldering, Economic/Standard. Availability only, not reserved. Existing board voltage limits remain; no hot-plugging." (at 0 0 0) (effects (font (size 1 1)) (hide yes)))
+)
 )

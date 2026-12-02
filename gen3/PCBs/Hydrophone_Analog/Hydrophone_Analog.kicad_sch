@@ -1652,7 +1652,236 @@
 			)
 			(embedded_fonts no)
 		)
+	(symbol "Connector_Audio:AudioJack4"
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
+		(property "Reference" "J"
+			(at 0 8.89 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "AudioJack4"
+			(at 0 6.35 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Audio Jack, 4 Poles (TRRS)"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "audio jack receptacle stereo headphones TRRS connector"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "Jack*"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "AudioJack4_0_1"
+			(rectangle
+				(start -6.35 -5.08)
+				(end -7.62 -7.62)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy -5.715 -5.08) (xy -5.08 -5.715) (xy -4.445 -5.08) (xy -4.445 2.54) (xy 2.54 2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.905 -5.08) (xy -1.27 -5.715) (xy -0.635 -5.08) (xy -0.635 -2.54) (xy 2.54 -2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -5.08) (xy 0.635 -5.715) (xy 1.27 -5.08) (xy 2.54 -5.08)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(rectangle
+				(start 2.54 3.81)
+				(end -6.35 -7.62)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 0) (xy -2.54 0) (xy -2.54 -5.08) (xy -3.175 -5.715) (xy -3.81 -5.08)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "AudioJack4_1_1"
+			(pin passive line
+				(at 5.08 -2.54 180)
+				(length 2.54)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "R1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 5.08 0 180)
+				(length 2.54)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "R2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 5.08 2.54 180)
+				(length 2.54)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "S"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 5.08 -5.08 180)
+				(length 2.54)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "T"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
 	)
+)
 	(junction
 		(at 43.18 111.76)
 		(diameter 0)
@@ -6851,4 +7080,39 @@
 		)
 	)
 	(embedded_fonts no)
+
+(symbol (lib_id "Connector_Audio:AudioJack4") (at 240.03 74.92999999999999 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid "69208fe3-7a66-417b-a391-a6a1f80001fe") (property "Reference" "J7" (at 240.03 66.03999999999999 0) (effects (font (size 1 1))))(property "Value" "3.5mm TS IN" (at 240.03 68.58 0) (effects (font (size 1 1))))(property "Footprint" "Hydrophone_Custom:Jack_3.5mm_PJ-320D-4A_BoardEdge" (at 240.03 68.58 0) (effects (font (size 1 1)) (hide yes)))(property "Datasheet" "https://datasheet.lcsc.com/lcsc/1810121716_Korean-Hroparts-Elec-PJ-320D-4A_C95562.pdf" (at 240.03 68.58 0) (effects (font (size 1 1)) (hide yes)))(property "Description" "PJ-320D-4A jack wired for mono TS: T signal, S ground; ring contacts unused" (at 240.03 68.58 0) (effects (font (size 1 1)) (hide yes)))(property "Manufacturer" "Korean Hroparts Elec" (at 240.03 68.58 0) (effects (font (size 1 1)) (hide yes)))(property "MPN" "PJ-320D-4A" (at 240.03 68.58 0) (effects (font (size 1 1)) (hide yes)))(property "LCSC" "C95562" (at 240.03 68.58 0) (effects (font (size 1 1)) (hide yes)))(property "SelectionNotes" "3.5mm TS plug only; tip signal, sleeve ground. Parallel with header J1. R1/R2 intentionally not connected." (at 240.03 68.58 0) (effects (font (size 1 1)) (hide yes)))(instances (project "Hydrophone_Analog" (path "/3634aa72-f703-4c52-b463-b00d283490ac" (reference "J7") (unit 1)))))
+(wire (pts (xy 245.11 72.38999999999999) (xy 251.46 72.38999999999999)) (stroke (width 0) (type default)) (uuid "8d6ba2dd-67c0-4216-ab3f-690041623e18"))
+(label "AGND" (at 251.46 72.38999999999999 0) (effects (font (size 1 1)) (justify left bottom)) (uuid "5c39aeb6-39ea-4de4-ab9a-54ae49ff491c"))
+(wire (pts (xy 245.11 80.00999999999999) (xy 251.46 80.00999999999999)) (stroke (width 0) (type default)) (uuid "a5a9fbaf-6a34-4597-974c-1aff2753e5c2"))
+(label "HYDRO_IN0" (at 251.46 80.00999999999999 0) (effects (font (size 1 1)) (justify left bottom)) (uuid "eb1a3b8c-ca69-4dcd-bfb3-e2a18bf57989"))
+(label "HYDRO_IN0" (at 30.48 59.69 0) (effects (font (size 1 1)) (justify left bottom)) (uuid "82927ea2-ee8c-4151-b1aa-31ad7f187945"))
+(no_connect (at 245.11 74.92999999999999) (uuid "cd023695-72d0-43b7-850d-bb8fdb4d2d03"))
+(no_connect (at 245.11 77.47) (uuid "49cad160-57ec-46ee-9d6f-8bba1ce9bff2"))
+(symbol (lib_id "Connector_Audio:AudioJack4") (at 240.03 127.0 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid "14f5d53b-2f07-430e-8c3f-17a887e6b335") (property "Reference" "J8" (at 240.03 118.11 0) (effects (font (size 1 1))))(property "Value" "3.5mm TS IN" (at 240.03 120.65 0) (effects (font (size 1 1))))(property "Footprint" "Hydrophone_Custom:Jack_3.5mm_PJ-320D-4A_BoardEdge" (at 240.03 120.65 0) (effects (font (size 1 1)) (hide yes)))(property "Datasheet" "https://datasheet.lcsc.com/lcsc/1810121716_Korean-Hroparts-Elec-PJ-320D-4A_C95562.pdf" (at 240.03 120.65 0) (effects (font (size 1 1)) (hide yes)))(property "Description" "PJ-320D-4A jack wired for mono TS: T signal, S ground; ring contacts unused" (at 240.03 120.65 0) (effects (font (size 1 1)) (hide yes)))(property "Manufacturer" "Korean Hroparts Elec" (at 240.03 120.65 0) (effects (font (size 1 1)) (hide yes)))(property "MPN" "PJ-320D-4A" (at 240.03 120.65 0) (effects (font (size 1 1)) (hide yes)))(property "LCSC" "C95562" (at 240.03 120.65 0) (effects (font (size 1 1)) (hide yes)))(property "SelectionNotes" "3.5mm TS plug only; tip signal, sleeve ground. Parallel with header J2. R1/R2 intentionally not connected." (at 240.03 120.65 0) (effects (font (size 1 1)) (hide yes)))(instances (project "Hydrophone_Analog" (path "/3634aa72-f703-4c52-b463-b00d283490ac" (reference "J8") (unit 1)))))
+(wire (pts (xy 245.11 124.46) (xy 251.46 124.46)) (stroke (width 0) (type default)) (uuid "b1c42da8-75fd-4d6c-ad2e-2a5086dca18c"))
+(label "AGND" (at 251.46 124.46 0) (effects (font (size 1 1)) (justify left bottom)) (uuid "7bc945de-0ce5-405a-9dfc-c66b272ce6da"))
+(wire (pts (xy 245.11 132.08) (xy 251.46 132.08)) (stroke (width 0) (type default)) (uuid "07125ff5-a4ad-4d9c-8648-98734a9db6a9"))
+(label "HYDRO_IN1" (at 251.46 132.08 0) (effects (font (size 1 1)) (justify left bottom)) (uuid "5677a158-4565-4b9b-ac9d-069592b2e515"))
+(label "HYDRO_IN1" (at 30.48 111.76 0) (effects (font (size 1 1)) (justify left bottom)) (uuid "f65fd87e-be04-43f8-ac1b-7b874414dd84"))
+(no_connect (at 245.11 127.0) (uuid "addb542f-0078-4fc9-b147-2e508281e09c"))
+(no_connect (at 245.11 129.54) (uuid "c629595d-cc02-410a-9325-e1f7bc2451c2"))
+(symbol (lib_id "Connector_Audio:AudioJack4") (at 240.03 180.34 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid "0e6b626b-3df9-4aed-a97c-06ad3a607062") (property "Reference" "J9" (at 240.03 171.45 0) (effects (font (size 1 1))))(property "Value" "3.5mm TS IN" (at 240.03 173.99 0) (effects (font (size 1 1))))(property "Footprint" "Hydrophone_Custom:Jack_3.5mm_PJ-320D-4A_BoardEdge" (at 240.03 173.99 0) (effects (font (size 1 1)) (hide yes)))(property "Datasheet" "https://datasheet.lcsc.com/lcsc/1810121716_Korean-Hroparts-Elec-PJ-320D-4A_C95562.pdf" (at 240.03 173.99 0) (effects (font (size 1 1)) (hide yes)))(property "Description" "PJ-320D-4A jack wired for mono TS: T signal, S ground; ring contacts unused" (at 240.03 173.99 0) (effects (font (size 1 1)) (hide yes)))(property "Manufacturer" "Korean Hroparts Elec" (at 240.03 173.99 0) (effects (font (size 1 1)) (hide yes)))(property "MPN" "PJ-320D-4A" (at 240.03 173.99 0) (effects (font (size 1 1)) (hide yes)))(property "LCSC" "C95562" (at 240.03 173.99 0) (effects (font (size 1 1)) (hide yes)))(property "SelectionNotes" "3.5mm TS plug only; tip signal, sleeve ground. Parallel with header J3. R1/R2 intentionally not connected." (at 240.03 173.99 0) (effects (font (size 1 1)) (hide yes)))(instances (project "Hydrophone_Analog" (path "/3634aa72-f703-4c52-b463-b00d283490ac" (reference "J9") (unit 1)))))
+(wire (pts (xy 245.11 177.8) (xy 251.46 177.8)) (stroke (width 0) (type default)) (uuid "93f6b495-4c1a-4b3f-9fde-4e05c509abc3"))
+(label "AGND" (at 251.46 177.8 0) (effects (font (size 1 1)) (justify left bottom)) (uuid "e0e7a696-95d8-4f41-93e8-28026a743acf"))
+(wire (pts (xy 245.11 185.42000000000002) (xy 251.46 185.42000000000002)) (stroke (width 0) (type default)) (uuid "126605ef-e905-4389-acac-5fec55a52cdd"))
+(label "HYDRO_IN2" (at 251.46 185.42000000000002 0) (effects (font (size 1 1)) (justify left bottom)) (uuid "1bf556be-963f-425e-86d7-522d91b106f4"))
+(label "HYDRO_IN2" (at 30.48 165.1 0) (effects (font (size 1 1)) (justify left bottom)) (uuid "57a65197-f0c3-47aa-a77d-c422f1dcdccd"))
+(no_connect (at 245.11 180.34) (uuid "8a0294f8-3857-4788-910d-506785b94940"))
+(no_connect (at 245.11 182.88) (uuid "f4f38950-e48b-4b53-ab2a-73758c48bf3b"))
+(symbol (lib_id "Connector_Audio:AudioJack4") (at 240.03 233.68 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid "156767c6-bc27-4a16-b79e-38b022d2cad6") (property "Reference" "J10" (at 240.03 224.79000000000002 0) (effects (font (size 1 1))))(property "Value" "3.5mm TS IN" (at 240.03 227.33 0) (effects (font (size 1 1))))(property "Footprint" "Hydrophone_Custom:Jack_3.5mm_PJ-320D-4A_BoardEdge" (at 240.03 227.33 0) (effects (font (size 1 1)) (hide yes)))(property "Datasheet" "https://datasheet.lcsc.com/lcsc/1810121716_Korean-Hroparts-Elec-PJ-320D-4A_C95562.pdf" (at 240.03 227.33 0) (effects (font (size 1 1)) (hide yes)))(property "Description" "PJ-320D-4A jack wired for mono TS: T signal, S ground; ring contacts unused" (at 240.03 227.33 0) (effects (font (size 1 1)) (hide yes)))(property "Manufacturer" "Korean Hroparts Elec" (at 240.03 227.33 0) (effects (font (size 1 1)) (hide yes)))(property "MPN" "PJ-320D-4A" (at 240.03 227.33 0) (effects (font (size 1 1)) (hide yes)))(property "LCSC" "C95562" (at 240.03 227.33 0) (effects (font (size 1 1)) (hide yes)))(property "SelectionNotes" "3.5mm TS plug only; tip signal, sleeve ground. Parallel with header J4. R1/R2 intentionally not connected." (at 240.03 227.33 0) (effects (font (size 1 1)) (hide yes)))(instances (project "Hydrophone_Analog" (path "/3634aa72-f703-4c52-b463-b00d283490ac" (reference "J10") (unit 1)))))
+(wire (pts (xy 245.11 231.14000000000001) (xy 251.46 231.14000000000001)) (stroke (width 0) (type default)) (uuid "4913f37a-b749-4e57-a584-a53dca4d4617"))
+(label "AGND" (at 251.46 231.14000000000001 0) (effects (font (size 1 1)) (justify left bottom)) (uuid "c03ace7e-d7ed-4916-b777-4433befbbcc9"))
+(wire (pts (xy 245.11 238.76000000000002) (xy 251.46 238.76000000000002)) (stroke (width 0) (type default)) (uuid "7d03366f-738b-47ac-a592-f561acbd6621"))
+(label "HYDRO_IN3" (at 251.46 238.76000000000002 0) (effects (font (size 1 1)) (justify left bottom)) (uuid "703898b9-bed7-468c-83a1-d839a5993f46"))
+(label "HYDRO_IN3" (at 30.48 218.44 0) (effects (font (size 1 1)) (justify left bottom)) (uuid "a22c0571-129d-428f-a91c-d6e9dd73f9f6"))
+(no_connect (at 245.11 233.68) (uuid "c1c1680a-7123-4962-af4c-b2d7dba9f191"))
+(no_connect (at 245.11 236.22) (uuid "5abd2568-0c58-4a2c-b74c-68d176d571f9"))
+
+(text "J7-J10: mono TS inputs; tip = signal, sleeve = GND.\nRing contacts are unused. Use one connector per channel." (at 220.98 246.38 0) (effects (font (size 1.27 1.27)) (justify left)) (uuid "076b4e91-1e03-4e12-b97a-b406d2c92adf"))
 )

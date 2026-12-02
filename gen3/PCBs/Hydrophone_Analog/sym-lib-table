@@ -2,4 +2,6 @@
   (version 7)
   (lib (name "robosub_symbols")(type "KiCad")(uri "${KIPRJMOD}/../../../imported_parts/robosub_symbols/robosub_symbols.kicad_sym")(options "")(descr "Robosub custom symbols"))
   (lib (name "Hydrophone_RelayFix")(type "KiCad")(uri "${KIPRJMOD}/Hydrophone_RelayFix.kicad_sym")(options "")(descr "Reviewed G6K relay pin mapping"))
+
+ (lib (name "Hydrophone_Components")(type "KiCad")(uri "${KIPRJMOD}/Hydrophone_Components.kicad_sym")(options "")(descr "Reviewed analog component symbols"))
 )

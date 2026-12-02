@@ -906,7 +906,7 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "Transistor_FET:2N7002"
+		(symbol "Hydrophone_Components:PMV20XNE"
 			(pin_names
 				(offset 0)
 				(hide yes)
@@ -927,7 +927,7 @@
 					(justify left)
 				)
 			)
-			(property "Value" "2N7002"
+			(property "Value" "PMV20XNE"
 				(at 5.08 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -951,7 +951,7 @@
 					(justify left)
 				)
 			)
-			(property "Datasheet" "https://www.onsemi.com/pub/Collateral/NDS7002A-D.PDF"
+			(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/PMV20XNE.pdf"
 				(at 5.08 -3.81 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -963,7 +963,7 @@
 					(justify left)
 				)
 			)
-			(property "Description" "0.115A Id, 60V Vds, N-Channel MOSFET, SOT-23"
+			(property "Description" "30 V logic-level N-channel MOSFET, SOT23, G1/S2/D3"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -996,7 +996,7 @@
 					)
 				)
 			)
-			(symbol "2N7002_0_1"
+			(symbol "PMV20XNE_0_1"
 				(polyline
 					(pts
 						(xy 0.254 1.905) (xy 0.254 -1.905)
@@ -1163,7 +1163,7 @@
 					)
 				)
 			)
-			(symbol "2N7002_1_1"
+			(symbol "PMV20XNE_1_1"
 				(pin input line
 					(at -5.08 0 0)
 					(length 2.54)
@@ -1220,7 +1220,10 @@
 				)
 			)
 			(embedded_fonts no)
-		)
+
+(property "Manufacturer" "Nexperia" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "MPN" "PMV20XNER" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "SelectionNotes" "RDS(on) max 30 milliohm at VGS=2.5V, 38 milliohm at 1.8V; compatible with 3.3V MCP23017 drive." (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes))))
 		(symbol "power:+3.3V"
 			(power global)
 			(pin_numbers
@@ -3547,7 +3550,9 @@
 				)
 			)
 		)
-	)
+
+(property "Manufacturer" "Microchip" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "MPN" "MCP23017T-E/SS" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes))))
 	(symbol
 		(lib_id "power:GND")
 		(at 67.31 80.01 0)
@@ -3748,7 +3753,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.vishay.com/docs/20035/dcrcwe3.pdf"
 			(at 24.13 99.06 0)
 			(hide yes)
 			(show_name no)
@@ -3784,9 +3789,14 @@
 				)
 			)
 		)
-	)
+
+(property "Manufacturer" "Vishay" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "MPN" "CRCW0805100RFKEA" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "Tolerance" "1%" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "TCR" "100 ppm/K" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "PowerRating" "0.125 W" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes))))
 	(symbol
-		(lib_id "Transistor_FET:2N7002")
+		(lib_id "Hydrophone_Components:PMV20XNE")
 		(at 209.55 135.89 0)
 		(unit 1)
 		(body_style 1)
@@ -3808,7 +3818,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "2N7002"
+		(property "Value" "PMV20XNE"
 			(at 215.9 137.16 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3832,7 +3842,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pub/Collateral/NDS7002A-D.PDF"
+		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/PMV20XNE.pdf"
 			(at 214.63 139.7 0)
 			(hide yes)
 			(show_name no)
@@ -3844,7 +3854,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "0.115A Id, 60V Vds, N-Channel MOSFET, SOT-23"
+		(property "Description" "30 V logic-level N-channel MOSFET, SOT23, G1/S2/D3"
 			(at 209.55 135.89 0)
 			(hide yes)
 			(show_name no)
@@ -3872,7 +3882,10 @@
 				)
 			)
 		)
-	)
+
+(property "Manufacturer" "Nexperia" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "MPN" "PMV20XNER" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "SelectionNotes" "RDS(on) max 30 milliohm at VGS=2.5V, 38 milliohm at 1.8V; compatible with 3.3V MCP23017 drive." (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes))))
 	(symbol
 		(lib_id "Device:R")
 		(at 110.49 101.6 90)
@@ -3916,7 +3929,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.vishay.com/docs/20035/dcrcwe3.pdf"
 			(at 110.49 101.6 0)
 			(hide yes)
 			(show_name no)
@@ -3952,7 +3965,12 @@
 				)
 			)
 		)
-	)
+
+(property "Manufacturer" "Vishay" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "MPN" "CRCW0805100RFKEA" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "Tolerance" "1%" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "TCR" "100 ppm/K" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "PowerRating" "0.125 W" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes))))
 	(symbol
 		(lib_id "Device:R")
 		(at 35.56 57.15 90)
@@ -3996,7 +4014,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.vishay.com/docs/31006/tnpw.pdf"
 			(at 35.56 57.15 0)
 			(hide yes)
 			(show_name no)
@@ -4032,7 +4050,12 @@
 				)
 			)
 		)
-	)
+
+(property "Manufacturer" "Vishay" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "MPN" "TNPW080510K0BEEA" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "Tolerance" "0.1%" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "TCR" "25 ppm/K" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "PowerRating" "0.125 W minimum" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes))))
 	(symbol
 		(lib_id "power:GND")
 		(at 257.81 140.97 0)
@@ -4311,7 +4334,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.vishay.com/docs/20035/dcrcwe3.pdf"
 			(at 144.78 172.72 0)
 			(hide yes)
 			(show_name no)
@@ -4347,7 +4370,12 @@
 				)
 			)
 		)
-	)
+
+(property "Manufacturer" "Vishay" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "MPN" "CRCW0805100RFKEA" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "Tolerance" "1%" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "TCR" "100 ppm/K" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "PowerRating" "0.125 W" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes))))
 	(symbol
 		(lib_id "power:GND")
 		(at 74.93 142.24 0)
@@ -4427,7 +4455,7 @@
 		)
 	)
 	(symbol
-		(lib_id "Transistor_FET:2N7002")
+		(lib_id "Hydrophone_Components:PMV20XNE")
 		(at 128.27 101.6 0)
 		(unit 1)
 		(body_style 1)
@@ -4449,7 +4477,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "2N7002"
+		(property "Value" "PMV20XNE"
 			(at 134.62 102.87 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4473,7 +4501,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pub/Collateral/NDS7002A-D.PDF"
+		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/PMV20XNE.pdf"
 			(at 133.35 105.41 0)
 			(hide yes)
 			(show_name no)
@@ -4485,7 +4513,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "0.115A Id, 60V Vds, N-Channel MOSFET, SOT-23"
+		(property "Description" "30 V logic-level N-channel MOSFET, SOT23, G1/S2/D3"
 			(at 128.27 101.6 0)
 			(hide yes)
 			(show_name no)
@@ -4513,7 +4541,10 @@
 				)
 			)
 		)
-	)
+
+(property "Manufacturer" "Nexperia" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "MPN" "PMV20XNER" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "SelectionNotes" "RDS(on) max 30 milliohm at VGS=2.5V, 38 milliohm at 1.8V; compatible with 3.3V MCP23017 drive." (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes))))
 	(symbol
 		(lib_id "Device:R")
 		(at 20.32 168.91 90)
@@ -4557,7 +4588,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.vishay.com/docs/20035/dcrcwe3.pdf"
 			(at 20.32 168.91 0)
 			(hide yes)
 			(show_name no)
@@ -4593,7 +4624,12 @@
 				)
 			)
 		)
-	)
+
+(property "Manufacturer" "Vishay" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "MPN" "CRCW0805100RFKEA" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "Tolerance" "1%" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "TCR" "100 ppm/K" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "PowerRating" "0.125 W" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes))))
 	(symbol
 		(lib_id "power:GND")
 		(at 212.09 140.97 0)
@@ -4874,7 +4910,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.vishay.com/docs/20035/dcrcwe3.pdf"
 			(at 110.49 177.8 0)
 			(hide yes)
 			(show_name no)
@@ -4910,7 +4946,12 @@
 				)
 			)
 		)
-	)
+
+(property "Manufacturer" "Vishay" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "MPN" "CRCW0805100KFKEA" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "Tolerance" "1%" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "TCR" "100 ppm/K" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "PowerRating" "0.125 W" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes))))
 	(symbol
 		(lib_id "power:+3.3V")
 		(at 67.31 29.21 0)
@@ -5188,7 +5229,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.vishay.com/docs/20035/dcrcwe3.pdf"
 			(at 101.6 171.45 0)
 			(hide yes)
 			(show_name no)
@@ -5224,7 +5265,12 @@
 				)
 			)
 		)
-	)
+
+(property "Manufacturer" "Vishay" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "MPN" "CRCW0805100RFKEA" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "Tolerance" "1%" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "TCR" "100 ppm/K" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "PowerRating" "0.125 W" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes))))
 	(symbol
 		(lib_id "Device:R")
 		(at 59.69 170.18 90)
@@ -5268,7 +5314,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.vishay.com/docs/20035/dcrcwe3.pdf"
 			(at 59.69 170.18 0)
 			(hide yes)
 			(show_name no)
@@ -5304,7 +5350,12 @@
 				)
 			)
 		)
-	)
+
+(property "Manufacturer" "Vishay" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "MPN" "CRCW0805100RFKEA" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "Tolerance" "1%" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "TCR" "100 ppm/K" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "PowerRating" "0.125 W" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes))))
 	(symbol
 		(lib_id "Device:R")
 		(at 21.59 130.81 90)
@@ -5348,7 +5399,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.vishay.com/docs/20035/dcrcwe3.pdf"
 			(at 21.59 130.81 0)
 			(hide yes)
 			(show_name no)
@@ -5384,7 +5435,12 @@
 				)
 			)
 		)
-	)
+
+(property "Manufacturer" "Vishay" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "MPN" "CRCW0805100RFKEA" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "Tolerance" "1%" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "TCR" "100 ppm/K" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "PowerRating" "0.125 W" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes))))
 	(symbol
 		(lib_id "power:GND")
 		(at 121.92 176.53 0)
@@ -5464,7 +5520,7 @@
 		)
 	)
 	(symbol
-		(lib_id "Transistor_FET:2N7002")
+		(lib_id "Hydrophone_Components:PMV20XNE")
 		(at 38.1 168.91 0)
 		(unit 1)
 		(body_style 1)
@@ -5486,8 +5542,8 @@
 				(justify left)
 			)
 		)
-		(property "Value" "2N7002"
-			(at 44.45 170.18 0)
+		(property "Value" "PMV20XNE"
+			(at 44.45 175.26 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5510,7 +5566,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pub/Collateral/NDS7002A-D.PDF"
+		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/PMV20XNE.pdf"
 			(at 43.18 172.72 0)
 			(hide yes)
 			(show_name no)
@@ -5522,7 +5578,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "0.115A Id, 60V Vds, N-Channel MOSFET, SOT-23"
+		(property "Description" "30 V logic-level N-channel MOSFET, SOT23, G1/S2/D3"
 			(at 38.1 168.91 0)
 			(hide yes)
 			(show_name no)
@@ -5550,7 +5606,10 @@
 				)
 			)
 		)
-	)
+
+(property "Manufacturer" "Nexperia" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "MPN" "PMV20XNER" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "SelectionNotes" "RDS(on) max 30 milliohm at VGS=2.5V, 38 milliohm at 1.8V; compatible with 3.3V MCP23017 drive." (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes))))
 	(symbol
 		(lib_id "Device:R")
 		(at 68.58 176.53 180)
@@ -5596,7 +5655,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.vishay.com/docs/20035/dcrcwe3.pdf"
 			(at 68.58 176.53 0)
 			(hide yes)
 			(show_name no)
@@ -5632,7 +5691,12 @@
 				)
 			)
 		)
-	)
+
+(property "Manufacturer" "Vishay" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "MPN" "CRCW0805100KFKEA" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "Tolerance" "1%" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "TCR" "100 ppm/K" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "PowerRating" "0.125 W" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes))))
 	(symbol
 		(lib_id "Device:R")
 		(at 153.67 179.07 180)
@@ -5678,7 +5742,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.vishay.com/docs/20035/dcrcwe3.pdf"
 			(at 153.67 179.07 0)
 			(hide yes)
 			(show_name no)
@@ -5714,7 +5778,12 @@
 				)
 			)
 		)
-	)
+
+(property "Manufacturer" "Vishay" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "MPN" "CRCW0805100KFKEA" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "Tolerance" "1%" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "TCR" "100 ppm/K" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "PowerRating" "0.125 W" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes))))
 	(symbol
 		(lib_id "Device:R")
 		(at 162.56 109.22 180)
@@ -5760,7 +5829,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.vishay.com/docs/20035/dcrcwe3.pdf"
 			(at 162.56 109.22 0)
 			(hide yes)
 			(show_name no)
@@ -5796,7 +5865,12 @@
 				)
 			)
 		)
-	)
+
+(property "Manufacturer" "Vishay" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "MPN" "CRCW0805100KFKEA" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "Tolerance" "1%" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "TCR" "100 ppm/K" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "PowerRating" "0.125 W" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes))))
 	(symbol
 		(lib_id "Device:R")
 		(at 77.47 106.68 180)
@@ -5842,7 +5916,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.vishay.com/docs/20035/dcrcwe3.pdf"
 			(at 77.47 106.68 0)
 			(hide yes)
 			(show_name no)
@@ -5878,7 +5952,12 @@
 				)
 			)
 		)
-	)
+
+(property "Manufacturer" "Vishay" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "MPN" "CRCW0805100KFKEA" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "Tolerance" "1%" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "TCR" "100 ppm/K" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "PowerRating" "0.125 W" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes))))
 	(symbol
 		(lib_id "power:GND")
 		(at 88.9 105.41 0)
@@ -6002,7 +6081,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.vishay.com/docs/20035/dcrcwe3.pdf"
 			(at 29.21 175.26 0)
 			(hide yes)
 			(show_name no)
@@ -6038,9 +6117,14 @@
 				)
 			)
 		)
-	)
+
+(property "Manufacturer" "Vishay" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "MPN" "CRCW0805100KFKEA" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "Tolerance" "1%" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "TCR" "100 ppm/K" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "PowerRating" "0.125 W" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes))))
 	(symbol
-		(lib_id "Transistor_FET:2N7002")
+		(lib_id "Hydrophone_Components:PMV20XNE")
 		(at 77.47 170.18 0)
 		(unit 1)
 		(body_style 1)
@@ -6062,7 +6146,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "2N7002"
+		(property "Value" "PMV20XNE"
 			(at 83.82 171.45 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6086,7 +6170,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pub/Collateral/NDS7002A-D.PDF"
+		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/PMV20XNE.pdf"
 			(at 82.55 173.99 0)
 			(hide yes)
 			(show_name no)
@@ -6098,7 +6182,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "0.115A Id, 60V Vds, N-Channel MOSFET, SOT-23"
+		(property "Description" "30 V logic-level N-channel MOSFET, SOT23, G1/S2/D3"
 			(at 77.47 170.18 0)
 			(hide yes)
 			(show_name no)
@@ -6126,7 +6210,10 @@
 				)
 			)
 		)
-	)
+
+(property "Manufacturer" "Nexperia" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "MPN" "PMV20XNER" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "SelectionNotes" "RDS(on) max 30 milliohm at VGS=2.5V, 38 milliohm at 1.8V; compatible with 3.3V MCP23017 drive." (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes))))
 	(symbol
 		(lib_id "power:GND")
 		(at 165.1 177.8 0)
@@ -6248,7 +6335,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://search.kemet.com/download/specsheet/C0805C104K5RACTU"
 			(at 125.73 29.21 0)
 			(hide yes)
 			(show_name no)
@@ -6284,9 +6371,14 @@
 				)
 			)
 		)
-	)
+
+(property "Manufacturer" "KEMET" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "MPN" "C0805C104K5RACTU" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "Tolerance" "10%" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "Dielectric" "X7R" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "VoltageRating" "50 V" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes))))
 	(symbol
-		(lib_id "Transistor_FET:2N7002")
+		(lib_id "Hydrophone_Components:PMV20XNE")
 		(at 86.36 100.33 0)
 		(unit 1)
 		(body_style 1)
@@ -6308,7 +6400,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "2N7002"
+		(property "Value" "PMV20XNE"
 			(at 92.71 101.6 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6332,7 +6424,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pub/Collateral/NDS7002A-D.PDF"
+		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/PMV20XNE.pdf"
 			(at 91.44 104.14 0)
 			(hide yes)
 			(show_name no)
@@ -6344,7 +6436,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "0.115A Id, 60V Vds, N-Channel MOSFET, SOT-23"
+		(property "Description" "30 V logic-level N-channel MOSFET, SOT23, G1/S2/D3"
 			(at 86.36 100.33 0)
 			(hide yes)
 			(show_name no)
@@ -6372,7 +6464,10 @@
 				)
 			)
 		)
-	)
+
+(property "Manufacturer" "Nexperia" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "MPN" "PMV20XNER" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "SelectionNotes" "RDS(on) max 30 milliohm at VGS=2.5V, 38 milliohm at 1.8V; compatible with 3.3V MCP23017 drive." (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes))))
 	(symbol
 		(lib_id "power:GND")
 		(at 128.27 138.43 0)
@@ -6494,7 +6589,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.vishay.com/docs/20035/dcrcwe3.pdf"
 			(at 191.77 135.89 0)
 			(hide yes)
 			(show_name no)
@@ -6530,7 +6625,12 @@
 				)
 			)
 		)
-	)
+
+(property "Manufacturer" "Vishay" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "MPN" "CRCW0805100RFKEA" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "Tolerance" "1%" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "TCR" "100 ppm/K" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "PowerRating" "0.125 W" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes))))
 	(symbol
 		(lib_id "Device:R")
 		(at 66.04 132.08 90)
@@ -6574,7 +6674,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.vishay.com/docs/20035/dcrcwe3.pdf"
 			(at 66.04 132.08 0)
 			(hide yes)
 			(show_name no)
@@ -6610,7 +6710,12 @@
 				)
 			)
 		)
-	)
+
+(property "Manufacturer" "Vishay" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "MPN" "CRCW0805100RFKEA" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "Tolerance" "1%" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "TCR" "100 ppm/K" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "PowerRating" "0.125 W" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes))))
 	(symbol
 		(lib_id "Device:R")
 		(at 151.13 134.62 90)
@@ -6654,7 +6759,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.vishay.com/docs/20035/dcrcwe3.pdf"
 			(at 151.13 134.62 0)
 			(hide yes)
 			(show_name no)
@@ -6690,7 +6795,12 @@
 				)
 			)
 		)
-	)
+
+(property "Manufacturer" "Vishay" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "MPN" "CRCW0805100RFKEA" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "Tolerance" "1%" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "TCR" "100 ppm/K" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "PowerRating" "0.125 W" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes))))
 	(symbol
 		(lib_id "power:+3.3V")
 		(at 31.75 44.45 90)
@@ -6971,7 +7081,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.vishay.com/docs/20035/dcrcwe3.pdf"
 			(at 33.02 105.41 0)
 			(hide yes)
 			(show_name no)
@@ -7007,7 +7117,12 @@
 				)
 			)
 		)
-	)
+
+(property "Manufacturer" "Vishay" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "MPN" "CRCW0805100KFKEA" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "Tolerance" "1%" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "TCR" "100 ppm/K" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "PowerRating" "0.125 W" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes))))
 	(symbol
 		(lib_id "power:GND")
 		(at 116.84 143.51 0)
@@ -7087,7 +7202,7 @@
 		)
 	)
 	(symbol
-		(lib_id "Transistor_FET:2N7002")
+		(lib_id "Hydrophone_Components:PMV20XNE")
 		(at 41.91 99.06 0)
 		(unit 1)
 		(body_style 1)
@@ -7109,7 +7224,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "2N7002"
+		(property "Value" "PMV20XNE"
 			(at 48.26 100.33 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7133,7 +7248,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pub/Collateral/NDS7002A-D.PDF"
+		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/PMV20XNE.pdf"
 			(at 46.99 102.87 0)
 			(hide yes)
 			(show_name no)
@@ -7145,7 +7260,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "0.115A Id, 60V Vds, N-Channel MOSFET, SOT-23"
+		(property "Description" "30 V logic-level N-channel MOSFET, SOT23, G1/S2/D3"
 			(at 41.91 99.06 0)
 			(hide yes)
 			(show_name no)
@@ -7173,7 +7288,10 @@
 				)
 			)
 		)
-	)
+
+(property "Manufacturer" "Nexperia" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "MPN" "PMV20XNER" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "SelectionNotes" "RDS(on) max 30 milliohm at VGS=2.5V, 38 milliohm at 1.8V; compatible with 3.3V MCP23017 drive." (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes))))
 	(symbol
 		(lib_id "Device:C")
 		(at 59.69 29.21 90)
@@ -7217,7 +7335,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://search.kemet.com/download/specsheet/C0805C104K5RACTU"
 			(at 59.69 29.21 0)
 			(hide yes)
 			(show_name no)
@@ -7253,7 +7371,12 @@
 				)
 			)
 		)
-	)
+
+(property "Manufacturer" "KEMET" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "MPN" "C0805C104K5RACTU" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "Tolerance" "10%" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "Dielectric" "X7R" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "VoltageRating" "50 V" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes))))
 	(symbol
 		(lib_id "Device:R")
 		(at 248.92 110.49 180)
@@ -7299,7 +7422,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.vishay.com/docs/20035/dcrcwe3.pdf"
 			(at 248.92 110.49 0)
 			(hide yes)
 			(show_name no)
@@ -7335,7 +7458,12 @@
 				)
 			)
 		)
-	)
+
+(property "Manufacturer" "Vishay" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "MPN" "CRCW0805100KFKEA" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "Tolerance" "1%" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "TCR" "100 ppm/K" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "PowerRating" "0.125 W" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes))))
 	(symbol
 		(lib_id "Device:R")
 		(at 200.66 142.24 180)
@@ -7381,7 +7509,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.vishay.com/docs/20035/dcrcwe3.pdf"
 			(at 200.66 142.24 0)
 			(hide yes)
 			(show_name no)
@@ -7417,7 +7545,12 @@
 				)
 			)
 		)
-	)
+
+(property "Manufacturer" "Vishay" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "MPN" "CRCW0805100KFKEA" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "Tolerance" "1%" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "TCR" "100 ppm/K" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "PowerRating" "0.125 W" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes))))
 	(symbol
 		(lib_id "power:GND")
 		(at 30.48 140.97 0)
@@ -7541,7 +7674,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.vishay.com/docs/20035/dcrcwe3.pdf"
 			(at 119.38 107.95 0)
 			(hide yes)
 			(show_name no)
@@ -7577,7 +7710,12 @@
 				)
 			)
 		)
-	)
+
+(property "Manufacturer" "Vishay" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "MPN" "CRCW0805100KFKEA" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "Tolerance" "1%" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "TCR" "100 ppm/K" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "PowerRating" "0.125 W" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes))))
 	(symbol
 		(lib_id "Device:R")
 		(at 203.2 110.49 180)
@@ -7623,7 +7761,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.vishay.com/docs/20035/dcrcwe3.pdf"
 			(at 203.2 110.49 0)
 			(hide yes)
 			(show_name no)
@@ -7659,7 +7797,12 @@
 				)
 			)
 		)
-	)
+
+(property "Manufacturer" "Vishay" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "MPN" "CRCW0805100KFKEA" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "Tolerance" "1%" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "TCR" "100 ppm/K" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "PowerRating" "0.125 W" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes))))
 	(symbol
 		(lib_id "Device:R")
 		(at 153.67 102.87 90)
@@ -7703,7 +7846,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.vishay.com/docs/20035/dcrcwe3.pdf"
 			(at 153.67 102.87 0)
 			(hide yes)
 			(show_name no)
@@ -7739,7 +7882,12 @@
 				)
 			)
 		)
-	)
+
+(property "Manufacturer" "Vishay" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "MPN" "CRCW0805100RFKEA" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "Tolerance" "1%" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "TCR" "100 ppm/K" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "PowerRating" "0.125 W" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes))))
 	(symbol
 		(lib_id "power:+3.3V")
 		(at 31.75 34.29 90)
@@ -7940,7 +8088,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.vishay.com/docs/20035/dcrcwe3.pdf"
 			(at 240.03 104.14 0)
 			(hide yes)
 			(show_name no)
@@ -7976,9 +8124,14 @@
 				)
 			)
 		)
-	)
+
+(property "Manufacturer" "Vishay" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "MPN" "CRCW0805100RFKEA" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "Tolerance" "1%" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "TCR" "100 ppm/K" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "PowerRating" "0.125 W" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes))))
 	(symbol
-		(lib_id "Transistor_FET:2N7002")
+		(lib_id "Hydrophone_Components:PMV20XNE")
 		(at 39.37 130.81 0)
 		(unit 1)
 		(body_style 1)
@@ -8000,7 +8153,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "2N7002"
+		(property "Value" "PMV20XNE"
 			(at 45.72 132.08 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8024,7 +8177,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pub/Collateral/NDS7002A-D.PDF"
+		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/PMV20XNE.pdf"
 			(at 44.45 134.62 0)
 			(hide yes)
 			(show_name no)
@@ -8036,7 +8189,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "0.115A Id, 60V Vds, N-Channel MOSFET, SOT-23"
+		(property "Description" "30 V logic-level N-channel MOSFET, SOT23, G1/S2/D3"
 			(at 39.37 130.81 0)
 			(hide yes)
 			(show_name no)
@@ -8064,9 +8217,12 @@
 				)
 			)
 		)
-	)
+
+(property "Manufacturer" "Nexperia" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "MPN" "PMV20XNER" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "SelectionNotes" "RDS(on) max 30 milliohm at VGS=2.5V, 38 milliohm at 1.8V; compatible with 3.3V MCP23017 drive." (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes))))
 	(symbol
-		(lib_id "Transistor_FET:2N7002")
+		(lib_id "Hydrophone_Components:PMV20XNE")
 		(at 162.56 172.72 0)
 		(unit 1)
 		(body_style 1)
@@ -8088,7 +8244,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "2N7002"
+		(property "Value" "PMV20XNE"
 			(at 168.91 173.99 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8112,7 +8268,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pub/Collateral/NDS7002A-D.PDF"
+		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/PMV20XNE.pdf"
 			(at 167.64 176.53 0)
 			(hide yes)
 			(show_name no)
@@ -8124,7 +8280,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "0.115A Id, 60V Vds, N-Channel MOSFET, SOT-23"
+		(property "Description" "30 V logic-level N-channel MOSFET, SOT23, G1/S2/D3"
 			(at 162.56 172.72 0)
 			(hide yes)
 			(show_name no)
@@ -8152,7 +8308,10 @@
 				)
 			)
 		)
-	)
+
+(property "Manufacturer" "Nexperia" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "MPN" "PMV20XNER" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "SelectionNotes" "RDS(on) max 30 milliohm at VGS=2.5V, 38 milliohm at 1.8V; compatible with 3.3V MCP23017 drive." (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes))))
 	(symbol
 		(lib_id "Interface_Expansion:MCP23017x-x-SS")
 		(at 133.35 54.61 0)
@@ -8314,7 +8473,9 @@
 				)
 			)
 		)
-	)
+
+(property "Manufacturer" "Microchip" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "MPN" "MCP23017T-E/SS" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes))))
 	(symbol
 		(lib_id "power:+3.3V")
 		(at 133.35 29.21 0)
@@ -8438,7 +8599,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.vishay.com/docs/20035/dcrcwe3.pdf"
 			(at 116.84 139.7 0)
 			(hide yes)
 			(show_name no)
@@ -8474,7 +8635,12 @@
 				)
 			)
 		)
-	)
+
+(property "Manufacturer" "Vishay" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "MPN" "CRCW0805100KFKEA" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "Tolerance" "1%" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "TCR" "100 ppm/K" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "PowerRating" "0.125 W" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes))))
 	(symbol
 		(lib_id "power:GND")
 		(at 246.38 146.05 0)
@@ -8911,7 +9077,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.vishay.com/docs/20035/dcrcwe3.pdf"
 			(at 160.02 140.97 0)
 			(hide yes)
 			(show_name no)
@@ -8947,7 +9113,12 @@
 				)
 			)
 		)
-	)
+
+(property "Manufacturer" "Vishay" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "MPN" "CRCW0805100KFKEA" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "Tolerance" "1%" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "TCR" "100 ppm/K" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "PowerRating" "0.125 W" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes))))
 	(symbol
 		(lib_id "Device:R")
 		(at 74.93 138.43 180)
@@ -8993,7 +9164,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.vishay.com/docs/20035/dcrcwe3.pdf"
 			(at 74.93 138.43 0)
 			(hide yes)
 			(show_name no)
@@ -9029,7 +9200,12 @@
 				)
 			)
 		)
-	)
+
+(property "Manufacturer" "Vishay" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "MPN" "CRCW0805100KFKEA" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "Tolerance" "1%" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "TCR" "100 ppm/K" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "PowerRating" "0.125 W" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes))))
 	(symbol
 		(lib_id "Device:R")
 		(at 107.95 133.35 90)
@@ -9073,7 +9249,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.vishay.com/docs/20035/dcrcwe3.pdf"
 			(at 107.95 133.35 0)
 			(hide yes)
 			(show_name no)
@@ -9109,7 +9285,12 @@
 				)
 			)
 		)
-	)
+
+(property "Manufacturer" "Vishay" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "MPN" "CRCW0805100RFKEA" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "Tolerance" "1%" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "TCR" "100 ppm/K" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "PowerRating" "0.125 W" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes))))
 	(symbol
 		(lib_id "power:GND")
 		(at 110.49 181.61 0)
@@ -9231,7 +9412,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.vishay.com/docs/20035/dcrcwe3.pdf"
 			(at 35.56 44.45 0)
 			(hide yes)
 			(show_name no)
@@ -9267,9 +9448,14 @@
 				)
 			)
 		)
-	)
+
+(property "Manufacturer" "Vishay" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "MPN" "CRCW08052K20FKEA" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "Tolerance" "1%" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "TCR" "100 ppm/K" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "PowerRating" "0.125 W" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes))))
 	(symbol
-		(lib_id "Transistor_FET:2N7002")
+		(lib_id "Hydrophone_Components:PMV20XNE")
 		(at 83.82 132.08 0)
 		(unit 1)
 		(body_style 1)
@@ -9291,7 +9477,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "2N7002"
+		(property "Value" "PMV20XNE"
 			(at 90.17 133.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9315,7 +9501,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pub/Collateral/NDS7002A-D.PDF"
+		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/PMV20XNE.pdf"
 			(at 88.9 135.89 0)
 			(hide yes)
 			(show_name no)
@@ -9327,7 +9513,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "0.115A Id, 60V Vds, N-Channel MOSFET, SOT-23"
+		(property "Description" "30 V logic-level N-channel MOSFET, SOT23, G1/S2/D3"
 			(at 83.82 132.08 0)
 			(hide yes)
 			(show_name no)
@@ -9355,7 +9541,10 @@
 				)
 			)
 		)
-	)
+
+(property "Manufacturer" "Nexperia" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "MPN" "PMV20XNER" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "SelectionNotes" "RDS(on) max 30 milliohm at VGS=2.5V, 38 milliohm at 1.8V; compatible with 3.3V MCP23017 drive." (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes))))
 	(symbol
 		(lib_id "power:GND")
 		(at 77.47 110.49 0)
@@ -9435,7 +9624,7 @@
 		)
 	)
 	(symbol
-		(lib_id "Transistor_FET:2N7002")
+		(lib_id "Hydrophone_Components:PMV20XNE")
 		(at 257.81 104.14 0)
 		(unit 1)
 		(body_style 1)
@@ -9457,7 +9646,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "2N7002"
+		(property "Value" "PMV20XNE"
 			(at 264.16 105.41 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9481,7 +9670,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pub/Collateral/NDS7002A-D.PDF"
+		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/PMV20XNE.pdf"
 			(at 262.89 107.95 0)
 			(hide yes)
 			(show_name no)
@@ -9493,7 +9682,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "0.115A Id, 60V Vds, N-Channel MOSFET, SOT-23"
+		(property "Description" "30 V logic-level N-channel MOSFET, SOT23, G1/S2/D3"
 			(at 257.81 104.14 0)
 			(hide yes)
 			(show_name no)
@@ -9521,9 +9710,12 @@
 				)
 			)
 		)
-	)
+
+(property "Manufacturer" "Nexperia" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "MPN" "PMV20XNER" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "SelectionNotes" "RDS(on) max 30 milliohm at VGS=2.5V, 38 milliohm at 1.8V; compatible with 3.3V MCP23017 drive." (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes))))
 	(symbol
-		(lib_id "Transistor_FET:2N7002")
+		(lib_id "Hydrophone_Components:PMV20XNE")
 		(at 168.91 134.62 0)
 		(unit 1)
 		(body_style 1)
@@ -9545,7 +9737,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "2N7002"
+		(property "Value" "PMV20XNE"
 			(at 175.26 135.89 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9569,7 +9761,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pub/Collateral/NDS7002A-D.PDF"
+		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/PMV20XNE.pdf"
 			(at 173.99 138.43 0)
 			(hide yes)
 			(show_name no)
@@ -9581,7 +9773,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "0.115A Id, 60V Vds, N-Channel MOSFET, SOT-23"
+		(property "Description" "30 V logic-level N-channel MOSFET, SOT23, G1/S2/D3"
 			(at 168.91 134.62 0)
 			(hide yes)
 			(show_name no)
@@ -9609,7 +9801,10 @@
 				)
 			)
 		)
-	)
+
+(property "Manufacturer" "Nexperia" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "MPN" "PMV20XNER" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "SelectionNotes" "RDS(on) max 30 milliohm at VGS=2.5V, 38 milliohm at 1.8V; compatible with 3.3V MCP23017 drive." (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes))))
 	(symbol
 		(lib_id "power:GND")
 		(at 153.67 182.88 0)
@@ -9731,7 +9926,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.vishay.com/docs/20035/dcrcwe3.pdf"
 			(at 68.58 100.33 0)
 			(hide yes)
 			(show_name no)
@@ -9767,7 +9962,12 @@
 				)
 			)
 		)
-	)
+
+(property "Manufacturer" "Vishay" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "MPN" "CRCW0805100RFKEA" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "Tolerance" "1%" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "TCR" "100 ppm/K" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "PowerRating" "0.125 W" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes))))
 	(symbol
 		(lib_id "power:GND")
 		(at 203.2 114.3 0)
@@ -9847,7 +10047,7 @@
 		)
 	)
 	(symbol
-		(lib_id "Transistor_FET:2N7002")
+		(lib_id "Hydrophone_Components:PMV20XNE")
 		(at 171.45 102.87 0)
 		(unit 1)
 		(body_style 1)
@@ -9869,7 +10069,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "2N7002"
+		(property "Value" "PMV20XNE"
 			(at 177.8 104.14 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9893,7 +10093,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pub/Collateral/NDS7002A-D.PDF"
+		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/PMV20XNE.pdf"
 			(at 176.53 106.68 0)
 			(hide yes)
 			(show_name no)
@@ -9905,7 +10105,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "0.115A Id, 60V Vds, N-Channel MOSFET, SOT-23"
+		(property "Description" "30 V logic-level N-channel MOSFET, SOT23, G1/S2/D3"
 			(at 171.45 102.87 0)
 			(hide yes)
 			(show_name no)
@@ -9933,7 +10133,10 @@
 				)
 			)
 		)
-	)
+
+(property "Manufacturer" "Nexperia" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "MPN" "PMV20XNER" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "SelectionNotes" "RDS(on) max 30 milliohm at VGS=2.5V, 38 milliohm at 1.8V; compatible with 3.3V MCP23017 drive." (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes))))
 	(symbol
 		(lib_id "Device:R")
 		(at 194.31 104.14 90)
@@ -9977,7 +10180,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.vishay.com/docs/20035/dcrcwe3.pdf"
 			(at 194.31 104.14 0)
 			(hide yes)
 			(show_name no)
@@ -10013,7 +10216,12 @@
 				)
 			)
 		)
-	)
+
+(property "Manufacturer" "Vishay" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "MPN" "CRCW0805100RFKEA" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "Tolerance" "1%" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "TCR" "100 ppm/K" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "PowerRating" "0.125 W" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes))))
 	(symbol
 		(lib_id "power:GND1")
 		(at 120.65 74.93 270)
@@ -10135,7 +10343,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.vishay.com/docs/20035/dcrcwe3.pdf"
 			(at 35.56 34.29 0)
 			(hide yes)
 			(show_name no)
@@ -10171,9 +10379,14 @@
 				)
 			)
 		)
-	)
+
+(property "Manufacturer" "Vishay" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "MPN" "CRCW08052K20FKEA" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "Tolerance" "1%" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "TCR" "100 ppm/K" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "PowerRating" "0.125 W" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes))))
 	(symbol
-		(lib_id "Transistor_FET:2N7002")
+		(lib_id "Hydrophone_Components:PMV20XNE")
 		(at 255.27 135.89 0)
 		(unit 1)
 		(body_style 1)
@@ -10195,7 +10408,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "2N7002"
+		(property "Value" "PMV20XNE"
 			(at 261.62 137.16 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10219,7 +10432,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pub/Collateral/NDS7002A-D.PDF"
+		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/PMV20XNE.pdf"
 			(at 260.35 139.7 0)
 			(hide yes)
 			(show_name no)
@@ -10231,7 +10444,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "0.115A Id, 60V Vds, N-Channel MOSFET, SOT-23"
+		(property "Description" "30 V logic-level N-channel MOSFET, SOT23, G1/S2/D3"
 			(at 255.27 135.89 0)
 			(hide yes)
 			(show_name no)
@@ -10259,7 +10472,10 @@
 				)
 			)
 		)
-	)
+
+(property "Manufacturer" "Nexperia" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "MPN" "PMV20XNER" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "SelectionNotes" "RDS(on) max 30 milliohm at VGS=2.5V, 38 milliohm at 1.8V; compatible with 3.3V MCP23017 drive." (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes))))
 	(symbol
 		(lib_id "power:GND")
 		(at 80.01 175.26 0)
@@ -10461,7 +10677,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.vishay.com/docs/20035/dcrcwe3.pdf"
 			(at 30.48 137.16 0)
 			(hide yes)
 			(show_name no)
@@ -10497,7 +10713,12 @@
 				)
 			)
 		)
-	)
+
+(property "Manufacturer" "Vishay" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "MPN" "CRCW0805100KFKEA" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "Tolerance" "1%" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "TCR" "100 ppm/K" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "PowerRating" "0.125 W" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes))))
 	(symbol
 		(lib_id "power:GND")
 		(at 29.21 179.07 0)
@@ -10621,7 +10842,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.vishay.com/docs/20035/dcrcwe3.pdf"
 			(at 246.38 142.24 0)
 			(hide yes)
 			(show_name no)
@@ -10657,9 +10878,14 @@
 				)
 			)
 		)
-	)
+
+(property "Manufacturer" "Vishay" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "MPN" "CRCW0805100KFKEA" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "Tolerance" "1%" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "TCR" "100 ppm/K" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "PowerRating" "0.125 W" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes))))
 	(symbol
-		(lib_id "Transistor_FET:2N7002")
+		(lib_id "Hydrophone_Components:PMV20XNE")
 		(at 125.73 133.35 0)
 		(unit 1)
 		(body_style 1)
@@ -10681,7 +10907,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "2N7002"
+		(property "Value" "PMV20XNE"
 			(at 132.08 134.62 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10705,7 +10931,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pub/Collateral/NDS7002A-D.PDF"
+		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/PMV20XNE.pdf"
 			(at 130.81 137.16 0)
 			(hide yes)
 			(show_name no)
@@ -10717,7 +10943,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "0.115A Id, 60V Vds, N-Channel MOSFET, SOT-23"
+		(property "Description" "30 V logic-level N-channel MOSFET, SOT23, G1/S2/D3"
 			(at 125.73 133.35 0)
 			(hide yes)
 			(show_name no)
@@ -10745,7 +10971,10 @@
 				)
 			)
 		)
-	)
+
+(property "Manufacturer" "Nexperia" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "MPN" "PMV20XNER" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "SelectionNotes" "RDS(on) max 30 milliohm at VGS=2.5V, 38 milliohm at 1.8V; compatible with 3.3V MCP23017 drive." (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes))))
 	(symbol
 		(lib_id "power:GND")
 		(at 160.02 144.78 0)
@@ -10825,7 +11054,7 @@
 		)
 	)
 	(symbol
-		(lib_id "Transistor_FET:2N7002")
+		(lib_id "Hydrophone_Components:PMV20XNE")
 		(at 212.09 104.14 0)
 		(unit 1)
 		(body_style 1)
@@ -10847,7 +11076,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "2N7002"
+		(property "Value" "PMV20XNE"
 			(at 218.44 105.41 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10871,7 +11100,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pub/Collateral/NDS7002A-D.PDF"
+		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/PMV20XNE.pdf"
 			(at 217.17 107.95 0)
 			(hide yes)
 			(show_name no)
@@ -10883,7 +11112,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "0.115A Id, 60V Vds, N-Channel MOSFET, SOT-23"
+		(property "Description" "30 V logic-level N-channel MOSFET, SOT23, G1/S2/D3"
 			(at 212.09 104.14 0)
 			(hide yes)
 			(show_name no)
@@ -10911,7 +11140,10 @@
 				)
 			)
 		)
-	)
+
+(property "Manufacturer" "Nexperia" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "MPN" "PMV20XNER" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "SelectionNotes" "RDS(on) max 30 milliohm at VGS=2.5V, 38 milliohm at 1.8V; compatible with 3.3V MCP23017 drive." (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes))))
 	(symbol
 		(lib_id "power:GND")
 		(at 133.35 80.01 0)
@@ -11069,7 +11301,7 @@
 		)
 	)
 	(symbol
-		(lib_id "Transistor_FET:2N7002")
+		(lib_id "Hydrophone_Components:PMV20XNE")
 		(at 119.38 171.45 0)
 		(unit 1)
 		(body_style 1)
@@ -11091,7 +11323,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "2N7002"
+		(property "Value" "PMV20XNE"
 			(at 125.73 172.72 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11115,7 +11347,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pub/Collateral/NDS7002A-D.PDF"
+		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/PMV20XNE.pdf"
 			(at 124.46 175.26 0)
 			(hide yes)
 			(show_name no)
@@ -11127,7 +11359,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "0.115A Id, 60V Vds, N-Channel MOSFET, SOT-23"
+		(property "Description" "30 V logic-level N-channel MOSFET, SOT23, G1/S2/D3"
 			(at 119.38 171.45 0)
 			(hide yes)
 			(show_name no)
@@ -11155,7 +11387,10 @@
 				)
 			)
 		)
-	)
+
+(property "Manufacturer" "Nexperia" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "MPN" "PMV20XNER" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "SelectionNotes" "RDS(on) max 30 milliohm at VGS=2.5V, 38 milliohm at 1.8V; compatible with 3.3V MCP23017 drive." (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes))))
 	(symbol
 		(lib_id "power:GND")
 		(at 44.45 104.14 0)
@@ -11277,7 +11512,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.vishay.com/docs/20035/dcrcwe3.pdf"
 			(at 237.49 135.89 0)
 			(hide yes)
 			(show_name no)
@@ -11313,7 +11548,12 @@
 				)
 			)
 		)
-	)
+
+(property "Manufacturer" "Vishay" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "MPN" "CRCW0805100RFKEA" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "Tolerance" "1%" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "TCR" "100 ppm/K" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))
+(property "PowerRating" "0.125 W" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes))))
 	(symbol
 		(lib_id "power:GND")
 		(at 130.81 106.68 0)

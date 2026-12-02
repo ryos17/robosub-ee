@@ -1,0 +1,1055 @@
+{
+  "generated": "2026-12-02",
+  "source": "Hydrophone_Analog.kicad_sch",
+  "notes": [
+    "Power circuit restored to the pre-revision design; U19 and C79-C82 removed.",
+    "J7-J10 use PJ-320D-4A (LCSC C95562) wired for mono TS; T signal, S ground, R1/R2 unused.",
+    "JLC standard assembly is expected for the Omron relays; obtain a quote rather than treating the review estimate as fixed.",
+    "Specify EVISUN C53159158, not RECOM with the same MPN. JLC browser check 2026-12-02: stock 66, available order quantity 63; wave soldering, Economic/Standard. Availability only, not reserved. Existing board voltage limits remain; no hot-plugging.",
+    "Do not substitute another manufacturer based only on a matching R-78E5.0-1.0 name."
+  ],
+  "groups": [
+    {
+      "value": "M4",
+      "references": [
+        "H1",
+        "H2",
+        "H3",
+        "H4"
+      ],
+      "quantity": 4,
+      "specifications": {
+        "Footprint": "MountingHole:MountingHole_4.3mm_M4",
+        "Datasheet": "",
+        "Description": "",
+        "ProcurementSpecification": "PCB feature, no purchased component"
+      }
+    },
+    {
+      "value": "Conn_Coaxial",
+      "references": [
+        "J1",
+        "J2",
+        "J3",
+        "J4"
+      ],
+      "quantity": 4,
+      "specifications": {
+        "Footprint": "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical",
+        "Datasheet": "",
+        "Description": "coaxial connector (BNC, SMA, SMB, SMC, Cinch/RCA, LEMO, ...)"
+      }
+    },
+    {
+      "value": "Conn_02x12_Odd_Even",
+      "references": [
+        "J5"
+      ],
+      "quantity": 1,
+      "specifications": {
+        "Footprint": "Hydrophone_Custom:PinHeader_2x12_P2.54mm_Horizontal_BoardEdge",
+        "Datasheet": "",
+        "Description": "Generic connector, double row, 02x12, odd/even pin numbering scheme (row 1 odd numbers, row 2 even numbers), script generated (kicad-library-utils/schlib/autogen/connector/)"
+      }
+    },
+    {
+      "value": "3.5mm TS IN",
+      "references": [
+        "J7"
+      ],
+      "quantity": 1,
+      "specifications": {
+        "Manufacturer": "Korean Hroparts Elec",
+        "MPN": "PJ-320D-4A",
+        "LCSC": "C95562",
+        "SelectionNotes": "3.5mm TS plug only; tip signal, sleeve ground. Parallel with header J1. R1/R2 intentionally not connected.",
+        "Footprint": "Hydrophone_Custom:Jack_3.5mm_PJ-320D-4A_BoardEdge",
+        "Datasheet": "https://datasheet.lcsc.com/lcsc/1810121716_Korean-Hroparts-Elec-PJ-320D-4A_C95562.pdf",
+        "Description": "PJ-320D-4A jack wired for mono TS: T signal, S ground; ring contacts unused"
+      }
+    },
+    {
+      "value": "3.5mm TS IN",
+      "references": [
+        "J8"
+      ],
+      "quantity": 1,
+      "specifications": {
+        "Manufacturer": "Korean Hroparts Elec",
+        "MPN": "PJ-320D-4A",
+        "LCSC": "C95562",
+        "SelectionNotes": "3.5mm TS plug only; tip signal, sleeve ground. Parallel with header J2. R1/R2 intentionally not connected.",
+        "Footprint": "Hydrophone_Custom:Jack_3.5mm_PJ-320D-4A_BoardEdge",
+        "Datasheet": "https://datasheet.lcsc.com/lcsc/1810121716_Korean-Hroparts-Elec-PJ-320D-4A_C95562.pdf",
+        "Description": "PJ-320D-4A jack wired for mono TS: T signal, S ground; ring contacts unused"
+      }
+    },
+    {
+      "value": "3.5mm TS IN",
+      "references": [
+        "J9"
+      ],
+      "quantity": 1,
+      "specifications": {
+        "Manufacturer": "Korean Hroparts Elec",
+        "MPN": "PJ-320D-4A",
+        "LCSC": "C95562",
+        "SelectionNotes": "3.5mm TS plug only; tip signal, sleeve ground. Parallel with header J3. R1/R2 intentionally not connected.",
+        "Footprint": "Hydrophone_Custom:Jack_3.5mm_PJ-320D-4A_BoardEdge",
+        "Datasheet": "https://datasheet.lcsc.com/lcsc/1810121716_Korean-Hroparts-Elec-PJ-320D-4A_C95562.pdf",
+        "Description": "PJ-320D-4A jack wired for mono TS: T signal, S ground; ring contacts unused"
+      }
+    },
+    {
+      "value": "3.5mm TS IN",
+      "references": [
+        "J10"
+      ],
+      "quantity": 1,
+      "specifications": {
+        "Manufacturer": "Korean Hroparts Elec",
+        "MPN": "PJ-320D-4A",
+        "LCSC": "C95562",
+        "SelectionNotes": "3.5mm TS plug only; tip signal, sleeve ground. Parallel with header J4. R1/R2 intentionally not connected.",
+        "Footprint": "Hydrophone_Custom:Jack_3.5mm_PJ-320D-4A_BoardEdge",
+        "Datasheet": "https://datasheet.lcsc.com/lcsc/1810121716_Korean-Hroparts-Elec-PJ-320D-4A_C95562.pdf",
+        "Description": "PJ-320D-4A jack wired for mono TS: T signal, S ground; ring contacts unused"
+      }
+    },
+    {
+      "value": "CUT_5VA",
+      "references": [
+        "JP1"
+      ],
+      "quantity": 1,
+      "specifications": {
+        "Footprint": "Jumper:SolderJumper-2_P1.3mm_Bridged_RoundedPad1.0x1.5mm",
+        "Datasheet": "",
+        "Description": "",
+        "ProcurementSpecification": "PCB feature, no purchased component"
+      }
+    },
+    {
+      "value": "CUT_VCOIL",
+      "references": [
+        "JP2"
+      ],
+      "quantity": 1,
+      "specifications": {
+        "Footprint": "Jumper:SolderJumper-2_P1.3mm_Bridged_RoundedPad1.0x1.5mm",
+        "Datasheet": "",
+        "Description": "",
+        "ProcurementSpecification": "PCB feature, no purchased component"
+      }
+    },
+    {
+      "value": "CUT_VOCM",
+      "references": [
+        "JP3"
+      ],
+      "quantity": 1,
+      "specifications": {
+        "Footprint": "Jumper:SolderJumper-2_P1.3mm_Bridged_RoundedPad1.0x1.5mm",
+        "Datasheet": "",
+        "Description": "",
+        "ProcurementSpecification": "PCB feature, no purchased component"
+      }
+    },
+    {
+      "value": "VBAT",
+      "references": [
+        "TP1"
+      ],
+      "quantity": 1,
+      "specifications": {
+        "Footprint": "TestPoint:TestPoint_Pad_D1.5mm",
+        "Datasheet": "",
+        "Description": "",
+        "ProcurementSpecification": "PCB feature, no purchased component"
+      }
+    },
+    {
+      "value": "5VA",
+      "references": [
+        "TP2"
+      ],
+      "quantity": 1,
+      "specifications": {
+        "Footprint": "TestPoint:TestPoint_Pad_D1.5mm",
+        "Datasheet": "",
+        "Description": "",
+        "ProcurementSpecification": "PCB feature, no purchased component"
+      }
+    },
+    {
+      "value": "N5VA",
+      "references": [
+        "TP3"
+      ],
+      "quantity": 1,
+      "specifications": {
+        "Footprint": "TestPoint:TestPoint_Pad_D1.5mm",
+        "Datasheet": "",
+        "Description": "",
+        "ProcurementSpecification": "PCB feature, no purchased component"
+      }
+    },
+    {
+      "value": "3V3",
+      "references": [
+        "TP4"
+      ],
+      "quantity": 1,
+      "specifications": {
+        "Footprint": "TestPoint:TestPoint_Pad_D1.5mm",
+        "Datasheet": "",
+        "Description": "",
+        "ProcurementSpecification": "PCB feature, no purchased component"
+      }
+    },
+    {
+      "value": "VCOIL",
+      "references": [
+        "TP5"
+      ],
+      "quantity": 1,
+      "specifications": {
+        "Footprint": "TestPoint:TestPoint_Pad_D1.5mm",
+        "Datasheet": "",
+        "Description": "",
+        "ProcurementSpecification": "PCB feature, no purchased component"
+      }
+    },
+    {
+      "value": "GND",
+      "references": [
+        "TP6"
+      ],
+      "quantity": 1,
+      "specifications": {
+        "Footprint": "TestPoint:TestPoint_Pad_D1.5mm",
+        "Datasheet": "",
+        "Description": "",
+        "ProcurementSpecification": "PCB feature, no purchased component"
+      }
+    },
+    {
+      "value": "VOCM",
+      "references": [
+        "TP7"
+      ],
+      "quantity": 1,
+      "specifications": {
+        "Footprint": "TestPoint:TestPoint_Pad_D1.5mm",
+        "Datasheet": "",
+        "Description": "",
+        "ProcurementSpecification": "PCB feature, no purchased component"
+      }
+    },
+    {
+      "value": "160pF",
+      "references": [
+        "C1",
+        "C12",
+        "C17",
+        "C28",
+        "C33",
+        "C44",
+        "C49",
+        "C60"
+      ],
+      "quantity": 8,
+      "specifications": {
+        "Manufacturer": "KEMET",
+        "MPN": "C0805C161F5GACTU",
+        "Tolerance": "1%",
+        "Dielectric": "C0G",
+        "VoltageRating": "50 V",
+        "Footprint": "Capacitor_SMD:C_0805_2012Metric",
+        "Datasheet": "https://search.kemet.com/download/specsheet/C0805C161F5GACTU",
+        "Description": "Unpolarized capacitor"
+      }
+    },
+    {
+      "value": "820pF",
+      "references": [
+        "C2",
+        "C3",
+        "C4",
+        "C13",
+        "C14",
+        "C15",
+        "C18",
+        "C19",
+        "C20",
+        "C29",
+        "C30",
+        "C31",
+        "C34",
+        "C35",
+        "C36",
+        "C45",
+        "C46",
+        "C47",
+        "C50",
+        "C51",
+        "C52",
+        "C61",
+        "C62",
+        "C63"
+      ],
+      "quantity": 24,
+      "specifications": {
+        "Manufacturer": "KEMET",
+        "MPN": "C0805C821F5GACTU",
+        "Tolerance": "1%",
+        "Dielectric": "C0G",
+        "VoltageRating": "50 V",
+        "Footprint": "Capacitor_SMD:C_0805_2012Metric",
+        "Datasheet": "https://search.kemet.com/download/specsheet/C0805C821F5GACTU",
+        "Description": "Unpolarized capacitor"
+      }
+    },
+    {
+      "value": "82pF",
+      "references": [
+        "C5",
+        "C16",
+        "C21",
+        "C32",
+        "C37",
+        "C48",
+        "C53",
+        "C64"
+      ],
+      "quantity": 8,
+      "specifications": {
+        "Manufacturer": "KEMET",
+        "MPN": "C0805C820F5GACTU",
+        "Tolerance": "1%",
+        "Dielectric": "C0G",
+        "VoltageRating": "50 V",
+        "Footprint": "Capacitor_SMD:C_0805_2012Metric",
+        "Datasheet": "https://search.kemet.com/download/specsheet/C0805C820F5GACTU",
+        "Description": "Unpolarized capacitor"
+      }
+    },
+    {
+      "value": "330nF",
+      "references": [
+        "C6",
+        "C22",
+        "C38",
+        "C54"
+      ],
+      "quantity": 4,
+      "specifications": {
+        "Manufacturer": "KEMET",
+        "MPN": "C0805C334J5RACTU",
+        "Tolerance": "5%",
+        "Dielectric": "X7R",
+        "VoltageRating": "50 V",
+        "Footprint": "Capacitor_SMD:C_0805_2012Metric",
+        "Datasheet": "https://search.kemet.com/download/specsheet/C0805C334J5RACTU",
+        "Description": "Unpolarized capacitor"
+      }
+    },
+    {
+      "value": "100nF",
+      "references": [
+        "C7",
+        "C9",
+        "C65",
+        "C23",
+        "C25",
+        "C66",
+        "C39",
+        "C41",
+        "C67",
+        "C55",
+        "C57",
+        "C68",
+        "C701",
+        "C702"
+      ],
+      "quantity": 14,
+      "specifications": {
+        "Manufacturer": "KEMET",
+        "MPN": "C0805C104K5RACTU",
+        "Tolerance": "10%",
+        "Dielectric": "X7R",
+        "VoltageRating": "50 V",
+        "Footprint": "Capacitor_SMD:C_0805_2012Metric",
+        "Datasheet": "https://search.kemet.com/download/specsheet/C0805C104K5RACTU",
+        "Description": "Unpolarized capacitor"
+      }
+    },
+    {
+      "value": "10uF",
+      "references": [
+        "C8",
+        "C11",
+        "C24",
+        "C27",
+        "C40",
+        "C43",
+        "C56",
+        "C59"
+      ],
+      "quantity": 8,
+      "specifications": {
+        "Manufacturer": "TDK",
+        "MPN": "C3216X7R1H106K160AC",
+        "Tolerance": "10%",
+        "Dielectric": "X7R",
+        "VoltageRating": "50 V",
+        "SelectionNotes": "Check effective capacitance at applied DC bias; U9 output must remain >=3.3 uF.",
+        "Footprint": "Capacitor_SMD:C_1206_3216Metric",
+        "Datasheet": "https://product.tdk.com/info/en/documents/chara_sheet/C3216X7R1H106K160AC.pdf",
+        "Description": "Unpolarized capacitor"
+      }
+    },
+    {
+      "value": "2.2nF",
+      "references": [
+        "C10",
+        "C26",
+        "C42",
+        "C58"
+      ],
+      "quantity": 4,
+      "specifications": {
+        "Manufacturer": "KEMET",
+        "MPN": "C0805C222F5GACTU",
+        "Tolerance": "1%",
+        "Dielectric": "C0G",
+        "VoltageRating": "50 V",
+        "Footprint": "Capacitor_SMD:C_0805_2012Metric",
+        "Datasheet": "https://search.kemet.com/download/specsheet/C0805C222F5GACTU",
+        "Description": "Unpolarized capacitor"
+      }
+    },
+    {
+      "value": "1N4148W",
+      "references": [
+        "D1",
+        "D2",
+        "D4",
+        "D5",
+        "D6",
+        "D7",
+        "D8",
+        "D10",
+        "D11",
+        "D12",
+        "D13",
+        "D14",
+        "D16",
+        "D17",
+        "D18",
+        "D19",
+        "D20",
+        "D22",
+        "D23",
+        "D24"
+      ],
+      "quantity": 20,
+      "specifications": {
+        "Sim.Device": "D",
+        "Sim.Pins": "1=K 2=A",
+        "Manufacturer": "Diodes Incorporated",
+        "MPN": "1N4148W-7-F",
+        "Footprint": "Diode_SMD:D_SOD-123",
+        "Datasheet": "https://www.diodes.com/datasheet/download/1N4148W.pdf",
+        "Description": "75V 0.15A Fast Switching Diode, SOD-123"
+      }
+    },
+    {
+      "value": "BAV199dw",
+      "references": [
+        "D3",
+        "D9",
+        "D15",
+        "D21"
+      ],
+      "quantity": 4,
+      "specifications": {
+        "Manufacturer": "Diodes Incorporated",
+        "MPN": "BAV199DW-7-F",
+        "Footprint": "Package_TO_SOT_SMD:SOT-363_SC-70-6",
+        "Datasheet": "https://www.diodes.com/datasheet/download/BAV199DW.pdf",
+        "Description": "Quad Surface Mount Low Leakage Diode, SOT-363"
+      }
+    },
+    {
+      "value": "G6K-2F-Y DC5",
+      "references": [
+        "K1",
+        "K3",
+        "K4",
+        "K6",
+        "K8",
+        "K9",
+        "K11",
+        "K13",
+        "K14",
+        "K16",
+        "K18",
+        "K19"
+      ],
+      "quantity": 12,
+      "specifications": {
+        "Manufacturer": "Omron",
+        "MPN": "G6K-2F-Y DC5",
+        "CoilVoltage": "5 VDC",
+        "CoilCurrent": "21.1 mA nominal",
+        "SelectionNotes": "Non-latching DPDT, 237 ohm coil. Use the project corrected relay pin mapping.",
+        "Footprint": "Relay_SMD:Relay_DPDT_Omron_G6K-2F-Y",
+        "Datasheet": "https://components.omron.com/us-en/system/files/2026-05/datasheet_pdf/K106-E1.pdf",
+        "Description": "Relay SPST, normally open, EN50005"
+      }
+    },
+    {
+      "value": "G6K-2F-Y DC5",
+      "references": [
+        "K2",
+        "K5",
+        "K7",
+        "K10",
+        "K12",
+        "K15",
+        "K17",
+        "K20"
+      ],
+      "quantity": 8,
+      "specifications": {
+        "Manufacturer": "Omron",
+        "MPN": "G6K-2F-Y DC5",
+        "CoilVoltage": "5 VDC",
+        "CoilCurrent": "21.1 mA nominal",
+        "SelectionNotes": "Non-latching DPDT, 237 ohm coil. Use the project corrected relay pin mapping.",
+        "Footprint": "Relay_SMD:Relay_DPDT_Omron_G6K-2F-Y",
+        "Datasheet": "https://components.omron.com/us-en/system/files/2026-05/datasheet_pdf/K106-E1.pdf",
+        "Description": "Relay DPDT, monostable, EN50005"
+      }
+    },
+    {
+      "value": "3.74k",
+      "references": [
+        "R1",
+        "R2",
+        "R16",
+        "R17",
+        "R18",
+        "R19",
+        "R33",
+        "R34",
+        "R35",
+        "R36",
+        "R50",
+        "R51",
+        "R52",
+        "R53",
+        "R67",
+        "R68"
+      ],
+      "quantity": 16,
+      "specifications": {
+        "Manufacturer": "Vishay",
+        "MPN": "TNPW08053K74BEEA",
+        "Tolerance": "0.1%",
+        "TCR": "25 ppm/K",
+        "PowerRating": "0.125 W minimum",
+        "Footprint": "Resistor_SMD:R_0805_2012Metric",
+        "Datasheet": "https://www.vishay.com/docs/31006/tnpw.pdf",
+        "Description": "Resistor"
+      }
+    },
+    {
+      "value": "4.7k",
+      "references": [
+        "R3",
+        "R20",
+        "R37",
+        "R54"
+      ],
+      "quantity": 4,
+      "specifications": {
+        "Manufacturer": "Vishay",
+        "MPN": "CRCW08054K70FKEAHP",
+        "Tolerance": "1%",
+        "TCR": "100 ppm/K",
+        "PowerRating": "0.5 W",
+        "SelectionNotes": "Pulse-rated input limiter; validate against actual received/transient waveform. No transmitter survival rating implied.",
+        "Footprint": "Resistor_SMD:R_0805_2012Metric",
+        "Datasheet": "https://www.vishay.com/docs/20043/crcwhpe3.pdf",
+        "Description": "Resistor"
+      }
+    },
+    {
+      "value": "1k",
+      "references": [
+        "R4",
+        "R6",
+        "R7",
+        "R8",
+        "R9",
+        "R15",
+        "R21",
+        "R23",
+        "R24",
+        "R25",
+        "R26",
+        "R32",
+        "R38",
+        "R40",
+        "R41",
+        "R42",
+        "R43",
+        "R49",
+        "R55",
+        "R57",
+        "R58",
+        "R59",
+        "R60",
+        "R66"
+      ],
+      "quantity": 24,
+      "specifications": {
+        "Manufacturer": "Vishay",
+        "MPN": "TNPW08051K00BEEA",
+        "Tolerance": "0.1%",
+        "TCR": "25 ppm/K",
+        "PowerRating": "0.125 W minimum",
+        "Footprint": "Resistor_SMD:R_0805_2012Metric",
+        "Datasheet": "https://www.vishay.com/docs/31006/tnpw.pdf",
+        "Description": "Resistor"
+      }
+    },
+    {
+      "value": "10M",
+      "references": [
+        "R5",
+        "R22",
+        "R39",
+        "R56"
+      ],
+      "quantity": 4,
+      "specifications": {
+        "Manufacturer": "Vishay",
+        "MPN": "CRCW080510M0FKEA",
+        "Tolerance": "1%",
+        "TCR": "100 ppm/K",
+        "PowerRating": "0.125 W",
+        "Footprint": "Resistor_SMD:R_0805_2012Metric",
+        "Datasheet": "https://www.vishay.com/docs/20035/dcrcwe3.pdf",
+        "Description": "Resistor"
+      }
+    },
+    {
+      "value": "100k",
+      "references": [
+        "R10",
+        "R27",
+        "R44",
+        "R61"
+      ],
+      "quantity": 4,
+      "specifications": {
+        "Manufacturer": "Vishay",
+        "MPN": "TNPW0805100KBEEA",
+        "Tolerance": "0.1%",
+        "TCR": "25 ppm/K",
+        "PowerRating": "0.125 W minimum",
+        "Footprint": "Resistor_SMD:R_0805_2012Metric",
+        "Datasheet": "https://www.vishay.com/docs/31006/tnpw.pdf",
+        "Description": "Resistor"
+      }
+    },
+    {
+      "value": "10k",
+      "references": [
+        "R11",
+        "R14",
+        "R28",
+        "R31",
+        "R45",
+        "R48",
+        "R62",
+        "R65",
+        "R703"
+      ],
+      "quantity": 9,
+      "specifications": {
+        "Manufacturer": "Vishay",
+        "MPN": "TNPW080510K0BEEA",
+        "Tolerance": "0.1%",
+        "TCR": "25 ppm/K",
+        "PowerRating": "0.125 W minimum",
+        "Footprint": "Resistor_SMD:R_0805_2012Metric",
+        "Datasheet": "https://www.vishay.com/docs/31006/tnpw.pdf",
+        "Description": "Resistor"
+      }
+    },
+    {
+      "value": "22R",
+      "references": [
+        "R12",
+        "R13",
+        "R29",
+        "R30",
+        "R46",
+        "R47",
+        "R63",
+        "R64"
+      ],
+      "quantity": 8,
+      "specifications": {
+        "Manufacturer": "Vishay",
+        "MPN": "CRCW080522R0FKEA",
+        "Tolerance": "1%",
+        "TCR": "100 ppm/K",
+        "PowerRating": "0.125 W",
+        "Footprint": "Resistor_SMD:R_0805_2012Metric",
+        "Datasheet": "https://www.vishay.com/docs/20035/dcrcwe3.pdf",
+        "Description": "Resistor"
+      }
+    },
+    {
+      "value": "BUF",
+      "references": [
+        "TP18",
+        "TP10",
+        "TP14",
+        "TP22"
+      ],
+      "quantity": 4,
+      "specifications": {
+        "Footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+        "Datasheet": "",
+        "Description": "",
+        "ProcurementSpecification": "PCB feature, no purchased component"
+      }
+    },
+    {
+      "value": "GAIN",
+      "references": [
+        "TP19",
+        "TP11",
+        "TP15",
+        "TP23"
+      ],
+      "quantity": 4,
+      "specifications": {
+        "Footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+        "Datasheet": "",
+        "Description": "",
+        "ProcurementSpecification": "PCB feature, no purchased component"
+      }
+    },
+    {
+      "value": "LP1",
+      "references": [
+        "TP20",
+        "TP12",
+        "TP16",
+        "TP24"
+      ],
+      "quantity": 4,
+      "specifications": {
+        "Footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+        "Datasheet": "",
+        "Description": "",
+        "ProcurementSpecification": "PCB feature, no purchased component"
+      }
+    },
+    {
+      "value": "LP2",
+      "references": [
+        "TP21",
+        "TP13",
+        "TP17",
+        "TP25"
+      ],
+      "quantity": 4,
+      "specifications": {
+        "Footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+        "Datasheet": "",
+        "Description": "",
+        "ProcurementSpecification": "PCB feature, no purchased component"
+      }
+    },
+    {
+      "value": "OPA1656ID",
+      "references": [
+        "U1",
+        "U2",
+        "U4",
+        "U5",
+        "U10",
+        "U11",
+        "U16",
+        "U17"
+      ],
+      "quantity": 8,
+      "specifications": {
+        "Manufacturer": "Texas Instruments",
+        "MPN": "OPA1656IDR",
+        "Footprint": "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
+        "Datasheet": "https://www.ti.com/lit/ds/symlink/opa1656.pdf",
+        "Description": "Dual Ultra-Low-Noise, Low-Distortion, FET-Input, Burr-Brown Audio Operational Amplifiers, SOIC-8"
+      }
+    },
+    {
+      "value": "THS4551xRGT",
+      "references": [
+        "U3",
+        "U6",
+        "U12",
+        "U18"
+      ],
+      "quantity": 4,
+      "specifications": {
+        "Manufacturer": "Texas Instruments",
+        "MPN": "THS4551IRGTR",
+        "Footprint": "Package_DFN_QFN:VQFN-16-1EP_3x3mm_P0.5mm_EP1.68x1.68mm",
+        "Datasheet": "https://www.ti.com/lit/ds/symlink/ths4551.pdf",
+        "Description": "Low-Noise Precision Fully Differential Amplifier, VQFN-16"
+      }
+    },
+    {
+      "value": "PMV20XNE",
+      "references": [
+        "Q1",
+        "Q2",
+        "Q3",
+        "Q4",
+        "Q5",
+        "Q6",
+        "Q7",
+        "Q8",
+        "Q9",
+        "Q10",
+        "Q11",
+        "Q12",
+        "Q13",
+        "Q14",
+        "Q15",
+        "Q16"
+      ],
+      "quantity": 16,
+      "specifications": {
+        "Manufacturer": "Nexperia",
+        "MPN": "PMV20XNER",
+        "SelectionNotes": "RDS(on) max 30 milliohm at VGS=2.5V, 38 milliohm at 1.8V; compatible with 3.3V MCP23017 drive.",
+        "Footprint": "Package_TO_SOT_SMD:SOT-23",
+        "Datasheet": "https://assets.nexperia.com/documents/data-sheet/PMV20XNE.pdf",
+        "Description": "30 V logic-level N-channel MOSFET, SOT23, G1/S2/D3"
+      }
+    },
+    {
+      "value": "100R",
+      "references": [
+        "R69",
+        "R71",
+        "R73",
+        "R75",
+        "R77",
+        "R79",
+        "R81",
+        "R83",
+        "R85",
+        "R87",
+        "R89",
+        "R91",
+        "R93",
+        "R95",
+        "R97",
+        "R99"
+      ],
+      "quantity": 16,
+      "specifications": {
+        "Manufacturer": "Vishay",
+        "MPN": "CRCW0805100RFKEA",
+        "Tolerance": "1%",
+        "TCR": "100 ppm/K",
+        "PowerRating": "0.125 W",
+        "Footprint": "Resistor_SMD:R_0805_2012Metric",
+        "Datasheet": "https://www.vishay.com/docs/20035/dcrcwe3.pdf",
+        "Description": "Resistor"
+      }
+    },
+    {
+      "value": "100k",
+      "references": [
+        "R70",
+        "R72",
+        "R74",
+        "R76",
+        "R78",
+        "R80",
+        "R82",
+        "R84",
+        "R86",
+        "R88",
+        "R90",
+        "R92",
+        "R94",
+        "R96",
+        "R98",
+        "R100"
+      ],
+      "quantity": 16,
+      "specifications": {
+        "Manufacturer": "Vishay",
+        "MPN": "CRCW0805100KFKEA",
+        "Tolerance": "1%",
+        "TCR": "100 ppm/K",
+        "PowerRating": "0.125 W",
+        "Footprint": "Resistor_SMD:R_0805_2012Metric",
+        "Datasheet": "https://www.vishay.com/docs/20035/dcrcwe3.pdf",
+        "Description": "Resistor"
+      }
+    },
+    {
+      "value": "2.2k",
+      "references": [
+        "R701",
+        "R702"
+      ],
+      "quantity": 2,
+      "specifications": {
+        "Manufacturer": "Vishay",
+        "MPN": "CRCW08052K20FKEA",
+        "Tolerance": "1%",
+        "TCR": "100 ppm/K",
+        "PowerRating": "0.125 W",
+        "Footprint": "Resistor_SMD:R_0805_2012Metric",
+        "Datasheet": "https://www.vishay.com/docs/20035/dcrcwe3.pdf",
+        "Description": "Resistor"
+      }
+    },
+    {
+      "value": "MCP23017x-x-SS",
+      "references": [
+        "U701",
+        "U702"
+      ],
+      "quantity": 2,
+      "specifications": {
+        "Manufacturer": "Microchip",
+        "MPN": "MCP23017T-E/SS",
+        "Footprint": "Package_SO:SSOP-28_5.3x10.2mm_P0.65mm",
+        "Datasheet": "https://ww1.microchip.com/downloads/aemDocuments/documents/APID/ProductDocuments/DataSheets/MCP23017-Data-Sheet-DS20001952.pdf",
+        "Description": "16-bit I/O expander, I2C, interrupts, w pull-ups, SSOP-28"
+      }
+    },
+    {
+      "value": "10uF",
+      "references": [
+        "C69",
+        "C71",
+        "C72",
+        "C73",
+        "C74",
+        "C76",
+        "C77"
+      ],
+      "quantity": 7,
+      "specifications": {
+        "Footprint": "Capacitor_SMD:C_1206_3216Metric",
+        "Datasheet": "",
+        "Description": "Unpolarized capacitor"
+      }
+    },
+    {
+      "value": "22uF",
+      "references": [
+        "C70"
+      ],
+      "quantity": 1,
+      "specifications": {
+        "Footprint": "Capacitor_SMD:C_1206_3216Metric",
+        "Datasheet": "",
+        "Description": "Unpolarized capacitor"
+      }
+    },
+    {
+      "value": "100nF",
+      "references": [
+        "C75",
+        "C78"
+      ],
+      "quantity": 2,
+      "specifications": {
+        "Footprint": "Capacitor_SMD:C_0805_2012Metric",
+        "Datasheet": "",
+        "Description": "Unpolarized capacitor"
+      }
+    },
+    {
+      "value": "Conn_01x02",
+      "references": [
+        "J6"
+      ],
+      "quantity": 1,
+      "specifications": {
+        "Footprint": "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal",
+        "Datasheet": "",
+        "Description": "Generic connector, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)"
+      }
+    },
+    {
+      "value": "R-78E5.0-1.0",
+      "references": [
+        "U7"
+      ],
+      "quantity": 1,
+      "specifications": {
+        "Manufacturer": "EVISUN",
+        "MPN": "R-78E5.0-1.0",
+        "LCSC": "C53159158",
+        "AssemblyNote": "Specify EVISUN C53159158, not RECOM with the same MPN. JLC browser check 2026-12-02: stock 66, available order quantity 63; wave soldering, Economic/Standard. Availability only, not reserved. Existing board voltage limits remain; no hot-plugging.",
+        "Footprint": "Converter_DCDC:Converter_DCDC_RECOM_R-78E-0.5_THT",
+        "Datasheet": "https://datasheet.lcsc.com/datasheet/pdf/6cfcc639a995aec755af52e0feb439a9.pdf?productCode=C53159158",
+        "Description": "EVISUN 5V 1A non-isolated buck module; 6.8-36V input; SIP3, 2.54mm pitch; pin 1 VIN, 2 GND, 3 VOUT."
+      }
+    },
+    {
+      "value": "AMS1117-3.3",
+      "references": [
+        "U8"
+      ],
+      "quantity": 1,
+      "specifications": {
+        "Footprint": "Package_TO_SOT_SMD:SOT-223-3_TabPin2",
+        "Datasheet": "http://www.advanced-monolithic.com/pdf/ds1117.pdf",
+        "Description": "1A Low Dropout regulator, positive, 3.3V fixed output, SOT-223"
+      }
+    },
+    {
+      "value": "L7805",
+      "references": [
+        "U9"
+      ],
+      "quantity": 1,
+      "specifications": {
+        "Footprint": "Package_TO_SOT_SMD:TO-252-2",
+        "Datasheet": "http://www.st.com/content/ccc/resource/technical/document/datasheet/41/4f/b3/b0/12/d4/47/88/CD00000444.pdf/files/CD00000444.pdf/jcr:content/translations/en.CD00000444.pdf",
+        "Description": "Positive 1.5A 35V Linear Regulator, Fixed Output 5V, TO-220/TO-263/TO-252"
+      }
+    },
+    {
+      "value": "R-78CK5.0-0.5",
+      "references": [
+        "U14"
+      ],
+      "quantity": 1,
+      "specifications": {
+        "Footprint": "Converter_DCDC:Converter_DCDC_RECOM_R-78E-0.5_THT",
+        "Datasheet": "https://recom-power.com/pdf/Innoline/R-78CK-0.5.pdf",
+        "Description": "5 V DC/DC module, configured for -5 V output"
+      }
+    }
+  ]
+}

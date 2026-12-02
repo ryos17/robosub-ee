@@ -68,3 +68,59 @@ Validation:
   ERC remains at the prior baseline: 16 errors and 27 warnings, including
   existing unconnected-pin and power-driver checks. These are not waived
   by this layout validation. Analog/thermal bench qualification remains.
+
+Design-review changes, 2026-12-01:
+  Restored the prior power circuit and layout: U9 is the original L7805;
+  C72 is the original 10uF ceramic; U19 and C79-C82 are removed. The
+  preregulator, LT1763, added negative-rail bypass, and their routing are
+  no longer part of this design. Non-power component specifications remain.
+
+  Added J7/J8/J9/J10 for CH0/CH1/CH2/CH3 respectively, in parallel with
+  J1/J2/J3/J4. Use a 3.5mm mono TS plug: tip = hydrophone signal,
+  sleeve = GND. Use either the jack or the header for a given channel;
+  connecting two hydrophones to one channel puts them in parallel.
+  The chosen PJ-320D-4A receptacle has two extra ring contacts, deliberately
+  left unconnected. It has no insertion switch in the signal path.
+  Manufacturer: Korean Hroparts Elec; JLC/LCSC part C95562.
+  Footprint: Hydrophone_Custom:Jack_3.5mm_PJ-320D-4A_BoardEdge, derived
+  from KiCad's part-specific library footprint. Full package geometry is
+  retained on F.Fab; off-board barrel silkscreen is trimmed.
+  Jack centers (mm): J7 (18.565,28.1), J8 (18.565,72.55),
+  J9 (18.565,116.3), J10 (18.565,160.75). Openings face the left edge.
+  The barrels extend about 1.85mm past the board edge. Allow plug and
+  cable clearance outside that edge. Board outline and M4 holes unchanged.
+  Five ground-stitch vias were relocated to clear jack pads/locating pegs
+  and the new input traces. Ground pours are refilled and saved.
+
+Assembly and sourcing:
+  Keep the existing Omron G6K-2F-Y DC5 relays. The design review calls for
+  JLC standard assembly; request an actual quote. No relay redesign is needed.
+  U7 is EVISUN R-78E5.0-1.0, 5V / 1A, JLC/LCSC C53159158.
+  Replaces RECOM C3033024; specify manufacturer and ordering code explicitly
+  because both vendors use the same MPN. The legacy KiCad footprint name
+  is retained: pads and surrounding clearance were checked against EVISUN.
+  Pin 1 = VBAT, pin 2 = GND, pin 3 = +VCOIL; 2.54mm pitch, 1mm holes.
+  C69 10uF and C70 22uF match EVISUN's recommended capacitor values.
+  The 6.8-36V module rating does not raise the board's existing input limits.
+  EVISUN does not support hot-plugging. Do not power-connect the module live.
+  JLC assembly page checked directly in browser 2026-12-02:
+  In Stock: 66; Available Order Qty: 63; Minimum: 1.
+  Wave soldering; Economic and Standard PCBA supported. These are available
+  quantities, not an allocation or reservation to this project. No parts
+  were purchased, reserved, or added to an account parts library.
+  JLC U7: https://jlcpcb.com/partdetail/EVISUN-R_78E5_0_10/C53159158
+  Datasheet: https://datasheet.lcsc.com/datasheet/pdf/6cfcc639a995aec755af52e0feb439a9.pdf?productCode=C53159158
+  Jacks: https://jlcpcb.com/partdetail/Korean_HropartsElec-PJ_320D4A/C95562
+  Footprint origin: https://gitlab.com/kicad/libraries/kicad-footprints/-/merge_requests/2804
+
+  The digital-board BCLK item in the review is a firmware configuration
+  matter for that board's owner; no digital hardware files were changed.
+
+Post-change validation, 2026-12-02:
+  KiCad DRC under the project's current rules: 0 reported violations,
+  0 unconnected items, and 0 schematic/PCB parity issues. Zones saved filled.
+  ERC remains at the prior 16 errors and 27 warnings; these are not waived.
+  Original component pin connections are preserved, with the four input
+  nets renamed HYDRO_IN0 through HYDRO_IN3 for the parallel jack wiring.
+  All original track segments are retained. New input routes use straight
+  and 45-degree segments. Digital-board files match the task-start snapshot.
