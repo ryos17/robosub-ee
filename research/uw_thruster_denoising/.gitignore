@@ -1,0 +1,9 @@
+# recordings, generated audio, checkpoints: never committed
+data/*
+!data/README.md
+runs/
+*.wav
+*.flac
+*.pt
+*.ckpt
+*.zip
