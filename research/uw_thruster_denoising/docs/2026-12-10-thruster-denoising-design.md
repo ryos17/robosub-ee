@@ -22,7 +22,7 @@ systems. This replaces the earlier sim-to-real bubble/distance study.
 | Side | Blocks | Sentences | Used for |
 |---|---|---|---|
 | Train side | 0–3 (idx 0–34, source 0–288 s) | 35 | pool impulse responses, thruster-noise bank, real dev set for model selection |
-| Test side | 4–7 (idx 35–67, source 290–569 s) | 33 | final evaluation only |
+| Test side | 4–6 (idx 35–57, source 290–476 s) | 23 | final evaluation only |
 
 Nothing computed from test-side audio feeds training or model selection. The
 training speech is LibriSpeech train-clean (disjoint from test-clean).
@@ -31,7 +31,7 @@ training speech is LibriSpeech train-clean (disjoint from test-clean).
 
 Each take is aligned to the source per block: the two chirps that frame a
 block give that block's offset and the clock drift between the playback and
-the Daisy (≈ 50 ms over 280 s, i.e. ~170 ppm). Each recorded block is
+the Daisy (measured 236–241 ppm, per channel; the two Daisy boards differ by ~1 ppm and are aligned separately). Each recorded block is
 resampled by the measured drift, then cut into sentences. The clean take is
 aligned the same way, so a noisy sentence and its clean-take reference are
 sample-aligned for intrusive metrics. Everything downstream runs at 16 kHz.
@@ -79,7 +79,7 @@ ceiling.
 
 ## Evaluation (test side only)
 
-Items: 33 sentences × {clean take, L1, L2} × 4 hydrophones, plus S1/S2
+Items: 23 sentences × {clean take, L1, L2} × 4 hydrophones, plus S1/S2
 outputs of the noisy items.
 
 | Metric | Kind | Applies to |
@@ -134,6 +134,27 @@ git-ignored `runs/`.
 7. Verification: fresh clone on lambda1, rerun the evaluation from cached
    outputs and check the numbers match.
 
+## Findings from data preparation (2026-12-10)
+
+- **Playback stopped early in every take.** About 0.7 s into sentence 58
+  (source ≈ 476.5 s) the speaker went silent in all three takes, so block 7
+  and the end of block 6 were never played. Sentences 58–67 are excluded;
+  the test side is idx 35–57 (23 sentences, 3 blocks). The train side is
+  complete.
+- **Drift** is ≈ 237 ppm and constant within a channel to a few ppm. The pool's
+  multipath makes the chirp peak ambiguous, so chirps are timed by aligning the
+  whole echo pattern (see `uwse/thruster/align.py`).
+- **The sound path changed during block 3** of the clean take: an IR estimated
+  on blocks 0–2 fits those blocks at −15 to −19 dB but the test blocks only at
+  −2 to −8 dB, while an IR from blocks 4–6 fits 4–6 at −22 to −26 dB. The
+  training IRs therefore come from a different geometry than the test audio,
+  which makes the test a mild geometry-mismatch test. The intrusive reference
+  is the clean take of the same sentence, so it carries the test geometry.
+- **Noise bank:** 52.8 s per L1 file, 63.7 s per L2 file (train-side gaps plus
+  pre-roll). Accepted as is; crops are drawn at random offsets.
+- **Test-side SNR** (speech-active, 300–8000 Hz): L1 +1.7 dB, L2 −5.4 dB on
+  average, with L2 per channel −9.3, −10.3, −0.6, −1.4 dB.
+
 ## Risks
 
 - **Little noise:** about a minute of noise-only audio per level and channel.
@@ -142,5 +163,5 @@ git-ignored `runs/`.
 - **Clean take ≠ noisy-take speech exactly:** playback-to-playback variation
   limits intrusive scores. The train-side IR fit error (source ⊛ IR against
   the clean take) is reported as a bound on how closely two playbacks match.
-- **Small test set:** 33 sentences; confidence intervals are reported and
+- **Small test set:** 23 sentences; confidence intervals are reported and
   claims are limited to what they support.
