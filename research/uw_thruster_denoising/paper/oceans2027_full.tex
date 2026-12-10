@@ -119,8 +119,10 @@ linear chirps (\ChirpBandLo\,Hz--\ChirpBandHi\,kHz). Playback stopped early in e
 block was never played.
 
 \emph{Hydrophones.} The vehicle carries \NHydrophones{} home-built, uncalibrated piezoelectric-disc
-hydrophones on two microcontroller boards,
-two per board, recorded at \FsRec\,kHz and \BitsRec\,bit with unity digital gain; no take clipped.
+hydrophones, mounted next to its thrusters. Each is a piezo disc glued to an acrylic disc and sealed
+between two acrylic plates with a gasket and epoxy, after a course guide~\cite{leitman2023hydrophone};
+being built by hand, they differ in sensitivity and mechanical coupling. They are read by two
+microcontroller boards, two per board, recorded at \FsRec\,kHz and \BitsRec\,bit with unity digital gain; no take clipped.
 The two boards have independent clocks.
 
 \emph{Thrusters.} The vehicle has \NThrusters{} \ThrusterModel{} thrusters. The four vertical thrusters were held at a fixed command while the horizontal ones
@@ -129,7 +131,8 @@ off. Table~\ref{tab:snr} lists the measured SNR of the test side: the speech-act
 noisy recording, minus the noise power measured in the speech-free gaps, over that noise power, in
 the \SnrBandLo--\SnrBandHi\,Hz band. The hydrophones hear the thrusters very differently, with the
 two channels of one board at \M{SnrLtwoChThree} and \M{SnrLtwoChTwo}\,dB at L2 and the other two at
-\M{SnrLtwoChZero} and \M{SnrLtwoChOne}\,dB.
+\M{SnrLtwoChZero} and \M{SnrLtwoChOne}\,dB. We attribute this spread to the hand-built sensors,
+which differ from one another, and to their placement close to the thrusters.
 
 \begin{table}[t]
 \centering
@@ -466,6 +469,10 @@ at the louder level from \M{WerSzeroLtwo} to \M{WerStwoLtwo} and \M{WerSthreeLtw
 difference between the two is not significant; since the trained enhancer also produces audio, it is the more useful default for
 a vehicle that needs both.
 Larger and more varied recordings, with the vehicle moving and divers speaking, are the next step.
+
+\section*{Acknowledgment}
+We thank the Stanford RoboSub team for the use of their vehicle, and Stanford Student Robotics for
+funding this work.
 
 \bibliographystyle{IEEEtran}
 \bibliography{refs}
