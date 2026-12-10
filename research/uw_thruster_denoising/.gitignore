@@ -1,7 +1,10 @@
-# recordings, generated audio, checkpoints: never committed
+# recordings, corpora, generated audio, checkpoints: never committed
 data/*
 !data/README.md
 runs/
+checkpoints/
+pretrained_models/
+tmp/
 *.wav
 *.flac
 *.pt

@@ -8,9 +8,8 @@ Speech played through an underwater speaker, recorded on the sub's four
 hydrophones while the sub's own thrusters run at fixed levels. The goal is a
 paired dataset — the same 9.5 minutes of speech, clean and under thruster noise
 at several known SNRs — for training and testing denoisers against the noise
-the vehicle really makes. This replaces the bubble/distance protocol in
-[`../uw_speech_enhancement/POOL_RECORDING/`](../uw_speech_enhancement/POOL_RECORDING/)
-as the focus of the pool work.
+the vehicle really makes. This replaces the earlier bubble/distance pool
+protocol (`uw_speech_enhancement`, since deleted) as the focus of the pool work.
 
 ## Setup
 
@@ -38,17 +37,10 @@ about −98 dBFS, and none of the takes below clipped.
 `speech_10min.wav` (48 kHz / 24-bit, 9.49 min) is a byte-exact copy of the v1
 bench's `session/bubble.wav`: 68 LibriSpeech test-clean sentences in 8 blocks,
 with an alignment chirp at each block edge and 3.25 s of silence at the end
-for the room to decay. Build it after the v1 bench exists:
-
-```sh
-python research/uw_speech_enhancement/get_audio.py        # if data/bench/v1 is missing
-python research/uw_thruster_denoising/scripts/make_speech_10min.py
-python research/uw_thruster_denoising/scripts/verify_transcript.py
-```
-
-This writes `uw_speech_enhancement/data/bench/thruster/` (git-ignored):
-`speech_10min.wav`, `speech_10min.json` (sentence times, transcripts and chirp
-times) and `speech_10min_transcript.tsv`. The verifier checks every transcript
+for the room to decay. It ships with the recordings in
+`data/uw_thruster/source/` (git-ignored): `speech_10min.wav`,
+`speech_10min.json` (sentence times, transcripts and chirp times) and
+`speech_10min_transcript.tsv`. When it was built, every transcript was checked
 against LibriSpeech's `.trans.txt` (68/68 match) and every sentence's timing
 against the source audio (correlation ≥ 0.998, offset ≤ 2 samples).
 
