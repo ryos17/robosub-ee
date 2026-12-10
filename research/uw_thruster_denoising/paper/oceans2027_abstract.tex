@@ -32,7 +32,12 @@
 \author{\IEEEauthorblockN{Ryota Sato}
 \IEEEauthorblockA{Department of Electrical Engineering, Stanford University\\
 Stanford, CA, USA\\
-\texttt{ryos17@stanford.edu}}}
+\texttt{ryos17@stanford.edu}}
+\and
+\IEEEauthorblockN{Eli Silverstein}
+\IEEEauthorblockA{Department of Electrical Engineering, Stanford University\\
+Stanford, CA, USA\\
+\texttt{esilvers@stanford.edu}}}
 
 \maketitle
 
@@ -46,12 +51,12 @@ thruster-trained SE front end or a thruster-adapted recognizer serves Whisper~\c
 and how much a universal state-of-the-art enhancer already achieves without seeing thrusters.
 
 \section{Recordings}
-A caged underwater loudspeaker on the floor of a \PoolSize{} pool (\PoolDepth{} deep) played a
+A caged \SpeakerModel{} underwater loudspeaker on the floor of a \PoolSize{} pool (\PoolDepth{} deep) played a
 \SourceMinutes-minute programme of \NSourceSentences{} LibriSpeech test-clean
 sentences~\cite{panayotov2015}, in \NSourceBlocks{} blocks framed by alignment chirps, to the
-vehicle's \NHydrophones{} hydrophones (\FsRec{}\,kHz, \BitsRec-bit, two independently clocked
-boards). The same programme was recorded three times: thrusters off, and with the four vertical
-thrusters at two fixed levels, L1 and L2. Playback stopped early in every take, so
+\NHydrophones{} home-built hydrophones (\FsRec{}\,kHz, \BitsRec-bit, two independently clocked
+boards) of the vehicle, which was tethered about \SpeakerDistance\,m away. The same programme was recorded three times: thrusters off, and with the four vertical
+\ThrusterModel{} thrusters at two fixed levels, L1 and L2. Playback stopped early in every take, so
 \NPlayedSentences{} sentences were played in full. Over the test sentences, the speech-active SNR
 in the \SnrBandLo--\SnrBandHi\,Hz band is \SnrLone\,dB at L1 and \SnrLtwo\,dB at L2 (channel
 average), against \SnrClean\,dB with the thrusters off.

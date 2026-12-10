@@ -31,7 +31,12 @@
 \author{\IEEEauthorblockN{Ryota Sato}
 \IEEEauthorblockA{Department of Electrical Engineering, Stanford University\\
 Stanford, CA, USA\\
-\texttt{ryos17@stanford.edu}}}
+\texttt{ryos17@stanford.edu}}
+\and
+\IEEEauthorblockN{Eli Silverstein}
+\IEEEauthorblockA{Department of Electrical Engineering, Stanford University\\
+Stanford, CA, USA\\
+\texttt{esilvers@stanford.edu}}}
 
 \maketitle
 
@@ -101,8 +106,10 @@ For WER intervals we follow the bootstrap approach of~\cite{bisani2004bootstrap}
 
 \section{Recording Setup}
 The recordings were made in a \PoolSize{} pool whose floor slopes from \PoolDepth{} deep. A caged
-underwater loudspeaker lay on the floor against the wall at the shallow end, at maximum volume; the
-vehicle sat near it, at a position that was not changed between takes.
+\SpeakerModel{} underwater loudspeaker, driven by \SpeakerAmp{} at maximum volume, lay on the floor
+against the wall at the shallow end. The vehicle was tethered to the side of the pool about
+\SpeakerDistance\,m from the loudspeaker, at the same depth, and its position changed little between
+takes.
 
 \emph{Programme.} The loudspeaker played a \SourceMinutes-minute file (\FsSource\,kHz) of
 \NSourceSentences{} LibriSpeech test-clean sentences~\cite{panayotov2015}, each level-matched to
@@ -116,7 +123,7 @@ hydrophones on two microcontroller boards,
 two per board, recorded at \FsRec\,kHz and \BitsRec\,bit with unity digital gain; no take clipped.
 The two boards have independent clocks.
 
-\emph{Thrusters.} The four vertical thrusters were held at a fixed command while the horizontal ones
+\emph{Thrusters.} The vehicle has \NThrusters{} \ThrusterModel{} thrusters. The four vertical thrusters were held at a fixed command while the horizontal ones
 stayed at neutral: PWM \PwmLone{} for level L1 and \PwmLtwo{} for L2. A third take had the thrusters
 off. Table~\ref{tab:snr} lists the measured SNR of the test side: the speech-active power of the
 noisy recording, minus the noise power measured in the speech-free gaps, over that noise power, in
