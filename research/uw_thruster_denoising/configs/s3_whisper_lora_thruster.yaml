@@ -1,5 +1,5 @@
 # S3 of the thruster study (plan Task 4.3): Whisper large-v3 + LoRA (r 8, alpha 32,
-# dropout 0.05, q_proj/v_proj; from c8_whisper_lora.yaml) trained with CE on
+# dropout 0.05, q_proj/v_proj) trained with CE on
 # ThrusterPairs noisy audio (whole LibriSpeech utterances <= 20 s) and their transcripts.
 # Checkpoint selection: best real-dev corpus WER, greedy decoding of 70 train-side
 # dev cuts (35 sentences x L1/L2, one channel each, rotating over ch0-3).

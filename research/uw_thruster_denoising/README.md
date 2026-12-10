@@ -130,9 +130,9 @@ Run long steps in tmux on lambda1 (sessions named `{gpu}_uwthr_<what>`).
 | `uwse/evaluation/` | Whisper ASR wrapper, text normalization, intrusive metrics, alignment helpers, bootstrap statistics |
 | `uwse/train/` | training loop for enhancers and the Whisper-LoRA trainer |
 | `uwse/uwsim/` | noise mixing at a band-limited SNR (used by the training pairs) |
-| `configs/` | `s2_tfgridnet_thruster.yaml`, `s3_whisper_lora_thruster.yaml` (and the older LoRA template `c8_whisper_lora.yaml`) |
+| `configs/` | `s2_tfgridnet_thruster.yaml`, `s3_whisper_lora_thruster.yaml` |
 | `scripts/prepare.py`, `librispeech_list.py`, `train.py`, `evaluate.py`, `summarize_eval.py`, `make_results.py` | the pipeline above |
-| `scripts/fetch_librispeech.py`, `average_lora.py` | utilities carried over from the earlier study |
+| `scripts/fetch_librispeech.py` | downloads LibriSpeech |
 | `paper/` | `oceans2027_abstract.tex` (2 pages), `oceans2027_full.tex`, `facts.tex` (hand-written recording facts), `results.tex` and `fig_results.pdf` (generated), `refs.bib` |
 | `docs/` | design, plan, and background notes |
 | `tests/` | pytest suite |
