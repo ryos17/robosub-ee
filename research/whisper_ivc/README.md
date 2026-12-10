@@ -14,11 +14,15 @@ stream_transcribe.py (CLI or --web)
 Two boards stream four hydrophones: board `376636603433` carries ch0/ch1,
 board `376C36573433` carries ch2/ch3. The boards boot at 96 kHz / 24-bit; the
 host changes it live with the serial commands `rate
-96000|48000|32000|24000|16000` and `bits 16|24`.
+96000|48000|32000|24000|16000` and `bits 16|24`. The firmware's digital input
+gain boots at 1.0 (0 dB) and can be changed with `gain <x>`; see
+[`gen2/daisyseed_firmware/`](../../gen2/daisyseed_firmware/). The web UI's
+spectrogram gain/range are display-only and never change what is recorded.
 
 The firmware lives in `gen2/daisyseed_firmware/stream_audio.cpp` (flash with
 `make flash CURRENT_PROGRAM=stream_audio`, or `make flash-master` /
-`flash-slave` per board). ch0 is the primary voice hydrophone.
+`flash-slave` per board, or from the Orin with `safe_flash.sh`). ch0 is the
+primary voice hydrophone.
 
 ### What a session saves — `data/<year_date_time>/`
 
@@ -64,6 +68,12 @@ python stream_transcribe.py --channel 2 --rate 96000 --bits 24
 python stream_transcribe.py --web        # then open http://<orin>:7860
 ```
 
+The web UI's spectrogram matches Audacity 3.7's defaults so the two can be
+compared by eye: Mel scale, 0–20 kHz, gain 20 dB, range 80 dB, Hann window
+2048 with zero padding ×2 (4096-point FFT), Roseus colour map. The scale,
+frequency limits, gain and range are adjustable in the page; the colour bar
+spans −(gain + range) to −gain dB.
+
 Two recording modes (both save the files above):
 
 - **manual** (default) — records until you stop (Ctrl-C in the CLI, the Stop
@@ -83,4 +93,15 @@ Per window the selected channel is normalized, optionally denoised
   a terminal Ctrl-C doesn't kill it) feeding a 1 MB pipe, which keeps the
   GIL-bound host from overflowing the kernel tty buffer.
 
+- **`level_probe.py`** — reads 2 s from each board and prints per-channel RMS
+  and peak dBFS: a quick check of the input level and firmware gain.
+
 Only one process can hold the boards at a time.
+
+> **A manual take lives in RAM until Stop.** The raw WAVs are written only
+> when you press Stop, so a crash or power loss during a take, or in the few
+> seconds after Stop before the kernel flushes the files, loses the whole
+> take (it leaves 0-byte WAVs). This happened on 2026-11-17 (sub clock) when
+> the sub browned out under thruster load. For long takes on a tired
+> battery, check the voltage first, or use `--continuous` so finished windows
+> are already on disk.
