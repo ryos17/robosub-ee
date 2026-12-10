@@ -111,7 +111,8 @@ linear chirps (\ChirpBandLo\,Hz--\ChirpBandHi\,kHz). Playback stopped early in e
 \PlaybackStop\,s into the programme, so \NPlayedSentences{} sentences were played in full and the last
 block was never played.
 
-\emph{Hydrophones.} The vehicle carries \NHydrophones{} hydrophones on two microcontroller boards,
+\emph{Hydrophones.} The vehicle carries \NHydrophones{} home-built, uncalibrated piezoelectric-disc
+hydrophones on two microcontroller boards,
 two per board, recorded at \FsRec\,kHz and \BitsRec\,bit with unity digital gain; no take clipped.
 The two boards have independent clocks.
 
@@ -333,6 +334,10 @@ WER (points) & S2$-$S1 & \cc{CWerStwoSoneLone} & \cc{CWerStwoSoneLtwo}\\
  & & {\scriptsize $p$: \QWerSthreeSoneLone} & {\scriptsize $p$: \QWerSthreeSoneLtwo}\\
 SI-SDR (dB) & S2$-$S1 & \cc{CSisdrStwoSoneLone} & \cc{CSisdrStwoSoneLtwo}\\
 PESQ-WB & S2$-$S1 & \cc{CPesqStwoSoneLone} & \cc{CPesqStwoSoneLtwo}\\
+ESTOI & S2$-$S1 & \cc{CEstoiStwoSoneLone} & \cc{CEstoiStwoSoneLtwo}\\
+DNSMOS OVRL & S2$-$S1 & \cc{COvrlStwoSoneLone} & \cc{COvrlStwoSoneLtwo}\\
+SQUIM SI-SDR & S2$-$S1 & \cc{CSqsisdrStwoSoneLone} & \cc{CSqsisdrStwoSoneLtwo}\\
+SQUIM MOS & S2$-$S1 & \cc{CSqmosStwoSoneLone} & \cc{CSqmosStwoSoneLtwo}\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -358,7 +363,7 @@ OVRL falls from \M{OvrlCleanClean} to \M{OvrlSzeroLone} at L1 and
 the WER. Relative to its noisy input, S1 raises SI-SDR by \ci{DSisdrSoneLone}\,dB at L1 and
 \ci{DSisdrSoneLtwo}\,dB at L2, and ESTOI by \ci{DEstoiSoneLone} and \ci{DEstoiSoneLtwo}. Its DNSMOS OVRL
 (\M{OvrlSoneLone} at L1, \M{OvrlSoneLtwo} at L2) is on a par with that of the thrusters-off recording
-(\M{OvrlCleanClean}). Its WER changes by \ci{DWerSoneLone} points at L1 and \ci{DWerSoneLtwo} points
+(\M{OvrlCleanClean}), although the two were not compared by a paired test. Its WER changes by \ci{DWerSoneLone} points at L1 and \ci{DWerSoneLtwo} points
 at L2 (Holm-corrected $p$: \M{PWerSoneLone} and \M{PWerSoneLtwo}); neither change is significant, and at
 L2 the WER stays far above the thrusters-off ceiling.
 
@@ -367,23 +372,26 @@ not simply follow the per-channel SNR of Table~\ref{tab:snr}: at L2, ch0 has the
 (\M{WerSzeroLtwoChZero}\,\%), although ch1 has the lower SNR (\M{SnrLtwoChOne} versus
 \M{SnrLtwoChZero}\,dB) and a WER of \M{WerSzeroLtwoChOne}\,\%. The band-averaged SNR therefore does not
 capture everything that makes a channel hard for Whisper.
-Thruster-specific training narrows the spread: the largest WER reductions are on the two hardest
-channels, ch0 (from \M{WerSzeroLtwoChZero} to \M{WerStwoLtwoChZero}\,\% with S2 and
+The largest WER reductions from thruster-specific training are on the two hardest channels, ch0 (from \M{WerSzeroLtwoChZero} to \M{WerStwoLtwoChZero}\,\% with S2 and
 \M{WerSthreeLtwoChZero}\,\% with S3 at L2) and ch3 (from \M{WerSzeroLtwoChThree} to
-\M{WerStwoLtwoChThree} and \M{WerSthreeLtwoChThree}\,\%), although ch0 remains the hardest.
+\M{WerStwoLtwoChThree} and \M{WerSthreeLtwoChThree}\,\%), although ch0 remains the hardest; the per-channel CIs are wide and overlap.
 
 \emph{Thruster-trained enhancement and recognizer adaptation.}
 Fine-tuning the enhancer on simulated thruster mixtures (S2, checkpoint of step \StwoBestStep)
 lowers the WER to \ci{WerStwoLone}\,\% at L1 and \ci{WerStwoLtwo}\,\% at L2, changes of
 \ci{DWerStwoLone} ($p$: \M{PWerStwoLone}) and \ci{DWerStwoLtwo} points ($p$: \M{PWerStwoLtwo}) against
 S0. Against the zero-shot S1, the change is \ci{CWerStwoSoneLone} points at L1 ($p$: \M{QWerStwoSoneLone})
-and \ci{CWerStwoSoneLtwo} points at L2 ($p$: \M{QWerStwoSoneLtwo}). The quality metrics move much less
-than the WER and not all in the same direction. Relative to S1, S2 raises SI-SDR by only
-\ci{CSisdrStwoSoneLone} and \ci{CSisdrStwoSoneLtwo}\,dB and leaves DNSMOS OVRL unchanged
-(\M{COvrlStwoSoneLone} and \M{COvrlStwoSoneLtwo}), but raises PESQ-WB by \ci{CPesqStwoSoneLone} and
-\ci{CPesqStwoSoneLtwo}. The SQUIM estimates fall instead: SQUIM SI-SDR by \M{CSqsisdrStwoSoneLone} and
-\M{CSqsisdrStwoSoneLtwo}\,dB and SQUIM MOS by \M{CSqmosStwoSoneLone} and \M{CSqmosStwoSoneLtwo}
-(Table~\ref{tab:nonint}).
+and \ci{CWerStwoSoneLtwo} points at L2 ($p$: \M{QWerStwoSoneLtwo}). Against S1 the quality metrics
+disagree with one another (Table~\ref{tab:diff}). S2 raises SI-SDR by a small amount,
+\ci{CSisdrStwoSoneLone} and \ci{CSisdrStwoSoneLtwo}\,dB, and PESQ-WB by a large one,
+\ci{CPesqStwoSoneLone} and \ci{CPesqStwoSoneLtwo}; ESTOI and DNSMOS OVRL change by no significant
+amount; and the SQUIM SI-SDR and MOS estimates are lower for S2 than for S1. A post-hoc look at the
+outputs shows what the PESQ gain reflects. The two enhancers produce the same level in every band
+from 300\,Hz up, but S2 suppresses the residual below 300\,Hz far more, and it keeps the reverberant
+tails of the speech, which the thrusters-off reference also contains and which S1 suppresses.
+High-pass filtering S1's output at 300\,Hz recovers part of the PESQ gap. The PESQ gain therefore
+mostly measures a closer match to the reverberant reference, not a cleaner signal.
+% post-hoc analysis: scripts/analyze_s2_pesq.py
 
 The LoRA-adapted Whisper (S3, checkpoint of step \SthreeBestStep) reaches \ci{WerSthreeLone}\,\% at L1
 and \ci{WerSthreeLtwo}\,\% at L2, changes of \ci{DWerSthreeLone} ($p$: \M{PWerSthreeLone}) and
@@ -396,7 +404,7 @@ and \ci{CWerSthreeStwoLtwo} points at L2 ($p$: \M{QWerSthreeStwoLtwo}).
 The S0/S1 comparison separates two notions of ``removing the thrusters''. By intrusive and
 non-intrusive quality, the universal enhancer removes much of the thruster noise at both levels,
 and a listener-oriented metric such as DNSMOS rates its output like the thrusters-off recording. For
-Whisper, the same output is only marginally easier to transcribe. Two explanations fit this pattern:
+Whisper, the same output is not significantly easier to transcribe. Two explanations fit this pattern:
 Whisper already copes with much of the noise that the enhancer removes, so there is little to gain;
 and the enhancer's distortions of the speech cost the recognizer about as much as the removed noise
 did~\cite{iwamoto2022}. The present data do
@@ -405,14 +413,19 @@ and an underwater speech front end has to be judged by the downstream task.
 
 Training on the vehicle's own noise changes the picture. Whether it is spent on the front end (S2) or
 on the recognizer (S3), it gives Whisper a significant gain over the noisy input at both levels, and
-at L2 both are better than the zero-shot enhancer; the data do not separate S2 from S3. The way S2
-improves on S1 is informative. Its SI-SDR and DNSMOS scores are close to S1's, so it does not remove
-much more noise by those measures, yet PESQ-WB improves markedly at both levels and the WER at L2. This is consistent with the
-second explanation above: in-domain training lets the enhancer remove the thrusters with fewer of the
-distortions that cost the recognizer. It also means that the SI-SDR used to select S2's checkpoint on
-the real dev set is a weak guide to the downstream WER, and that the non-intrusive predictors
-disagree with each other and with the intrusive metrics: SQUIM rates S2 below S1 while DNSMOS rates
-them alike. Neither system reaches the thrusters-off ceiling at L2.
+at L2 both are better than the zero-shot enhancer; the data do not show either one to be better than
+the other, and the CI of their difference at L2 still allows a gap of several points either way.
+How S2 improves on S1 is informative. Its SI-SDR is only slightly higher and its ESTOI and DNSMOS OVRL
+are not significantly different, yet its WER at L2 is much lower. The analysis of the PESQ gain points
+to the reason: trained toward a reverberant target, S2 keeps the reverberant tails of the speech and
+removes the low-frequency residue, whereas S1 treats the tails as noise. Whisper may be better served
+by an output that keeps the reverberation it already copes with, which is consistent with the second
+explanation above, that the zero-shot enhancer's processing rather than the remaining noise limits
+its benefit; the present data do not prove this. The comparison also shows that SI-SDR, which selected
+S2's checkpoint on the real dev set and varied little over training, is a weak guide to the WER, and
+that the non-intrusive predictors disagree: SQUIM rates S2 below S1 on its SI-SDR and MOS estimates,
+while DNSMOS OVRL finds no significant difference. Both systems stay well above the thrusters-off
+ceiling at L2: their CIs do not overlap it.
 
 For an AUV the two routes have different costs. S2 delivers both audio for a human operator and text,
 keeps the recognizer unchanged and can serve any downstream model; S3 adds no model at inference but
@@ -430,7 +443,10 @@ mask. The sound path changed during the last train block, so the IRs used for tr
 different geometry than the test audio; this makes the test a mild geometry-mismatch test, which is
 realistic for a moving vehicle but was not planned. Playback stopped before the end of the programme,
 which removed one test block. Only two thruster levels were recorded, both with the vehicle
-stationary and only the vertical thrusters running. Finally, the intrusive reference is a separate
+stationary and only the vertical thrusters running. The hydrophones are home-built piezoelectric discs without calibration, so all levels are relative
+(SNR, dBFS) rather than sound pressure levels, and their frequency responses and matching are unknown;
+part of the spread between channels may come from the sensors rather than from the acoustics.
+Finally, the intrusive reference is a separate
 playback, so intrusive scores are bounded by playback-to-playback variation.
 
 \section{Conclusion}
@@ -439,8 +455,8 @@ built a leakage-free time split, and compared a zero-shot universal enhancer, a 
 enhancer and a thruster-adapted Whisper. The thrusters multiply Whisper's WER, and the zero-shot
 enhancer improves the quality metrics far more than it improves recognition.
 Training on recorded thruster noise, either of the enhancer or of Whisper through LoRA, cuts the WER
-at the louder level from \M{WerSzeroLtwo} to \M{WerStwoLtwo} and \M{WerSthreeLtwo}\,\%, and the two are
-statistically tied; since the trained enhancer also produces audio, it is the more useful default for
+at the louder level from \M{WerSzeroLtwo} to \M{WerStwoLtwo} and \M{WerSthreeLtwo}\,\%, and the
+difference between the two is not significant; since the trained enhancer also produces audio, it is the more useful default for
 a vehicle that needs both.
 Larger and more varied recordings, with the vehicle moving and divers speaking, are the next step.
 

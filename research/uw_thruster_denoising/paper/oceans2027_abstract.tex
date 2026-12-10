@@ -81,8 +81,8 @@ recording of the same sentence and hydrophone as reference; it keeps the pool re
 loudspeaker colouration, so it measures thruster removal only. Non-intrusive DNSMOS
 P.835/P.808~\cite{reddy2022dnsmos835,reddy2021dnsmos} and TorchAudio-SQUIM~\cite{kumar2023squim} need no reference. All
 intervals are 95\% cluster-bootstrap CIs that resample sentences with all hydrophones of a sentence
-kept together; differences are paired on the same items (system minus S0, and head-to-head S2 minus S1
-and S3 minus S2), with p-values Holm-corrected within each family.
+kept together; differences are paired on the same items (system minus S0, and head-to-head S2 minus S1,
+S3 minus S2 and S3 minus S1), with p-values Holm-corrected within each family.
 
 \begin{table}[t]
 \centering
@@ -128,22 +128,24 @@ Whisper can read, in line with reports that SE artifacts limit ASR gains~\cite{i
 Thruster-specific training changes this. The fine-tuned front end (S2) brings the WER to
 \ci{WerStwoLone}\,\% at L1 and \ci{WerStwoLtwo}\,\% at L2, a change of \ci{CWerStwoSoneLtwo} points
 against S1 at L2 (Holm-corrected $p$: \M{QWerStwoSoneLtwo}), although its SI-SDR is only \M{CSisdrStwoSoneLone} and
-\M{CSisdrStwoSoneLtwo}\,dB above S1's and its DNSMOS OVRL is unchanged; PESQ-WB, in contrast, rises
-from \M{PesqSoneLone} to \M{PesqStwoLone} at L1. The LoRA-adapted Whisper (S3) reaches
+\M{CSisdrStwoSoneLtwo}\,dB above S1's and its DNSMOS OVRL is not significantly different. Its PESQ-WB
+rises from \M{PesqSoneLone} to \M{PesqStwoLone} at L1, but mostly because S2 keeps the pool
+reverberation that the reference contains and removes the low-frequency residue, not because it
+sounds cleaner. The LoRA-adapted Whisper (S3) reaches
 \ci{WerSthreeLone}\,\% and \ci{WerSthreeLtwo}\,\% ($p$ against S0: \M{PWerSthreeLone} and
 \M{PWerSthreeLtwo}). S2 and S3 are not significantly different: S3 minus S2 is
 \ci{CWerSthreeStwoLone} points at L1 and \ci{CWerSthreeStwoLtwo} points at L2 ($p$: \M{QWerSthreeStwoLone},
 \M{QWerSthreeStwoLtwo}).
 
 \section{Discussion and limitations}
-A universal enhancer does not remove thruster noise for the recognizer, even when its output scores
-well on non-intrusive quality. Training on the vehicle's own noise does, and it does not matter much
-where: adapting the front end (S2) or the recognizer (S3) gives Whisper similar gains, and both are
-clearly better than S0 at L2. S2's gain over S1 appears in PESQ and, at L2, in WER, but hardly in SI-SDR or
-DNSMOS, which suggests that in-domain training mainly removes the noise with fewer of the distortions
-that cost the recognizer, rather than removing more noise. Neither system reaches the thrusters-off
-ceiling at L2. For an AUV, S2 has the practical advantage of producing audio for a human operator as
-well as text, with the recognizer left unchanged.
+The universal enhancer we tested does not remove thruster noise for the recognizer, even when its
+output scores well on non-intrusive quality. Training on the vehicle's own noise does, applied to
+either the front end (S2) or the recognizer (S3); both are clearly better than S0 at L2, and the data
+do not show either to be better than the other. S2 differs from S1 mainly in keeping the speech's
+reverberant tails, which S1 suppresses as noise, and Whisper appears to profit from that more than
+from a further SI-SDR gain. Both stay well above the thrusters-off ceiling at L2. For an AUV, S2 has
+the practical advantage of producing audio for a human operator as well as text, with the recognizer
+left unchanged.
 The study is small: one pool, one loudspeaker position, \NTestSentences{} test sentences, and speech
 played through a loudspeaker rather than spoken by a diver. The sound path changed between the
 blocks that supply the IRs and the test blocks, so training and test geometry differ, and playback
@@ -154,7 +156,7 @@ support.
 On real AUV recordings, thruster self-noise multiplies Whisper's WER, and a strong zero-shot enhancer
 improves signal quality much more than recognition. Training on recorded thruster noise, whether of
 the enhancer or of Whisper through LoRA, cuts the WER at the louder thruster level from
-\M{WerSzeroLtwo} to \M{WerStwoLtwo} and \M{WerSthreeLtwo}\,\%, and the two routes are statistically tied.
+\M{WerSzeroLtwo} to \M{WerStwoLtwo} and \M{WerSthreeLtwo}\,\%, and the difference between the two routes is not significant.
 The full paper adds per-hydrophone results, the alignment and IR procedure, and training details.
 
 \bibliographystyle{IEEEtran}
