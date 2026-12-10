@@ -18,4 +18,10 @@ of the production vehicle firmware/hardware yet.
   what to play underwater, what to record, the 18 takes in order, and the
   commands for the day on macOS, Linux and Windows.
 
-_Last updated: 2026-12-01_
+- **[`uw_thruster_denoising/`](uw_thruster_denoising/)** — the current pool
+  work: the same 9.5 minutes of speech recorded clean and under the sub's own
+  thruster noise at measured SNRs (−1.8 and −7.4 dB so far), for training and
+  testing denoisers. Protocol, thruster PWM levels, the session log and the
+  measurement scripts are in its `README.md`.
+
+_Last updated: 2026-12-09_

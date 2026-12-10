@@ -61,7 +61,8 @@ import daisy_stream
 WHISPER_RATE = 16000       # whisper's fixed input rate
 SB_CACHE = os.path.expanduser("~/.cache/speechbrain")
 SPECTRUM_N = 2048          # FFT window (Audacity default, Hann)
-SPECTRUM_BINS = 256        # log-spaced display bins
+SPECTRUM_BINS = 256        # log-spaced display bins (CLI sparkline)
+SPECTRUM_PAD = 2           # Audacity default zero-padding factor -> 4096 FFT
 
 
 def pcm_bytes(pcm, bits):
@@ -447,6 +448,48 @@ class Engine:
             bins.append(round(20 * np.log10(v + 1e-9), 1))
         return bins
 
+    def _audacity_db(self, x, rate, denoise):
+        """Per-FFT-bin dB exactly as Audacity's spectrogram computes it:
+        Hann window (2048) scaled by 2/sum(window) so a full-scale sine is
+        0 dB, centred in a zero-padded 4096-point FFT, 10*log10(|X|^2),
+        floor -160 dB. Bin k is at k * rate / 4096 Hz."""
+        if denoise:
+            kind = self.cfg["denoise"]
+            if kind != "off" and kind in self.denoisers:
+                try:
+                    x = self.denoisers[kind](normalize(x))
+                except Exception:
+                    pass
+        x = np.asarray(x, np.float64)[-SPECTRUM_N:]
+        n = len(x)
+        win = 0.5 - 0.5 * np.cos(2 * np.pi * np.arange(n) / n)   # Hann
+        win *= 2.0 / win.sum()
+        fft_len = n * SPECTRUM_PAD
+        buf = np.zeros(fft_len)
+        pad = (n * (SPECTRUM_PAD - 1)) // 2
+        buf[pad:pad + n] = x * win
+        power = np.abs(np.fft.rfft(buf)) ** 2
+        db = np.full(power.shape, -160.0)
+        nz = power > 0
+        db[nz] = 10 * np.log10(power[nz])
+        return np.round(db, 1).tolist()
+
+    def spectrum_full(self):
+        """Audacity-equivalent per-bin dB for every channel (web UI)."""
+        with self.boards.lock:
+            rate = self.boards.rate
+            avail = self.boards.channels_available()
+            latest = {c: self.boards.latest[c].copy() for c in avail}
+        sel = self.cfg["channel"]
+        if sel == "mix":
+            listening = list(avail)
+        else:
+            listening = [int(sel)] if int(sel) in avail else []
+        return {"rate": rate, "channels": avail, "listening": listening,
+                "fft_len": SPECTRUM_N * SPECTRUM_PAD,
+                "db": {c: self._audacity_db(latest[c], rate, c in listening)
+                       for c in avail}}
+
     def spectrum(self):
         """Per-channel log spectra + which channel(s) whisper is listening to
         (the selected channel, or all when 'mix'). The UI draws one row per
@@ -534,10 +577,18 @@ canvas{background:#fafafa;border:1px solid #ddd;border-radius:6px;display:block}
  <label>bits</label>
  <select id=bits>
    <option>16</option><option selected>24</option></select>
- <label>min dB</label>
- <input id=mindb type=number value=-100 step=5>
- <label>max dB</label>
- <input id=maxdb type=number value=-60 step=5>
+ <label>scale</label>
+ <select id=sscale>
+   <option value=mel selected>mel</option><option value=linear>linear</option>
+   <option value=log>logarithmic</option></select>
+ <label>min freq (Hz)</label>
+ <input id=fmin type=number value=0 min=0 step=100>
+ <label>max freq (Hz)</label>
+ <input id=fmax type=number value=20000 min=100 step=1000>
+ <label>gain (dB)</label>
+ <input id=sgain type=number value=20 step=1>
+ <label>range (dB)</label>
+ <input id=srange type=number value=80 min=1 step=1>
 </div>
 <div class=actions>
  <button id=rec>● start</button>
@@ -568,8 +619,19 @@ $('clear').onclick=()=>{$('transcript').innerHTML='';};
 function logLine(html){const d=$('log');d.innerHTML+=html+'\\n';
   d.scrollTop=d.scrollHeight;}
 const ctx=$('spec').getContext('2d');
-const F_LO=50,ML=52,MT=10,MB=24,MR=64,COLW=8,ROWGAP=16,NROWS=4,RIGHTW=420;
-let F_HI=48000,DB_LO=-100,DB_HI=-60;
+// Spectrogram drawn the way Audacity 3.x draws it with its defaults
+// (Spectrogram Settings: Mel scale, 0-20000 Hz, gain 20 dB, range 80 dB,
+// Hann 2048, zero padding x2, Roseus colours). The server sends Audacity's
+// per-bin dB; here each pixel row takes the max over its FFT bins (or the
+// interpolated value when the row is narrower than a bin), then
+// v=(dB+range+gain)/range, clamped, colour = roseus[int(v*255)].
+const ML=60,MT=10,MB=24,MR=64,COLW=8,ROWGAP=16,NROWS=4,RIGHTW=420;
+let NYQ=48000,FFTLEN=4096;
+const S={scale:'mel',fmin:0,fmax:20000,gain:20,range:80};
+const LUT_HEX='01010101020202020202030302030402040502050603060703070803080a03090c030a0e030c10030d11030e13020f1502101702111902121b02131e01142001152201162401172601182800192b001a2d001b2f001b32001c34001d36001e39001e3b011f3e01204001204302214503214804224a05234d06234f0823520924540b24560d25590f255b11255e1325601526631726651926681b266a1d266c1f266f2126712326732626762826782a267a2c267c2e267e3126803326823525843725863a25883c248a3e248b41248d43238f4523904823924a22934c22954f2196512197542098562099581f9a5b1f9b5d1e9c5f1d9d621d9e641c9f671c9f691ba06b1ba06e1aa1701aa17219a17519a27718a27918a27c17a27e17a28017a28316a18516a18716a18916a18c16a08e16a090169f92169f94169e96169d99169d9b179c9d179b9f179aa11899a31898a51997a71a96a91a95ab1b94ad1c93af1d92b11d91b31e90b51f8eb7208db8218cba228bbc2389be2488c02587c12785c32884c52982c62a81c82b80ca2d7ecb2e7dcd2f7bce307ad03278d13377d33475d43674d63772d73971d93a6fda3c6edb3d6ddd3f6bde406adf4268e14367e24565e34664e44863e54961e64b60e74d5ee94e5dea505ceb525bec5359ed5558ed5757ee5956ef5a54f05c53f15e52f26051f26150f3634ff4654ef5674df5694cf66b4bf66c4af76e4af87049f87248f87448f97647f97847fa7a46fa7c46fa7e46fb8046fb8245fb8446fb8646fb8846fc8a46fc8c46fc8e47fc9048fc9248fc9449fc964afb984bfb9a4cfb9c4dfb9e4efba050fba251faa453faa655faa857f9aa58f9ac5af8ae5df8b05ff8b261f7b463f7b666f6b868f6ba6bf5bc6ef4be70f4c073f3c276f3c379f2c57cf2c77ff1c983f0cb86f0cd89efcf8cefd090eed293eed497edd59aedd79eecd9a1ecdaa5ecdca9ecdeacebdfb0ebe1b4ebe2b7ebe4bbebe5bfebe6c2ece8c6ece9c9eceacdedecd0ededd4eeeed7efefdbf0f0def1f2e1f2f3e4f3f4e7f4f5eaf6f6edf7f7f0f9f8f2fbf9f5fdfaf7fefbf9';
+const LUT=[];for(let i=0;i<256;i++)LUT.push([
+  parseInt(LUT_HEX.substr(i*6,2),16),parseInt(LUT_HEX.substr(i*6+2,2),16),
+  parseInt(LUT_HEX.substr(i*6+4,2),16)]);
 const specEl=$('spec');
 // fill the left column; crisp (backing store == on-screen pixels), rows
 // sized so the four spectrograms span the viewport height
@@ -581,82 +643,103 @@ const ROWH=Math.max(70,
 specEl.height=MT+NROWS*ROWH+(NROWS-1)*ROWGAP+MB;
 const PW=specEl.width-ML-MR,CW=specEl.width,CH=specEl.height;
 const rowY=i=>MT+i*(ROWH+ROWGAP);
-// re-fit on window resize (debounced; simplest correct path is a reload)
 let _rt;window.addEventListener('resize',()=>{
   clearTimeout(_rt);_rt=setTimeout(()=>location.reload(),400);});
-// one scrolling offscreen strip per channel row
-const plots=[],pctxs=[],prev=[];
+const BG=`rgb(${LUT[0][0]},${LUT[0][1]},${LUT[0][2]})`;
+const plots=[],pctxs=[];
+function clearPlots(){for(let i=0;i<NROWS;i++){
+  pctxs[i].fillStyle=BG;pctxs[i].fillRect(0,0,PW,ROWH);}}
 for(let i=0;i<NROWS;i++){const p=document.createElement('canvas');
-  p.width=PW;p.height=ROWH;const c=p.getContext('2d');
-  c.fillStyle='#14041f';c.fillRect(0,0,PW,ROWH);
-  plots.push(p);pctxs.push(c);prev.push(null);}
-let colCv=null,colCtx=null;
-// Audacity-style colormap: dark purple -> magenta -> orange -> white
-function cmapRGB(f){f=Math.max(0,Math.min(1,f));
-  const s=[[0,20,4,45],[0.35,120,20,130],[0.62,225,80,45],
-           [0.85,255,190,80],[1,255,255,255]];
-  for(let i=1;i<s.length;i++)if(f<=s[i][0]){
-    const t=(f-s[i-1][0])/(s[i][0]-s[i-1][0]);
-    return [s[i-1][1]+t*(s[i][1]-s[i-1][1])|0,
-            s[i-1][2]+t*(s[i][2]-s[i-1][2])|0,
-            s[i-1][3]+t*(s[i][3]-s[i-1][3])|0];}
-  return [255,255,255];}
-function cmap(f){const c=cmapRGB(f);
-  return `rgb(${c[0]},${c[1]},${c[2]})`;}
+  p.width=PW;p.height=ROWH;plots.push(p);pctxs.push(p.getContext('2d'));}
+clearPlots();
+// frequency scale (Audacity NumberScale): fraction 0..1 bottom->top <-> Hz
+const mel=f=>2595*Math.log10(1+f/700),imel=m=>700*(Math.pow(10,m/2595)-1);
+function fmaxEff(){return Math.min(S.fmax,NYQ);}
+function fminEff(){const lo=Math.max(0,Math.min(S.fmin,fmaxEff()-1));
+  return S.scale==='log'?Math.max(lo,1):lo;}
+function frac2f(t){const lo=fminEff(),hi=fmaxEff();
+  if(S.scale==='mel')return imel(mel(lo)+t*(mel(hi)-mel(lo)));
+  if(S.scale==='log')return lo*Math.pow(hi/lo,t);
+  return lo+t*(hi-lo);}
+function f2frac(f){const lo=fminEff(),hi=fmaxEff();
+  if(S.scale==='mel')return (mel(f)-mel(lo))/(mel(hi)-mel(lo));
+  if(S.scale==='log')return Math.log(f/lo)/Math.log(hi/lo);
+  return (f-lo)/(hi-lo);}
+// per pixel row (top row first): FFT-bin span [b0,b1)
+let ROWBINS=null;
+function buildRows(){const binHz=2*NYQ/FFTLEN;ROWBINS=[];
+  for(let y=0;y<ROWH;y++){const t1=1-y/ROWH,t0=1-(y+1)/ROWH;
+    ROWBINS.push([frac2f(t0)/binHz,frac2f(t1)/binHz]);}}
+buildRows();
+function rowValue(db,b0,b1){const n=db.length;
+  const i0=Math.floor(b0),i1=Math.floor(b1);
+  if(i1>i0){let v=-1e9;for(let k=i0;k<i1&&k<n;k++)if(db[k]>v)v=db[k];
+    return v;}
+  const k=Math.min(n-2,i0),x=b0-i0;return db[k]*(1-x)+db[k+1]*x;}
+let colCv=null,colCtx=null,colImg=null;
 // push one new time-column into channel i's scrolling strip
-function pushColumn(i,bins){
-  // temporal smoothing then vertical interpolation for an Audacity-like look
-  if(prev[i]&&prev[i].length===bins.length)
-    bins=bins.map((v,k)=>0.6*v+0.4*prev[i][k]);
-  prev[i]=bins;
+function pushColumn(i,db){
   if(!colCv){colCv=document.createElement('canvas');colCv.width=1;
-    colCv.height=bins.length;colCtx=colCv.getContext('2d');}
-  const img=colCtx.createImageData(1,bins.length);
-  bins.forEach((v,k)=>{const c=cmapRGB((v-DB_LO)/(DB_HI-DB_LO));
-    const o=(bins.length-1-k)*4;
-    img.data[o]=c[0];img.data[o+1]=c[1];img.data[o+2]=c[2];img.data[o+3]=255;});
-  colCtx.putImageData(img,0,0);
+    colCv.height=ROWH;colCtx=colCv.getContext('2d');
+    colImg=colCtx.createImageData(1,ROWH);}
+  for(let y=0;y<ROWH;y++){const r=ROWBINS[y];
+    let v=(rowValue(db,r[0],r[1])+S.range+S.gain)/S.range;
+    v=Math.min(1,Math.max(0,v));const c=LUT[Math.floor(v*255)],o=y*4;
+    colImg.data[o]=c[0];colImg.data[o+1]=c[1];colImg.data[o+2]=c[2];
+    colImg.data[o+3]=255;}
+  colCtx.putImageData(colImg,0,0);
   const pc=pctxs[i];pc.drawImage(plots[i],-COLW,0);
-  pc.imageSmoothingEnabled=true;
-  pc.drawImage(colCv,PW-COLW-2,0,COLW+2,ROWH);}
-// full-frame redraw: four channel rows + a box around the listened one(s)
+  pc.imageSmoothingEnabled=false;
+  pc.drawImage(colCv,PW-COLW,0,COLW,ROWH);}
+function freqTicks(){const lo=fminEff(),hi=fmaxEff(),out=[];
+  [0,100,200,500,1000,2000,3000,5000,8000,10000,15000,20000,25000,30000,
+   40000,48000].forEach(f=>{if(f>=lo&&f<=hi&&!(S.scale==='log'&&f<=0))
+     out.push(f);});
+  return out;}
 let lastMsg=null;
-function render(msg){lastMsg=msg;
-  const bins=(msg&&msg.bins)||{},listen=(msg&&msg.listening)||[];
+function render(msg){lastMsg=msg||lastMsg;
+  const have=(lastMsg&&lastMsg.db)||{},listen=(lastMsg&&lastMsg.listening)||[];
   ctx.fillStyle='#fafafa';ctx.fillRect(0,0,CW,CH);
-  const ticks=[100,1000,10000,20000,48000].filter(f=>f<=F_HI);
+  const ticks=freqTicks();
   for(let i=0;i<NROWS;i++){const y0=rowY(i);
-    if(bins[i]!==undefined)ctx.drawImage(plots[i],ML,y0);
+    if(have[i]!==undefined)ctx.drawImage(plots[i],ML,y0);
     else{ctx.fillStyle='#ededed';ctx.fillRect(ML,y0,PW,ROWH);
       ctx.fillStyle='#b0b0b0';ctx.font='12px system-ui';ctx.textAlign='center';
       ctx.fillText('no board',ML+PW/2,y0+ROWH/2+4);}
     ctx.font='10px system-ui';ctx.fillStyle='#888';ctx.textAlign='right';
-    ticks.forEach(f=>{const y=y0+ROWH*(1-Math.log(f/F_LO)/Math.log(F_HI/F_LO));
+    let lastY=1e9;
+    ticks.forEach(f=>{const y=y0+ROWH*(1-f2frac(f));
+      if(lastY-y<11)return;lastY=y;
       ctx.fillText(f>=1000?(f/1000)+'k':f,ML-5,y+3);});
     const boxed=listen.indexOf(i)>=0;
     ctx.textAlign='left';
     ctx.font=boxed?'bold 13px system-ui':'12px system-ui';
     ctx.fillStyle=boxed?'#8c1515':'#555';
-    ctx.fillText('ch'+i,6,y0+15);
+    ctx.fillText('ch'+i,4,y0+15);
     if(boxed){ctx.strokeStyle='#8c1515';ctx.lineWidth=3;
       ctx.strokeRect(ML-2,y0-2,PW+4,ROWH+4);}}
   ctx.fillStyle='#666';ctx.font='11px system-ui';ctx.textAlign='center';
-  ctx.fillText('time \\u2192',ML+PW/2,CH-7);
-  // shared dB colorbar spanning all rows
-  const bx=CW-MR+18,bw=14,cbH=CH-MT-MB;
-  for(let y=0;y<cbH;y++){ctx.fillStyle=cmap(1-y/cbH);ctx.fillRect(bx,MT+y,bw,1);}
+  ctx.fillText('time →',ML+PW/2,CH-7);
+  // shared dB colorbar: -(gain+range) .. -gain dBFS
+  const bx=CW-MR+18,bw=14,cbH=CH-MT-MB,hi=-S.gain,lo=-S.gain-S.range;
+  for(let y=0;y<cbH;y++){const c=LUT[Math.floor((1-y/cbH)*255)];
+    ctx.fillStyle=`rgb(${c[0]},${c[1]},${c[2]})`;ctx.fillRect(bx,MT+y,bw,1);}
   ctx.fillStyle='#666';ctx.textAlign='left';ctx.font='11px system-ui';
-  const step=(DB_HI-DB_LO)/4;
-  for(let k=0;k<=4;k++){const db=DB_HI-k*step;
-    const y=MT+cbH*(1-(db-DB_LO)/(DB_HI-DB_LO));
+  for(let k=0;k<=4;k++){const db=hi-k*(hi-lo)/4,y=MT+cbH*k/4;
     ctx.fillText(Math.round(db),bx+bw+3,y+4);}
   ctx.fillText('dB',bx+bw+3,MT+cbH+14);}
-function dbCfg(){const lo=parseFloat($('mindb').value),
-  hi=parseFloat($('maxdb').value);
-  if(isFinite(lo)&&isFinite(hi)&&hi>lo){DB_LO=lo;DB_HI=hi;render(lastMsg);}}
-$('mindb').onchange=dbCfg;$('maxdb').onchange=dbCfg;
-function drawSpec(msg){const bins=msg.bins||{};
-  for(let i=0;i<NROWS;i++)if(bins[i]!==undefined)pushColumn(i,bins[i]);
+function specCfg(){const g=parseFloat($('sgain').value),
+  r=parseFloat($('srange').value),lo=parseFloat($('fmin').value),
+  hi=parseFloat($('fmax').value);
+  S.scale=$('sscale').value;
+  if(isFinite(g))S.gain=g;if(isFinite(r)&&r>0)S.range=r;
+  if(isFinite(lo)&&lo>=0)S.fmin=lo;if(isFinite(hi)&&hi>0)S.fmax=hi;
+  buildRows();clearPlots();render(null);}
+['sscale','fmin','fmax','sgain','srange'].forEach(id=>$(id).onchange=specCfg);
+function drawSpec(msg){const db=msg.db||{};
+  if(msg.fft_len&&(msg.fft_len!==FFTLEN||msg.rate/2!==NYQ)){
+    FFTLEN=msg.fft_len;NYQ=msg.rate/2;buildRows();clearPlots();}
+  for(let i=0;i<NROWS;i++)if(db[i]!==undefined)pushColumn(i,db[i]);
   render(msg);}
 render(null);
 function connect(){const ws=new WebSocket(`ws://${location.host}/ws`);
@@ -671,7 +754,6 @@ function connect(){const ws=new WebSocket(`ws://${location.host}/ws`);
     logLine(`<span class=t>[${m.name}.wav ${m.secs}s asr=${m.asr}s]</span> ${m.text}`);}
   else if(m.type==='log')logLine(`<span class=m># ${m.text}</span>`);
   else if(m.type==='status'){recording=m.recording;
-    if(m.rate/2!==F_HI){F_HI=m.rate/2;render(lastMsg);}
     $('rec').textContent=recording?'■ stop':'● start';
     $('rec').className=recording?'on':'';
     $('mstat').textContent=m.model?`model: ${m.model}`:'no model loaded';
@@ -767,7 +849,7 @@ async def ws(sock: WebSocket):
             evs, cursor = ENGINE.events_since(cursor)
             for ev in evs:
                 await sock.send_text(json.dumps(ev))
-            spec = await asyncio.to_thread(ENGINE.spectrum)
+            spec = await asyncio.to_thread(ENGINE.spectrum_full)
             await sock.send_text(json.dumps({"type": "spectrum", **spec}))
             await sock.send_text(json.dumps(
                 {"type": "status",

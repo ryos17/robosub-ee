@@ -9,6 +9,7 @@ using namespace daisy;
 // over USB CDC. Sample rate and bit depth are set at runtime by the host:
 //   "rate 96000|48000|32000|24000|16000"   (integer decimations of 96 kHz)
 //   "bits 16|24"
+//   "gain <x>"   digital input gain, 0.1..1000 (boot default kDefaultGain)
 //   "reboot"                               (DFU for make flash)
 // Boots at 96 kHz / 24-bit. Board-agnostic: flash it on master (hydrophones
 // 0/1) or slave (2/3). Host side: research/whisper_ivc on the Orin.
@@ -21,7 +22,13 @@ using namespace daisy;
 
 ////////////////////////////// Configuration (WE CAN CHANGE) /////////////////
 constexpr size_t kBlockSize = 48;        // audio callback block size
-const float      kGain      = 100.0f;    // same input gain as level firmware
+// Digital gain applied before the float -> PCM clamp. It only scales: the
+// codec's 24-bit samples carry the real dynamic range, so lowering it costs
+// nothing at 24-bit and only buys headroom. 100 (+40 dB, the old fixed value,
+// same as the level firmware) clipped on thruster noise. 1 = 0 dB: the codec level as-is.
+const float      kDefaultGain = 1.0f;
+const float      kMinGain     = 0.1f;
+const float      kMaxGain     = 1000.0f;
 
 ////////////////////////////// Internal (DO NOT CHANGE) //////////////////////
 DaisySeed hw;
@@ -40,6 +47,7 @@ constexpr size_t kTxBufSize = 2048;
 // Host-controlled runtime config
 static volatile int g_decimation   = 1;  // 96 kHz
 static volatile int g_sample_bytes = 3;  // 24-bit
+static volatile float g_gain       = kDefaultGain;
 
 // Single-producer (audio callback) / single-consumer (main loop) ring of
 // interleaved ch0,ch1 samples, kept as float so a bit-depth change never
@@ -85,6 +93,7 @@ static int DecimationForRate(int hz)
 void AudioCallback(AudioHandle::InputBuffer in, AudioHandle::OutputBuffer out, size_t size)
 {
     int dec = g_decimation;
+    float gain = g_gain;
     for (size_t i = 0; i < size; i++)
     {
         // Boxcar average of dec samples = cheap anti-alias + decimate
@@ -94,8 +103,8 @@ void AudioCallback(AudioHandle::InputBuffer in, AudioHandle::OutputBuffer out, s
 
         if (acc_n >= dec)
         {
-            float s0 = acc0 * kGain / acc_n;
-            float s1 = acc1 * kGain / acc_n;
+            float s0 = acc0 * gain / acc_n;
+            float s1 = acc1 * gain / acc_n;
             acc0 = acc1 = 0.0f;
             acc_n = 0;
 
@@ -146,6 +155,21 @@ int main(void)
                 {
                     hw.PrintLine("cfg: bad rate (96000/48000/32000/24000/16000)");
                 }
+            }
+            else if (line.rfind("gain", 0) == 0)
+            {
+                // "gain" alone reports; "gain <x>" sets. Printed as gain*100
+                // (integer) because PrintLine has no float formatting here.
+                if (line.size() > 5)
+                {
+                    float g = static_cast<float>(atof(line.c_str() + 5));
+                    if (g >= kMinGain && g <= kMaxGain)
+                        g_gain = g;
+                    else
+                        hw.PrintLine("cfg: bad gain (0.1..1000)");
+                }
+                hw.PrintLine("cfg: gain_x100=%d",
+                             static_cast<int>(g_gain * 100.0f + 0.5f));
             }
             else if (line == "bits 16" || line == "bits 24")
             {

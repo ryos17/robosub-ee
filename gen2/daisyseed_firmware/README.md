@@ -44,11 +44,10 @@ Requires `gcc-arm-none-eabi`, `dfu-util`, and `libDaisy/` built in this director
 (see [libDaisy](#libdaisy-vendored-not-committed) above; the Makefile expects it
 at `./libDaisy/`).
 
-> **Flash from a laptop, not the Orin.** Flashing over the Orin's USB has been
-> very flaky (marginal hub/ports, `-71`/`-110` enumeration errors — see the
-> troubleshooting notes below). Whenever possible, flash the Daisy boards from a
-> laptop and only move them onto the Orin once they're confirmed running good
-> firmware.
+> **Flash from a laptop, not the Orin** — unless you use `safe_flash.sh`
+> (below). Plain `make flash` over the Orin's USB has been very flaky
+> (marginal hub/ports, `-71`/`-110` enumeration errors — see the
+> troubleshooting notes below).
 
 ```sh
 make CURRENT_PROGRAM=<name>          # build only (default: master_level)
@@ -114,6 +113,38 @@ no BOOT/RESET button presses needed. Caveats:
 - Use the stable `/dev/serial/by-id/usb-Electrosmith_Daisy_Seed_Built_In_*`
   paths, not `ttyACM*` (the Teensy also enumerates as ttyACM).
 
+### Flashing a streaming board from the Orin: `safe_flash.sh`
+
+`make flash` and `flash_daisy.sh` send `reboot` with a plain write to the tty.
+A board running `stream_audio` pushes about 1.9 MB/s at the host, and with
+nobody reading that stream the write never reaches the firmware — the board
+just keeps streaming and the flash times out. That is the likely reason
+flashing from the Orin "sometimes worked".
+
+`safe_flash.sh` (with `send_reboot.py` and `cmd_probe.py`) fixes that and adds
+a verify step, so a bad write can never leave a board unbootable:
+
+```sh
+rm -rf build && make CURRENT_PROGRAM=stream_audio
+./safe_flash.sh build/stream_audio.bin 376C36573433     # one board at a time
+./safe_flash.sh build/stream_audio.bin 376636603433
+```
+
+1. drains the stream, then sends `reboot` (board drops to the ROM DFU bootloader);
+2. writes the image **without** leaving DFU, reads it back and compares it
+   byte for byte, rewriting on a mismatch;
+3. only then writes it once more with `:leave` to start the app, waits for the
+   serial port and queries `gain`.
+
+A failed or interrupted write leaves the board waiting in DFU, where
+`./safe_flash.sh <bin> <serial> --resume` finishes the job — no BOOT/RESET
+buttons, no opening the hull. Stop anything holding the ports first (the
+`whisper_ivc` web UI, `ros2` daisy node). Run it inside tmux so a tether drop
+can't interrupt it. `dfu-util` prints `Error during download get_status` on the
+final `:leave` write; that is the board resetting and is expected. Used on
+2026-12-09 to move both boards to the gain-1 firmware over the Orin, first try
+each.
+
 ## Main programs (one `CURRENT_PROGRAM` at a time)
 
 - **`master_level.cpp`** — deployed master firmware. FFTs hydrophones 0/1
@@ -136,11 +167,23 @@ no BOOT/RESET button presses needed. Caveats:
   FFTs. Prints per-hydrophone threshold-crossing timestamps (µs) and their
   differences over USB serial, for acoustic localization experiments.
 - **`stream_audio.cpp`** — raw audio streamer for the Whisper intervehicle-
-  communication work (`research/whisper_ivc/`). Decimates this board's two
-  codec channels 96 kHz → 16 kHz and streams them as framed s16 PCM over USB
-  CDC (132-byte frames, `0xDA 0x7A` magic). Board-agnostic: flash on master
-  for hydrophones 0/1, on the slave for 2/3. Host side:
+  communication and thruster-denoising work (`research/whisper_ivc/`,
+  `research/uw_thruster_denoising/`). Streams this board's two codec channels
+  as framed PCM over USB CDC (`0xDA 0x7A` magic, 64 samples per channel per
+  frame). Boots at 96 kHz / 24-bit; host commands `rate
+  96000|48000|32000|24000|16000` (boxcar decimation), `bits 16|24`,
+  `gain <x>` and `reboot`. Board-agnostic: flash on master for hydrophones
+  0/1, on the slave for 2/3. Host side:
   `research/whisper_ivc/stream_transcribe.py`.
+
+  **Input gain.** A digital gain is applied before the float → PCM clamp. It
+  boots at **1.0 (0 dB)**; `gain <x>` sets it at runtime (0.1–1000) and
+  `gain` alone reports it, as `cfg: gain_x100=<gain × 100>` (replies share the
+  USB pipe with the stream and can arrive late or not at all). It used to be a
+  fixed ×100 (+40 dB), which clipped on thruster noise. The gain only scales:
+  at 24-bit, gain 1 keeps the codec's full dynamic range (in-band floor about
+  −98 dBFS) and 40 dB more headroom, so leave it at 1 for recording. At
+  16-bit, gain 1 puts the floor close to the 16-bit limit.
 
 ## Test programs
 

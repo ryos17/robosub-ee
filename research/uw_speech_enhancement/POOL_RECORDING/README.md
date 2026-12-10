@@ -1,5 +1,7 @@
 # Pool recording: start here
 
+> **Superseded for now (2026-12-09):** the pool work switched to recording speech under the sub's own thruster noise. That protocol, its PWM levels and the first session's takes are in [`../../uw_thruster_denoising/`](../../uw_thruster_denoising/).
+
 This folder explains the underwater speech recording session (session 2) from end to end: what
 the experiment is, what the six audio files contain, what gets recorded, how the equipment is
 wired, the exact commands for the day on macOS, Linux and Windows, and what happens to the

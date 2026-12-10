@@ -1,5 +1,7 @@
 # Underwater Speech Enhancement: Sim-to-Real
 
+> **Pool work has moved to thruster denoising:** see [`../uw_thruster_denoising/`](../uw_thruster_denoising/) for the current protocol and the 2026-11-17 session. The bubble/distance session below is not being run for now.
+>
 > **Recording in the pool? Start at [`POOL_RECORDING/`](POOL_RECORDING/).** It lists the audio files to play, the 16 takes in order and the commands for the day. The full operator procedure is [`docs/RECORDING_SESSION_CHECKLIST.md`](docs/RECORDING_SESSION_CHECKLIST.md).
 
 Research project (lead and sole author: Ryota Sato). The project asks whether speech that has travelled through water from a projector to a hydrophone is better served by **speech enhancement** (an SE front end before an off-the-shelf recognizer) or by **recognizer adaptation** (Whisper large-v3 with a LoRA trained only on simulated underwater speech). Both are trained on a physics-based underwater channel simulator (`uwsim`) and tested on real pool recordings.
