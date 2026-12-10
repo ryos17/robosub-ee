@@ -1,10 +1,9 @@
 # Underwater thruster denoising
 
-**Status (2026-12-10):** data prepared, evaluation harness done, S0/S1 and the
-thrusters-off ceiling evaluated on the test side; S2 (TF-GridNet fine-tune) and
-S3 (Whisper LoRA) are training on lambda1. The OCEANS 2027 abstract and full
-paper are drafted in `paper/` and fill in from `paper/results.tex`; the S2/S3
-interpretation is still marked `\todo{}` in both.
+**Status (2026-12-10):** all four systems trained and evaluated on the test
+side; the OCEANS 2027 abstract and full paper in `paper/` are complete drafts
+built from `paper/results.tex`. Open: a fresh-clone reproduction check and an
+adversarial review of the claims.
 
 ## What the study is
 
@@ -33,7 +32,8 @@ early in every take, so sentences 58–67 are missing.
 Metrics: WER (Whisper normalizer, corpus WER); PESQ-WB, ESTOI and SI-SDR
 against the time-aligned thrusters-off recording of the same sentence and
 hydrophone; DNSMOS P.835/P.808 and TorchAudio-SQUIM; 95 % sentence-cluster
-bootstrap intervals and Holm-corrected paired tests against S0.
+bootstrap intervals; Holm-corrected paired tests against S0 and head-to-head
+(S2−S1, S3−S2, S3−S1).
 
 The design, with the findings from data preparation, is
 [`docs/2026-12-10-thruster-denoising-design.md`](docs/2026-12-10-thruster-denoising-design.md);
@@ -46,9 +46,24 @@ The headline tables are in `runs/results/summary.md` (written by
 `scripts/make_results.py`; `runs/` is git-ignored, so regenerate it or copy it
 from lambda1). The same numbers are the macros in
 [`paper/results.tex`](paper/results.tex), and `paper/fig_results.pdf` plots WER
-and DNSMOS OVRL by system and level. So far the zero-shot enhancer (S1) raises
-SI-SDR, ESTOI and DNSMOS a lot but changes the WER only slightly; S2 and S3 are
-pending.
+and DNSMOS OVRL by system and level.
+
+Test-set WER (%), 95 % CIs in the summary:
+
+| System | L1 | L2 |
+|---|---|---|
+| thrusters off (ceiling) | 2.4 | — |
+| S0 Whisper | 8.2 | 25.6 |
+| S1 zero-shot TF-GridNet | 6.6 | 22.0 |
+| S2 fine-tuned TF-GridNet | 5.6 | 13.8 |
+| S3 Whisper LoRA | 5.1 | 16.2 |
+
+The zero-shot enhancer raises SI-SDR, ESTOI and DNSMOS a lot but its WER
+change is not significant. Training on the recorded thruster noise helps the
+recognizer whether it goes into the front end (S2) or into Whisper (S3): both
+beat S0 at both levels and S1 at L2, and S2 and S3 are not significantly
+different. S2's gain over S1 shows in PESQ-WB and (at L2) WER, hardly in SI-SDR or
+DNSMOS, and SQUIM rates S2 below S1.
 
 ## Data
 

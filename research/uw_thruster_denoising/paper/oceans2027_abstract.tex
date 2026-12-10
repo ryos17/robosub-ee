@@ -5,7 +5,6 @@
 % scripts/make_results.py; a stub with '--' everywhere until then). Recording and setup facts are
 % hand-written macros in facts.tex. No number in the prose is typed by hand.
 % fig_results.pdf is written by scripts/make_results.py; a framed placeholder is shown until it exists.
-% \todo{...} marks where the S2/S3 interpretation goes once their results exist; it prints nothing.
 %
 % Build (from paper/):  latexmk -pdf -interaction=nonstopmode oceans2027_abstract.tex
 % Check: 2 pages; no "undefined" in the .log; texcount -inc -sum oceans2027_abstract.tex <= 1000 words.
@@ -19,7 +18,6 @@
 
 \input{facts.tex}
 \input{results.tex}
-\newcommand{\todo}[1]{}
 % \ci{Name}: value of \Name with its 95% CI from \NameLo, \NameHi; stops the build if any is undefined
 \makeatletter
 \newcommand{\M}[1]{\ifcsname #1\endcsname\csname #1\endcsname\else
@@ -83,7 +81,8 @@ recording of the same sentence and hydrophone as reference; it keeps the pool re
 loudspeaker colouration, so it measures thruster removal only. Non-intrusive DNSMOS
 P.835/P.808~\cite{reddy2022dnsmos835,reddy2021dnsmos} and TorchAudio-SQUIM~\cite{kumar2023squim} need no reference. All
 intervals are 95\% cluster-bootstrap CIs that resample sentences with all hydrophones of a sentence
-kept together; differences are paired against S0 (system minus S0), with Holm-corrected p-values.
+kept together; differences are paired on the same items (system minus S0, and head-to-head S2 minus S1
+and S3 minus S2), with p-values Holm-corrected within each family.
 
 \begin{table}[t]
 \centering
@@ -125,14 +124,26 @@ its DNSMOS OVRL (\M{OvrlSoneLone}) is on a par with that of the thrusters-off re
 (Holm-corrected $p$: \M{PWerSoneLone}) and \ci{DWerSoneLtwo} points at L2 ($p$: \M{PWerSoneLtwo}), and
 at L2 it stays far above the thrusters-off ceiling. An enhancer that sounds clean is therefore not yet one that
 Whisper can read, in line with reports that SE artifacts limit ASR gains~\cite{iwamoto2022}.
-\todo{S2 result sentence: WER and quality change vs S0 and S1, with CIs and p (\DWerStwoLone, \DWerStwoLtwo, \DSisdrStwoLone).}
-\todo{S3 result sentence: WER change vs S0 (\DWerSthreeLone, \DWerSthreeLtwo, p values) and comparison with S2.}
+
+Thruster-specific training changes this. The fine-tuned front end (S2) brings the WER to
+\ci{WerStwoLone}\,\% at L1 and \ci{WerStwoLtwo}\,\% at L2, a change of \ci{CWerStwoSoneLtwo} points
+against S1 at L2 (Holm-corrected $p$: \M{QWerStwoSoneLtwo}), although its SI-SDR is only \M{CSisdrStwoSoneLone} and
+\M{CSisdrStwoSoneLtwo}\,dB above S1's and its DNSMOS OVRL is unchanged; PESQ-WB, in contrast, rises
+from \M{PesqSoneLone} to \M{PesqStwoLone} at L1. The LoRA-adapted Whisper (S3) reaches
+\ci{WerSthreeLone}\,\% and \ci{WerSthreeLtwo}\,\% ($p$ against S0: \M{PWerSthreeLone} and
+\M{PWerSthreeLtwo}). S2 and S3 are not significantly different: S3 minus S2 is
+\ci{CWerSthreeStwoLone} points at L1 and \ci{CWerSthreeStwoLtwo} points at L2 ($p$: \M{QWerSthreeStwoLone},
+\M{QWerSthreeStwoLtwo}).
 
 \section{Discussion and limitations}
-The S0/S1 gap shows that thruster noise is not removed for the recognizer by a universal enhancer,
-even when its output scores well on non-intrusive quality; whether thruster-specific training closes
-that gap is the question S2 and S3 answer.
-\todo{S2/S3 interpretation: which adaptation (front end or recognizer) serves Whisper better, at which level, and how firmly the CIs support it.}
+A universal enhancer does not remove thruster noise for the recognizer, even when its output scores
+well on non-intrusive quality. Training on the vehicle's own noise does, and it does not matter much
+where: adapting the front end (S2) or the recognizer (S3) gives Whisper similar gains, and both are
+clearly better than S0 at L2. S2's gain over S1 appears in PESQ and, at L2, in WER, but hardly in SI-SDR or
+DNSMOS, which suggests that in-domain training mainly removes the noise with fewer of the distortions
+that cost the recognizer, rather than removing more noise. Neither system reaches the thrusters-off
+ceiling at L2. For an AUV, S2 has the practical advantage of producing audio for a human operator as
+well as text, with the recognizer left unchanged.
 The study is small: one pool, one loudspeaker position, \NTestSentences{} test sentences, and speech
 played through a loudspeaker rather than spoken by a diver. The sound path changed between the
 blocks that supply the IRs and the test blocks, so training and test geometry differ, and playback
@@ -141,8 +152,9 @@ support.
 
 \section{Conclusion}
 On real AUV recordings, thruster self-noise multiplies Whisper's WER, and a strong zero-shot enhancer
-improves signal quality much more than recognition.
-\todo{Conclusion sentence on S2 vs S3 once results exist.}
+improves signal quality much more than recognition. Training on recorded thruster noise, whether of
+the enhancer or of Whisper through LoRA, cuts the WER at the louder thruster level from
+\M{WerSzeroLtwo} to \M{WerStwoLtwo} and \M{WerSthreeLtwo}\,\%, and the two routes are statistically tied.
 The full paper adds per-hydrophone results, the alignment and IR procedure, and training details.
 
 \bibliographystyle{IEEEtran}
