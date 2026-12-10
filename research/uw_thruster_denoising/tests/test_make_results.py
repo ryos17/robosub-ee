@@ -165,3 +165,22 @@ def test_fmt():
     assert mr.fmt_p(0.0) == r"\ensuremath{<}0.001"
     assert mr.fmt_p(0.0456) == "0.046"
     assert math.isnan(mr.two_sided_p(np.array([])))
+
+
+def test_head_to_head_contrasts(tree):
+    # S2 = S1 with one more error per item on L2 only; S3 absent
+    ev = tree / "runs" / "eval"
+    s1 = mr.load_rows(str(ev / "S1" / "test" / "metrics.jsonl"))
+    s2 = [{**r, "system": "S2", "errors": r["errors"] + (1 if r["level"] == "L2" else 0), "si_sdr": 4.0}
+          for r in s1]
+    _write(ev, "S2", s2)
+    _, m = _run(tree, "--no-figure")
+    assert m["CWerStwoSoneLone"] == "0.0"
+    assert m["CWerStwoSoneLtwo"] == "10.0"
+    assert m["CSisdrStwoSoneLone"] == "2.0"
+    assert m["QWerStwoSoneLtwo"] not in ("--", "")
+    # contrasts with a missing system expand to dashes
+    for name in ("CWerSthreeStwoLone", "QWerSthreeSoneAll", "CSisdrSthreeStwoLtwoHi"):
+        assert m[name] == "--", name
+    summ = (tree / "runs" / "results" / "summary.md").read_text()
+    assert "S2-S1" in summ
