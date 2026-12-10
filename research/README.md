@@ -20,7 +20,7 @@ of the production vehicle firmware/hardware yet.
 
 - **[`uw_thruster_denoising/`](uw_thruster_denoising/)** — the current pool
   work: the same 9.5 minutes of speech recorded clean and under the sub's own
-  thruster noise at measured SNRs (−1.8 and −7.4 dB so far), for training and
+  thruster noise at measured SNRs (−1.8 and −7.4 dB), for training and
   testing denoisers. Protocol, thruster PWM levels, the session log and the
   measurement scripts are in its `README.md`.
 

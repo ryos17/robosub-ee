@@ -1,8 +1,8 @@
 # Underwater thruster denoising
 
 **Status (2026-12-09):** first pool session recorded. Clean, L1 and L2 takes
-are good; L3 was lost to a sub reboot and must be re-recorded; the
-keyboard-driven take is not recorded yet.
+are good; L3 was lost to a sub reboot and will not be re-recorded, so the
+dataset has two noise levels. The keyboard-driven take is not recorded.
 
 Speech played through an underwater speaker, recorded on the sub's four
 hydrophones while the sub's own thrusters run at fixed levels. The goal is a
@@ -95,7 +95,7 @@ sends the stop line on exit, Ctrl-C or hang-up.
 | clean | `2026_1117_001004` | — | ≈ +40 dB over the floor | speech starts 3.77 s in |
 | L1 | `2026_1117_002518` | 1367 | −1.8 dB | starts 8.17 s in |
 | L2 | `2026_1117_003538` | 1313 | −7.4 dB | starts 19.07 s in |
-| L3 | `2026_1117_004636` | 1272 | — | **lost**, re-record |
+| L3 | `2026_1117_004636` | 1272 | — | **lost**, not re-recorded |
 
 All three good takes are complete and unclipped; thruster noise held within
 ±0.5 dB over each 9-minute take. Every level landed about 2 dB below its
@@ -106,8 +106,8 @@ than in the calibration take (ch0 −63.8 vs −55.3 dBFS).
 is pressed. The sub lost power (most likely a brownout after ~30 minutes of
 thruster runs) within seconds of Stop, before the kernel flushed the files, so
 all four are 0 bytes. Nothing is recoverable: the swap is zram and the data
-blocks were never allocated. Check the battery before long thruster takes,
-and record L3 again.
+blocks were never allocated. L3 was dropped rather than re-recorded. Check the
+battery before any future long thruster takes.
 
 ## Measuring a take
 
@@ -132,7 +132,7 @@ full scale, flat-top runs), `clip_timeline.py` (clipping and RMS per second),
 `band_energy.py` (where the noise energy sits), `snr_levels.py` (the short
 calibration runs above).
 
-## Keyboard-driven take (next)
+## Keyboard-driven take (not recorded)
 
 The RoboSub repo's teleop drives the sub from the laptop keyboard through a
 NATS broker. [`teleop/teleop_up.sh`](teleop/teleop_up.sh) starts the sub side
