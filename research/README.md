@@ -8,9 +8,11 @@ of the production vehicle firmware/hardware yet.
   transcribing it live with Whisper, as a channel for one sub to "talk" to
   another. Working.
 - **[`uw_thruster_denoising/`](uw_thruster_denoising/)** — the current pool
-  work: the same 9.5 minutes of speech recorded clean and under the sub's own
-  thruster noise at measured SNRs (−1.8 and −7.4 dB), for training and
-  testing denoisers. Protocol, thruster PWM levels, the session log and the
-  measurement scripts are in its `README.md`.
+  work: speech recorded through the sub's four hydrophones with the thrusters
+  off and at two thruster levels, used to compare a thruster-trained speech
+  enhancer (TF-GridNet) with a thruster-adapted recognizer (Whisper LoRA) for
+  hearing speech over the vehicle's own noise. Data preparation, evaluation,
+  training, results and the OCEANS 2027 paper drafts are in that folder; see
+  its `README.md`.
 
 _Last updated: 2026-12-10_
