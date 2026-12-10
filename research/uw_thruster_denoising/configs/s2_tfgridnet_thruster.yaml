@@ -36,8 +36,9 @@ train:
   grad_clip: 5.0
   param_mode: full
   segment_s: 4.0
-  batch_size: 8
-  accum_steps: 1          # 8 x 4 s = 32 s of audio per step
+  batch_size: 4           # batch 8 OOMs a 48 GB card (bf16); 4 uses 22.8 GB
+  accum_steps: 2          # 4 x 2 x 4 s = 32 s of audio per step (= batch 8 x 4 s)
+  # smoke on RTX 6000 Ada: 30 audio s / compute s -> 1.07 s/step, 30k steps ~ 8.9 h + evals
   amp: true
   amp_dtype: bf16
   eval_every: 1000
