@@ -226,13 +226,17 @@ class WhisperLoRATrainable:
 def train_whisper_lora(train_ds: Dataset, val_ds: Dataset | None, cfg: TrainConfig | dict[str, Any],
                        model_name: str = "openai/whisper-large-v3", lora: LoRASpec | None = None,
                        gradient_checkpointing: bool = True,
-                       model_and_processor: tuple[nn.Module, Any] | None = None) -> TrainResult:
+                       model_and_processor: tuple[nn.Module, Any] | None = None,
+                       val_fn: Callable[[nn.Module, Any], float | tuple[float, dict[str, Any]]] | None = None,
+                       ) -> TrainResult:
     """Train C8 on ``(audio16k, transcript)`` datasets (e.g. `TranscribedAudio`).
 
     ``cfg.accum_steps`` should be set explicitly (audio length per item varies);
     otherwise it is derived from ``audio_s_per_step / (batch_size * segment_s)``
     with ``segment_s`` read as the mean utterance duration. ``cfg.param_mode`` is
-    forced to "lora" (weight decay 0 unless set).
+    forced to "lora" (weight decay 0 unless set). ``val_fn(model, processor)``
+    (optional) replaces the validation CE as the selection metric (e.g. the dev WER of
+    `uwse.thruster.validate.whisper_dev_wer`); lower is better.
     """
     cfg = cfg if isinstance(cfg, TrainConfig) else TrainConfig.from_dict(cfg)
     cfg.param_mode = "lora"
@@ -248,7 +252,8 @@ def train_whisper_lora(train_ds: Dataset, val_ds: Dataset | None, cfg: TrainConf
     base = model.get_base_model() if hasattr(model, "get_base_model") else model
     collate = WhisperCollate(processor, base.config.decoder_start_token_id)
     trainable = WhisperLoRATrainable(model, model_name, lora)
-    res = fit(trainable, train_ds, val_ds, cfg, collate_fn=collate, device=device)
+    res = fit(trainable, train_ds, val_ds, cfg, collate_fn=collate, device=device,
+              val_fn=(lambda: val_fn(model, processor)) if val_fn is not None else None)
     if hasattr(model, "save_pretrained"):  # also export a standard peft adapter folder
         best = os.path.join(cfg.run_dir, "best.pt")
         if os.path.isfile(best):

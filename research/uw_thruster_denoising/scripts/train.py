@@ -17,9 +17,19 @@ Usage (from the project root, research/uw_thruster_denoising)::
 config's real batching and writes the measured throughput (audio s per
 device-compute s) to runs/<run_name>_smoke/summary.json.
 
-Data kinds: ``synthetic`` and ``replay`` (measured IRs + a noise bank). Training
-jobs are long: run them in tmux (e.g. ``0_uwthr_s2``); the run resumes from
-runs/<run_name>/last.pt if relaunched with the same command.
+Data kinds: ``synthetic``, ``replay`` (measured IRs + a noise bank) and ``thruster``
+(`uwse.thruster.pairs.ThrusterPairs`: LibriSpeech from ``data.file_list`` convolved
+with the pool IRs of ``data.prepared`` plus its train-side thruster noise). With
+``thruster`` the checkpoint is selected on the real dev set (`uwse.thruster.devset`,
+train-side L1/L2 cuts against the clean take; config section ``dev``): by dev SI-SDR
+for SE runs and by greedy dev WER for ``task: whisper_lora``. ``--smoke`` then keeps
+the real data and runs ~30 steps plus one dev evaluation on ``dev.smoke_items`` items.
+
+Run directory: runs/<run_name>_s<seed>/, or runs/<run_name>/ with ``seed_suffix:
+false``. It holds best.pt (selected checkpoint), last.pt + last_state.pt (resume),
+train_log.jsonl, config.json and summary.json. Training jobs are long: run them in
+tmux (e.g. ``1_uwthr_s2``); the run resumes from last.pt if relaunched with the same
+command.
 """
 
 from __future__ import annotations
@@ -116,6 +126,22 @@ def build_datasets(cfg: dict[str, Any], fs_model: int, seed: int, segment_s: flo
         va = SyntheticPairs(n_val, fs_model, dur, seed=val_seed)
         return tr, va
 
+    if kind == "thruster":
+        from uwse.thruster.pairs import ThrusterPairs
+
+        if fs_model != 16000:
+            raise ValueError("data.kind thruster is 16 kHz only")
+        rows = load_file_list(d["file_list"])
+        tr = ThrusterPairs.from_prepared(
+            _path(d.get("prepared", "data/prepared")), [r["path"] for r in rows],
+            durations=[float(r["dur_s"]) for r in rows], n_items=n_train, seed=seed,
+            segment_s=segment_s, snr_range=tuple(d.get("snr_range", (-15.0, 5.0))),
+            level_dbfs_range=tuple(d.get("level_dbfs_range", (-35.0, -15.0))),
+            ir_stretch=float(d.get("ir_stretch", 0.02)), max_s=d.get("max_utt_s"))
+        print(f"[data] thruster: {len(tr.clean)} utterances, {len(tr.irs)} IRs, "
+              f"{len(tr.noises)} noise files", flush=True)
+        return tr, None  # validation: the real dev set (dev_items / val_fn)
+
     train_clean = list_audio_files(_path(d["train_clean"]))
     val_clean = list_audio_files(_path(d["val_clean"]))
     if not train_clean or not val_clean:
@@ -141,6 +167,45 @@ def build_datasets(cfg: dict[str, Any], fs_model: int, seed: int, segment_s: flo
     return tr, va
 
 
+def load_file_list(path: str) -> list[dict[str, Any]]:
+    """Rows of data/librispeech_train.jsonl (scripts/librispeech_list.py)."""
+    with open(_path(path), encoding="utf-8") as f:
+        return [json.loads(ln) for ln in f if ln.strip()]
+
+
+def dev_items(cfg: dict[str, Any], smoke: bool = False) -> list[dict[str, Any]]:
+    """Real dev set (train side only) per the config's ``dev`` section."""
+    from uwse.thruster.devset import load_dev_items
+
+    dv = dict(cfg.get("dev") or {})
+    max_items = dv.get("max_items")
+    if smoke:
+        max_items = int(dv.get("smoke_items", 16))
+    items = load_dev_items(_path(cfg["data"].get("prepared", "data/prepared")),
+                           levels=tuple(dv.get("levels", ("L1", "L2"))),
+                           channels=dv.get("channels", "all"), max_items=max_items)
+    if not items:
+        raise RuntimeError("empty dev set")
+    print(f"[dev] {len(items)} dev items (train side; {sorted({it['level'] for it in items})}, "
+          f"channels {dv.get('channels', 'all')})", flush=True)
+    return items
+
+
+def _smoke_thruster(tcfg: TrainConfig, args: argparse.Namespace) -> None:
+    tcfg.run_name += "_smoke"
+    tcfg.max_steps = args.steps or 30
+    tcfg.warmup_steps = min(tcfg.warmup_steps, 5)
+    tcfg.eval_every = tcfg.max_steps
+    tcfg.log_every = 5
+    tcfg.resume = False
+    tcfg.patience = 10**9
+
+
+def _run_name(cfg: dict[str, Any], seed: int) -> str:
+    base = cfg.get("run_name", "run")
+    return f"{base}_s{seed}" if cfg.get("seed_suffix", True) else base
+
+
 # ---------------------------------------------------------------------------
 # runs
 # ---------------------------------------------------------------------------
@@ -149,13 +214,16 @@ def run_se(cfg: dict[str, Any], seed: int, args: argparse.Namespace) -> dict[str
 
     tcfg = TrainConfig.from_dict(cfg.get("train", {}))
     tcfg.seed = seed
-    tcfg.run_name = f"{cfg.get('run_name', 'run')}_s{seed}"
+    tcfg.run_name = _run_name(cfg, seed)
     tcfg.out_dir = _path(tcfg.out_dir)
     if args.device:
         tcfg.device = args.device
     if args.steps:
         tcfg.max_steps = args.steps
-    if args.smoke:
+    thruster = cfg["data"]["kind"] == "thruster"
+    if args.smoke and thruster:
+        _smoke_thruster(tcfg, args)
+    elif args.smoke:
         cfg = copy.deepcopy(cfg)
         cfg["data"] = {"kind": "synthetic", "n_train_items": 4096, "n_val_items": 8}
         tcfg.run_name += "_smoke"
@@ -175,13 +243,20 @@ def run_se(cfg: dict[str, Any], seed: int, args: argparse.Namespace) -> dict[str
     fs = int(adapter.sample_rate)
     train_ds, val_ds = build_datasets(cfg, fs, seed, tcfg.segment_s,
                                       tcfg.val_segment_s or tcfg.segment_s)
+    val_fn = None
+    if thruster:
+        from uwse.thruster.validate import SEDevSISDR
+
+        val_fn = SEDevSISDR(dev_items(cfg, smoke=args.smoke))
+        print(f"[dev] input SI-SDR {np.mean(val_fn.input_sisdr):.2f} dB", flush=True)
     print(f"[train] {tcfg.run_name}: adapter={a['name']} fs={fs} data={cfg['data']['kind']} "
           f"accum={tcfg.resolved_accum()} device={tcfg.resolved_device()}", flush=True)
     if args.dry_run:
         item = train_ds[(0, 0)]
-        print(f"[dry-run] first item: noisy {tuple(item[0].shape)} target {tuple(item[1].shape)}")
+        print(f"[dry-run] first item: noisy {tuple(item[0].shape)} target {tuple(item[1].shape)} "
+              f"meta {json.dumps({k: v for k, v in item[2].items() if k != 'path'}, default=str)}")
         return {"dry_run": True}
-    res = train(adapter, train_ds, val_ds, tcfg)
+    res = train(adapter, train_ds, val_ds, tcfg, val_fn=val_fn)
     out = {"run_dir": res.run_dir, "step": res.step, "best_val": res.best_val,
            "best_step": res.best_step, "stopped_early": res.stopped_early,
            "throughput_audio_s_per_compute_s": res.throughput_compute,
@@ -197,31 +272,52 @@ def run_whisper(cfg: dict[str, Any], seed: int, args: argparse.Namespace) -> dic
 
     tcfg = TrainConfig.from_dict(cfg.get("train", {}))
     tcfg.seed = seed
-    tcfg.run_name = f"{cfg.get('run_name', 'run')}_s{seed}"
+    tcfg.run_name = _run_name(cfg, seed)
     tcfg.out_dir = _path(tcfg.out_dir)
     if args.device:
         tcfg.device = args.device
     if args.steps:
         tcfg.max_steps = args.steps
+    thruster = cfg["data"]["kind"] == "thruster"
+    if args.smoke and thruster:
+        _smoke_thruster(tcfg, args)
     _check_not_datasets(tcfg.out_dir)
     w = cfg.get("whisper", {})
     lora = LoRASpec(**(w.get("lora") or {}))
     if "target_modules" in (w.get("lora") or {}):
         lora.target_modules = tuple(lora.target_modules)
-    if args.smoke:
+    if args.smoke and not thruster:
         raise SystemExit("--smoke is not defined for C8 (needs transcripts); use --steps 20")
     seed_everything(seed, tcfg.deterministic)
     train_ds, val_ds = build_datasets(cfg, 16000, seed, None, None)
-    transcripts = load_librispeech_transcripts(_path(cfg["data"]["transcripts_root"]))
-    train_ds, val_ds = TranscribedAudio(train_ds, transcripts), TranscribedAudio(val_ds, transcripts)
+    val_fn = None
+    if thruster:
+        from uwse.thruster.validate import WhisperDevWER
+
+        transcripts = {r["utt_id"]: r["text"] for r in load_file_list(cfg["data"]["file_list"])}
+        val_fn = WhisperDevWER(dev_items(cfg, smoke=args.smoke),
+                               batch_size=int((cfg.get("dev") or {}).get("batch_size", 8)))
+    else:
+        transcripts = load_librispeech_transcripts(_path(cfg["data"]["transcripts_root"]))
+    train_ds = TranscribedAudio(train_ds, transcripts)
+    val_ds = TranscribedAudio(val_ds, transcripts) if val_ds is not None else None
+    print(f"[train] {tcfg.run_name}: whisper_lora data={cfg['data']['kind']} "
+          f"batch={tcfg.batch_size} accum={tcfg.resolved_accum()} device={tcfg.resolved_device()}",
+          flush=True)
     if args.dry_run:
         wav, text = train_ds[(0, 0)]
         print(f"[dry-run] first item: audio {tuple(wav.shape)} text {text[:60]!r}")
         return {"dry_run": True}
     res = train_whisper_lora(train_ds, val_ds, tcfg, model_name=w.get("model", "openai/whisper-large-v3"),
-                             lora=lora, gradient_checkpointing=bool(w.get("gradient_checkpointing", True)))
-    return {"run_dir": res.run_dir, "step": res.step, "best_val": res.best_val,
-            "throughput_audio_s_per_compute_s": res.throughput_compute}
+                             lora=lora, gradient_checkpointing=bool(w.get("gradient_checkpointing", True)),
+                             val_fn=val_fn)
+    out = {"run_dir": res.run_dir, "step": res.step, "best_val": res.best_val,
+           "best_step": res.best_step, "stopped_early": res.stopped_early,
+           "throughput_audio_s_per_compute_s": res.throughput_compute,
+           "throughput_audio_s_per_wall_s": res.throughput_wall}
+    with open(os.path.join(res.run_dir, "condition.yaml"), "w", encoding="utf-8") as f:
+        yaml.safe_dump(cfg, f, sort_keys=False)
+    return out
 
 
 def main(argv: list[str] | None = None) -> list[dict[str, Any]]:

@@ -279,3 +279,24 @@ def test_keep_every_saves_step_checkpoints(tmp_path):
     res = train(_adapter(), _ds(), _ds(4, seed=99), cfg)
     kept = sorted(f for f in os.listdir(res.run_dir) if f.startswith("ckpt_step"))
     assert kept == ["ckpt_step000010.pt", "ckpt_step000020.pt", "ckpt_step000025.pt"]
+
+
+def test_val_fn_replaces_val_loss(tmp_path):
+    """A custom selection metric (dev SI-SDR / dev WER): eval mode, no grad, extras logged."""
+    seq = iter([5.0, 3.0, 4.0, 4.5, 6.0, 7.0])
+    seen = []
+
+    def val_fn(adapter):
+        seen.append((adapter.model.training, torch.is_grad_enabled()))
+        v = next(seq)
+        return v, {"dev_metric": -v}
+
+    cfg = _cfg(tmp_path, max_steps=100, eval_every=2, patience=3)
+    res = train(_adapter(), _ds(), None, cfg, val_fn=val_fn)
+    assert seen and all(t == (False, False) for t in seen)
+    assert res.best_step == 4 and res.best_val == 3.0
+    assert res.stopped_early and res.step == 10
+    rows = [r for r in _log(res.run_dir) if "val_loss" in r]
+    assert [r["dev_metric"] for r in rows] == [-5.0, -3.0, -4.0, -4.5, -6.0]
+    assert all("val_s" in r for r in rows)
+    assert os.path.isfile(os.path.join(res.run_dir, "best.pt"))

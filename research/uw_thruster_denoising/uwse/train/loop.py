@@ -373,12 +373,18 @@ class _JsonlLog:
 def fit(trainable: Trainable, train_ds: Dataset, val_ds: Dataset | None, cfg: TrainConfig,
         collate_fn: Callable[[list[Any]], Any] | None = None,
         val_collate_fn: Callable[[list[Any]], Any] | None = None,
-        device: torch.device | None = None) -> TrainResult:
+        device: torch.device | None = None,
+        val_fn: Callable[[], float | tuple[float, dict[str, Any]]] | None = None) -> TrainResult:
     """Train `trainable` on keys streamed by `StepBatchSampler` (see module docstring).
 
     `train_ds[(index, crop_seed)]` must return one item; `val_ds[i]` (int
     keys) is iterated in order. Nothing here knows about audio models: the
     loss and the audio duration of a batch come from `trainable.batch_loss`.
+
+    ``val_fn`` (optional) replaces the validation loss: it is called every
+    ``eval_every`` steps with the model in eval mode, under ``torch.no_grad`` and the
+    run's autocast, and returns the selection metric (lower is better, e.g. minus the
+    dev SI-SDR, or the dev WER), optionally with a dict of extra values to log.
     """
     device = device or cfg.resolved_device()
     collate_fn = collate_fn or _default_collate
@@ -447,7 +453,8 @@ def fit(trainable: Trainable, train_ds: Dataset, val_ds: Dataset | None, cfg: Tr
 
     stop_at = cfg.max_steps if cfg.stop_at is None else min(cfg.max_steps, cfg.stop_at)
     # a run that already early-stopped stays stopped when the same command is relaunched
-    stopped_early = bool(resumed and val_loader is not None and bad_evals >= cfg.patience)
+    has_val = val_loader is not None or val_fn is not None
+    stopped_early = bool(resumed and has_val and bad_evals >= cfg.patience)
     start_step = step
     steady: tuple[int, float, float] | None = None  # (step, audio_seen, compute_total)
     history: list[dict[str, Any]] = []
@@ -542,9 +549,21 @@ def fit(trainable: Trainable, train_ds: Dataset, val_ds: Dataset | None, cfg: Tr
                 win["n"] = 0
 
             evaluated = False
-            if val_loader is not None and (step % cfg.eval_every == 0 or step == cfg.max_steps):
+            if has_val and (step % cfg.eval_every == 0 or step == cfg.max_steps):
                 evaluated = True
-                val = evaluate(trainable, val_loader, device, cfg, cfg.max_val_batches)
+                extras: dict[str, Any] = {}
+                t_val = time.perf_counter()
+                if val_fn is not None:
+                    trainable.set_train(False)
+                    try:
+                        with torch.no_grad(), _amp_ctx(device, cfg):
+                            r = val_fn()
+                    finally:
+                        trainable.set_train(True)
+                    val, extras = (float(r[0]), dict(r[1])) if isinstance(r, tuple) else (float(r), {})
+                else:
+                    val = evaluate(trainable, val_loader, device, cfg, cfg.max_val_batches)
+                extras["val_s"] = time.perf_counter() - t_val
                 improved = val < best_val - cfg.min_delta
                 if improved:
                     best_val, best_step, bad_evals = val, step, 0
@@ -552,7 +571,7 @@ def fit(trainable: Trainable, train_ds: Dataset, val_ds: Dataset | None, cfg: Tr
                 else:
                     bad_evals += 1
                 row = {"step": step, "val_loss": val, "best_val": best_val,
-                       "best_step": best_step, "bad_evals": bad_evals}
+                       "best_step": best_step, "bad_evals": bad_evals, **extras}
                 log.write(row)
                 history.append(row)
                 tqdm.write(f"[{cfg.run_name}] step {step} val {val:.5g} best {best_val:.5g}"
@@ -570,7 +589,7 @@ def fit(trainable: Trainable, train_ds: Dataset, val_ds: Dataset | None, cfg: Tr
     finally:
         pbar.close()
 
-    if val_loader is None and os.path.isfile(last_path):
+    if not has_val and os.path.isfile(last_path):
         shutil.copyfile(last_path, best_path)  # no validation: best == last
     if steady is not None and step > steady[0]:
         tp_steady = (audio_seen - steady[1]) / max(compute_total - steady[2], 1e-9)
@@ -596,7 +615,9 @@ def fit(trainable: Trainable, train_ds: Dataset, val_ds: Dataset | None, cfg: Tr
 
 
 def train(adapter: SEAdapter, train_ds: Dataset, val_ds: Dataset | None,
-          cfg: TrainConfig | dict[str, Any]) -> TrainResult:
+          cfg: TrainConfig | dict[str, Any],
+          val_fn: Callable[[SEAdapter], float | tuple[float, dict[str, Any]]] | None = None
+          ) -> TrainResult:
     """Fine-tune an `SEAdapter` on (noisy, target, meta) pair datasets.
 
     On return the adapter holds the best-validation weights (best.pt; equal to
@@ -618,7 +639,8 @@ def train(adapter: SEAdapter, train_ds: Dataset, val_ds: Dataset | None,
     if val_ds is not None and not isinstance(val_ds, SegmentDataset):
         val_ds = SegmentDataset(val_ds, int(round((cfg.val_segment_s or cfg.segment_s) * fs)))
     trainable = AdapterTrainable(adapter, cfg.param_mode)
-    res = fit(trainable, train_ds, val_ds, cfg, device=device)
+    res = fit(trainable, train_ds, val_ds, cfg, device=device,
+              val_fn=(lambda: val_fn(adapter)) if val_fn is not None else None)
     # leave the adapter holding the selected (best-on-sim-val) weights, as C8 does;
     # last.pt keeps the final weights for resuming
     best = os.path.join(res.run_dir, "best.pt")

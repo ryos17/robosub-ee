@@ -1,0 +1,57 @@
+# S3 of the thruster study (plan Task 4.3): Whisper large-v3 + LoRA (r 8, alpha 32,
+# dropout 0.05, q_proj/v_proj; from c8_whisper_lora.yaml) trained with CE on
+# ThrusterPairs noisy audio (whole LibriSpeech utterances <= 20 s) and their transcripts.
+# Checkpoint selection: best real-dev corpus WER, greedy decoding of 70 train-side
+# dev cuts (35 sentences x L1/L2, one channel each, rotating over ch0-3).
+# Output: runs/s3_whisper_lora_thruster/best.pt (peft LoRA state dict, keys of
+# peft.get_peft_model_state_dict; "lora": {r, alpha, dropout, target_modules}) and,
+# after training ends, runs/s3_whisper_lora_thruster/lora_adapter_best/ (peft folder).
+# Launch (lambda1): CUDA_VISIBLE_DEVICES=2 python scripts/train.py --config configs/s3_whisper_lora_thruster.yaml
+run_name: s3_whisper_lora_thruster
+seed_suffix: false
+condition: S3
+task: whisper_lora
+whisper:
+  model: openai/whisper-large-v3
+  gradient_checkpointing: true
+  lora:
+    r: 8
+    alpha: 32
+    dropout: 0.05
+    target_modules: [q_proj, v_proj]
+data:
+  kind: thruster
+  file_list: data/librispeech_train.jsonl
+  prepared: data/prepared
+  n_train_items: 1000000
+  snr_range: [-15.0, 5.0]
+  level_dbfs_range: [-35.0, -15.0]
+  ir_stretch: 0.02
+  max_utt_s: 20.0
+dev:
+  levels: [L1, L2]
+  channels: rotate       # 70 items
+  max_items: null
+  smoke_items: 16
+  batch_size: 8
+train:
+  out_dir: runs
+  lr: 1.0e-3
+  betas: [0.9, 0.999]
+  weight_decay: 0.0
+  warmup_steps: 1000
+  max_steps: 15000
+  grad_clip: 5.0
+  param_mode: lora
+  segment_s: 12.5          # informational (accum_steps is explicit)
+  batch_size: 8
+  accum_steps: 1
+  amp: true
+  amp_dtype: fp16
+  eval_every: 1000
+  patience: 5
+  log_every: 50
+  ckpt_every: 1000
+  num_workers: 6
+  val_num_workers: 0
+seeds: [0]
