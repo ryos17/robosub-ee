@@ -212,3 +212,76 @@ def test_tfgridnet_zero_shot():
     noisy, _ = _noise_tone(se.sample_rate)
     y = se.enhance(noisy)
     assert y.shape == noisy.shape and torch.isfinite(y).all()
+
+
+def _tfgridnet_or_skip():
+    try:
+        se = A.build("tfgridnet_urgent25", device=_device())
+        se.load_pretrained()
+    except ImportError as e:
+        pytest.skip(str(e))
+    return se
+
+
+def _speech_noise_pair(fs: int, seconds: float = 2.0, batch: int = 2, seed: int = 1):
+    g = np.random.default_rng(seed)
+    n = int(seconds * fs)
+    t = np.arange(n) / fs
+    env = np.clip(np.sin(2 * np.pi * 3.0 * t), 0, None) ** 2
+    f0 = 140 * (1 + 0.05 * np.sin(2 * np.pi * 0.7 * t))
+    ph = 2 * np.pi * np.cumsum(f0) / fs
+    s = 0.1 * env * sum(np.sin(k * ph) / k for k in range(1, 25))
+    clean = np.stack([s * (1 + 0.2 * k) for k in range(batch)])
+    noisy = clean + 0.03 * g.standard_normal(clean.shape)
+    return (torch.from_numpy(noisy.astype(np.float32)), torch.from_numpy(clean.astype(np.float32)))
+
+
+@pytest.mark.network
+@pytest.mark.gpu
+def test_tfgridnet_forward_train_matches_enhance():
+    se = _tfgridnet_or_skip()
+    se.eval()
+    noisy, _ = _speech_noise_pair(se.sample_rate)
+    y_enh = se.enhance(noisy).float()
+    with torch.no_grad():
+        y_tr = se.forward_train(noisy.to(se.device)).float().cpu()
+    assert y_tr.shape == noisy.shape
+    # enhance() peak-normalises to 0.9 (SeparateSpeech normalize_output_wav)
+    y_tr = y_tr / y_tr.abs().amax(dim=1, keepdim=True) * 0.9
+    rel = float((y_tr - y_enh).norm() / y_enh.norm())
+    assert rel < 1e-3, rel
+
+
+@pytest.mark.network
+@pytest.mark.gpu
+def test_tfgridnet_one_step_lowers_loss():
+    se = _tfgridnet_or_skip()
+    params = list(se.trainable_params("full"))
+    assert len(params) > 10 and sum(p.numel() for p in params) > 8_000_000
+    noisy, clean = _speech_noise_pair(se.sample_rate)
+    noisy, clean = noisy.to(se.device), clean.to(se.device)
+    se.train()
+    opt = torch.optim.Adam(params, lr=1e-4)
+    l0 = se.loss(noisy, clean)
+    assert l0.dim() == 0 and torch.isfinite(l0)
+    opt.zero_grad()
+    l0.backward()
+    opt.step()
+    with torch.no_grad():
+        l1 = se.loss(noisy, clean)
+    assert float(l1) < float(l0), (float(l0), float(l1))
+
+
+@pytest.mark.network
+@pytest.mark.gpu
+def test_tfgridnet_checkpoint_roundtrip(tmp_path):
+    se = _tfgridnet_or_skip()
+    p0 = next(iter(se.trainable_params("full")))
+    with torch.no_grad():
+        p0.add_(0.01)
+    want = p0.detach().clone()
+    se.save_checkpoint(str(tmp_path / "x.pt"), step=3)
+    se2 = _tfgridnet_or_skip()
+    se2.load_checkpoint(str(tmp_path / "x.pt"))
+    got = next(iter(se2.trainable_params("full")))
+    assert torch.equal(got.detach(), want)
