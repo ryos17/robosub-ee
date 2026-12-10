@@ -41,3 +41,6 @@ research/hydrophone_compensation
 # VSCode Local History (each .history dir has its own .git — was clashing as a
 # phantom submodule; see gen3/PCBs/Micro_Breakout)
 .history/
+
+# leftover local data from the retired uw_speech_enhancement project (never committed)
+research/uw_speech_enhancement/
