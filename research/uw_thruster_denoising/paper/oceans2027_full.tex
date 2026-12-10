@@ -183,8 +183,8 @@ thrusters-off cut of the same sentence and channel, are used only to choose chec
 the URGENT~2025 TF-GridNet baseline (\StwoParams\,M parameters, \FsWork\,kHz) without any
 adaptation. \textbf{S2} is the same TF-GridNet, all parameters fine-tuned on the training mixtures,
 in front of the same Whisper. \textbf{S3} feeds the unprocessed cut to Whisper large-v3 with a LoRA
-adapter trained on the same mixtures and their transcripts. S1 thus isolates what thruster-specific
-training adds to a universal enhancer, and S2 and S3 compare adapting the front end with adapting the
+adapter trained on the same mixtures and their transcripts. Comparing S2 with S1 thus isolates what
+thruster-specific training adds to a universal enhancer, and S2 and S3 compare adapting the front end with adapting the
 recognizer on identical training data. Whisper decoding is the same for all systems: English,
 beam~\BeamSize, temperature~0.
 
