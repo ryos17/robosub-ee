@@ -285,3 +285,17 @@ def test_tfgridnet_checkpoint_roundtrip(tmp_path):
     se2.load_checkpoint(str(tmp_path / "x.pt"))
     got = next(iter(se2.trainable_params("full")))
     assert torch.equal(got.detach(), want)
+
+
+@pytest.mark.network
+@pytest.mark.gpu
+def test_tfgridnet_loss_under_bf16_autocast():
+    se = _tfgridnet_or_skip()
+    if se.device.type != "cuda":
+        pytest.skip("bf16 autocast path is the CUDA training path")
+    noisy, clean = _speech_noise_pair(se.sample_rate)
+    se.train()
+    with torch.autocast(device_type="cuda", dtype=torch.bfloat16):
+        loss = se.loss(noisy.to(se.device), clean.to(se.device))
+    assert torch.isfinite(loss)
+    loss.backward()

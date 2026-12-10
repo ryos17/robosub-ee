@@ -51,6 +51,28 @@ def multires_mag_l1(est: Tensor, ref: Tensor, fft_sizes=(256, 512, 768, 1024)) -
     return total / len(fft_sizes)
 
 
+def _patch_bf16_complex(separator: torch.nn.Module) -> None:
+    """Let the separator run under bf16 autocast.
+
+    TFGridNetV3 builds its complex output with ``torch.complex``, which rejects
+    bfloat16; cast the real/imag parts to float32 first (a no-op outside autocast).
+    """
+    import sys
+
+    mod = sys.modules.get(type(separator).__module__)
+    f = getattr(mod, "new_complex_like", None)
+    if f is None or getattr(f, "_uwse_bf16", False):
+        return
+
+    def new_complex_like(ref, real_imag):
+        if isinstance(real_imag, tuple) and any(t.dtype == torch.bfloat16 for t in real_imag):
+            real_imag = tuple(t.float() for t in real_imag)
+        return f(ref, real_imag)
+
+    new_complex_like._uwse_bf16 = True
+    mod.new_complex_like = new_complex_like
+
+
 @register("tfgridnet_urgent25")
 class TFGridNetURGENTAdapter(SEAdapter):
     """Zero-shot TF-GridNet (URGENT 2025 challenge baseline)."""
@@ -117,6 +139,7 @@ class TFGridNetURGENTAdapter(SEAdapter):
         if self.separator is None:
             self.load_pretrained()
         m = self.model
+        _patch_bf16_complex(m.separator)
         x, was_1d = as_batch(noisy)
         x = x.to(self.device, torch.float32)
         B, T = x.shape
