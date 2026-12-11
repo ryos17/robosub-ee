@@ -1,150 +1,152 @@
 # Underwater thruster denoising
 
-**Status (2026-12-09):** first pool session recorded. Clean, L1 and L2 takes
-are good; L3 was lost to a sub reboot and will not be re-recorded, so the
-dataset has two noise levels. The keyboard-driven take is not recorded.
+**Status (2026-12-10):** all four systems trained and evaluated on the test
+side; the OCEANS 2027 abstract and full paper in `paper/` are complete drafts
+built from `paper/results.tex`. Open: a fresh-clone reproduction check and an
+adversarial review of the claims.
 
-Speech played through an underwater speaker, recorded on the sub's four
-hydrophones while the sub's own thrusters run at fixed levels. The goal is a
-paired dataset — the same 9.5 minutes of speech, clean and under thruster noise
-at several known SNRs — for training and testing denoisers against the noise
-the vehicle really makes. This replaces the bubble/distance protocol in
-[`../uw_speech_enhancement/POOL_RECORDING/`](../uw_speech_enhancement/POOL_RECORDING/)
-as the focus of the pool work.
+## What the study is
 
-## Setup
+When an AUV listens for speech through its own hydrophones, its thrusters mask
+the speech. We recorded the same speech in a pool through the RoboSub's four
+hydrophones three times, once with the thrusters off and twice with the
+vertical thrusters at fixed levels (L1, PWM 1367; L2, PWM 1313), and ask
+whether a thruster-trained speech-enhancement front end or a thruster-adapted
+recognizer serves Whisper better. Four systems are compared:
 
-- **Speaker:** caged LL916C on the pool floor, along the wall, at max volume.
-- **Recorder:** the sub's four hydrophones on the two Daisy Seed boards
-  (`stream_audio.cpp`, 96 kHz / 24-bit), recorded with the
-  [`whisper_ivc`](../whisper_ivc/) web UI (`stream_transcribe.py --web`,
-  manual Start/Stop). Each take is `data/<session>/raw/ch0..ch3/0.wav` on the
-  Orin.
-- **Thrusters:** the four vertical thrusters (4–7) driven "up" by pasting an
-  8-PWM line into the Teensy's serial port; the four horizontal ones sit at
-  1496. Lines are below.
-
-### Input gain fix (prerequisite)
-
-The streaming firmware used to apply a fixed ×100 (+40 dB) digital gain before
-the PCM clamp, so thruster noise clipped badly (up to 23% of samples on ch1).
-The firmware now boots at gain 1.0 (0 dB) and takes a runtime `gain <x>`
-command; see [`gen2/daisyseed_firmware/`](../../gen2/daisyseed_firmware/). At
-24-bit this costs nothing: the in-band noise floor with the thrusters off is
-about −98 dBFS, and none of the takes below clipped.
-
-## The speech file
-
-`speech_10min.wav` (48 kHz / 24-bit, 9.49 min) is a byte-exact copy of the v1
-bench's `session/bubble.wav`: 68 LibriSpeech test-clean sentences in 8 blocks,
-with an alignment chirp at each block edge and 3.25 s of silence at the end
-for the room to decay. Build it after the v1 bench exists:
-
-```sh
-python research/uw_speech_enhancement/get_audio.py        # if data/bench/v1 is missing
-python research/uw_thruster_denoising/scripts/make_speech_10min.py
-python research/uw_thruster_denoising/scripts/verify_transcript.py
-```
-
-This writes `uw_speech_enhancement/data/bench/thruster/` (git-ignored):
-`speech_10min.wav`, `speech_10min.json` (sentence times, transcripts and chirp
-times) and `speech_10min_transcript.tsv`. The verifier checks every transcript
-against LibriSpeech's `.trans.txt` (68/68 match) and every sentence's timing
-against the source audio (correlation ≥ 0.998, offset ≤ 2 samples).
-
-## Thruster levels
-
-SNR here means the active-speech level of the clean take over the thruster
-noise level, both in the 300 Hz–8 kHz band, averaged over the four channels.
-The per-channel spread is large (ch1/ch3 hear the thrusters up to ~14 dB more
-than ch0/ch2), so every take is labelled with its measured SNR.
-
-Calibration with short (~6 s) thruster runs at max speaker volume:
-
-| Vertical PWM | Mean SNR |
+| ID | System |
 |---|---|
-| 1431 | +7.8 dB |
-| 1420 | +0.4 dB |
-| 1404 | −2.3 dB |
-| 1367 | +0.1 dB |
-| 1313 | −5.6 dB |
-| 1272 | −10.7 dB |
+| S0 | Whisper large-v3 on the noisy hydrophone signal |
+| S1 | URGENT 2025 TF-GridNet (`kohei0209/tfgridnet_urgent25`), zero-shot, then Whisper |
+| S2 | the same TF-GridNet fine-tuned on simulated thruster mixtures, then Whisper |
+| S3 | Whisper large-v3 with a LoRA fine-tuned on the same mixtures |
 
-Noise does not rise smoothly with PWM: 1431 → 1420 jumps about 8 dB, and
-1420, 1404 and 1367 all land within 2 dB of each other. Use the levels below
-rather than interpolating.
+The training mixtures are LibriSpeech train-clean convolved with the pool
+impulse responses measured on the train side, plus thruster noise recorded on
+the train side, at −15 to +5 dB SNR. The split is in time: sentences 0–34
+(blocks 0–3) supply the impulse responses, the noise bank and a real dev set
+for checkpoint selection; sentences 35–57 (blocks 4–6, 23 sentences × 4
+hydrophones) are the test set and are used for nothing else. Playback stopped
+early in every take, so sentences 58–67 are missing.
 
-Lines to paste (the last one stops all thrusters; the Teensy holds the last
-line it got, there is no watchdog):
+Metrics: WER (Whisper normalizer, corpus WER); PESQ-WB, ESTOI and SI-SDR
+against the time-aligned thrusters-off recording of the same sentence and
+hydrophone; DNSMOS P.835/P.808 and TorchAudio-SQUIM; 95 % sentence-cluster
+bootstrap intervals; Holm-corrected paired tests against S0 and head-to-head
+(S2−S1, S3−S2, S3−S1).
 
-```
-1496 1496 1496 1496 1367 1367 1367 1367
-1496 1496 1496 1496 1313 1313 1313 1313
-1496 1496 1496 1496 1272 1272 1272 1272
-1500 1500 1500 1500 1500 1500 1500 1500
-```
+The design, with the findings from data preparation, is
+[`docs/2026-12-10-thruster-denoising-design.md`](docs/2026-12-10-thruster-denoising-design.md);
+the task-by-task plan is
+[`docs/2026-12-10-thruster-denoising-plan.md`](docs/2026-12-10-thruster-denoising-plan.md).
 
-[`scripts/thruster_hold.py`](scripts/thruster_hold.py) does the same from a
-script: it holds a level for N minutes, re-sending once a second, and always
-sends the stop line on exit, Ctrl-C or hang-up.
+## Results
 
-## Session 1 (sub clock 2026-11-17)
+The headline tables are in `runs/results/summary.md` (written by
+`scripts/make_results.py`; `runs/` is git-ignored, so regenerate it or copy it
+from lambda1). The same numbers are the macros in
+[`paper/results.tex`](paper/results.tex), and `paper/fig_results.pdf` plots WER
+and DNSMOS OVRL by system and level.
 
-| Take | Session | Vertical PWM | Mean SNR | Notes |
-|---|---|---|---|---|
-| clean | `2026_1117_001004` | — | ≈ +40 dB over the floor | speech starts 3.77 s in |
-| L1 | `2026_1117_002518` | 1367 | −1.8 dB | starts 8.17 s in |
-| L2 | `2026_1117_003538` | 1313 | −7.4 dB | starts 19.07 s in |
-| L3 | `2026_1117_004636` | 1272 | — | **lost**, not re-recorded |
+Test-set WER (%), 95 % CIs in the summary:
 
-All three good takes are complete and unclipped; thruster noise held within
-±0.5 dB over each 9-minute take. Every level landed about 2 dB below its
-calibration value because the speech in this session's clean take was quieter
-than in the calibration take (ch0 −63.8 vs −55.3 dBFS).
+| System | L1 | L2 |
+|---|---|---|
+| thrusters off (ceiling) | 2.4 | — |
+| S0 Whisper | 8.2 | 25.6 |
+| S1 zero-shot TF-GridNet | 6.6 | 22.0 |
+| S2 fine-tuned TF-GridNet | 5.6 | 13.8 |
+| S3 Whisper LoRA | 5.1 | 16.2 |
 
-**L3 was lost.** The web UI holds a take in memory and writes it only when Stop
-is pressed. The sub lost power (most likely a brownout after ~30 minutes of
-thruster runs) within seconds of Stop, before the kernel flushed the files, so
-all four are 0 bytes. Nothing is recoverable: the swap is zram and the data
-blocks were never allocated. L3 was dropped rather than re-recorded. Check the
-battery before any future long thruster takes.
+The zero-shot enhancer raises SI-SDR, ESTOI and DNSMOS a lot but its WER
+change is not significant. Training on the recorded thruster noise helps the
+recognizer whether it goes into the front end (S2) or into Whisper (S3): both
+beat S0 at both levels and S1 at L2, and S2 and S3 are not significantly
+different. S2's gain over S1 shows in PESQ-WB and (at L2) WER, hardly in SI-SDR or
+DNSMOS, and SQUIM rates S2 below S1.
 
-## Measuring a take
+## Data
 
-Run on the Orin from `research/whisper_ivc/data/` (copy the scripts and the
-source files to `/tmp` first):
+Everything under `data/` and `runs/` is git-ignored.
+
+- `data/uw_thruster/`: the raw recordings of 2026-12-09 (source programme,
+  three takes × four channels at 96 kHz / 24-bit). Its own `README.md`
+  covers the pool, speaker, hydrophones and thruster commands. Read-only.
+  A third level (PWM 1272) was lost to a power loss on the sub and not
+  re-recorded. The takes rely on the Daisy firmware's runtime gain (booting
+  at 0 dB instead of a fixed +40 dB, which clipped thruster noise); see
+  [`gen2/daisyseed_firmware/`](../../gen2/daisyseed_firmware/). The session
+  log with the PWM calibration runs is in this README's git history
+  (before 2026-12-10).
+- `data/prepared/`: generated by `scripts/prepare.py` (alignment, 16 kHz
+  sentence cuts, IRs, noise bank, test-side SNR). Layout in
+  [`data/README.md`](data/README.md).
+- `data/librispeech_train.jsonl`: the training-speech list
+  (`scripts/librispeech_list.py`; on lambda1 LibriSpeech is read from
+  `/datasets/speech/LibriSpeech`, read-only).
+- `runs/<run_name>/`: training runs; `runs/eval/<system>/<side>/metrics.jsonl`:
+  per-item evaluation rows; `runs/results/`: summary tables.
+
+## Reproduce
+
+From this folder, in the `uwse` conda env (`environment.yml`; on a Mac
+`environment-mac.yml`). The torch-free steps and tests also run in the light
+`uwse-session` env.
 
 ```sh
-# 1. source envelope, once, on the laptop
-python scripts/env_align.py make speech_10min.wav src_env.npy
-# 2. where the speech starts in each take (robust to thruster noise)
-python env_align.py src_env.npy 2026_1117_001004 2026_1117_002518
-# 3. SNR against the clean take, with the offsets from step 2
-python snr_take.py 2026_1117_001004 2026_1117_002518 src_head30.wav speech_10min.json 3.77 8.17
+# 1. data preparation (~10 min on a laptop CPU, torch-free)
+python scripts/prepare.py --data data/uw_thruster --out data/prepared
+python scripts/librispeech_list.py
+
+# 2. baseline evaluation: ceiling, S0, S1 (test side; --side dev for the real dev set)
+python scripts/evaluate.py --system clean --side test
+python scripts/evaluate.py --system S0 --side test
+python scripts/evaluate.py --system S1 --side test
+
+# 3. training (one GPU each)
+CUDA_VISIBLE_DEVICES=1 python scripts/train.py --config configs/s2_tfgridnet_thruster.yaml
+CUDA_VISIBLE_DEVICES=2 python scripts/train.py --config configs/s3_whisper_lora_thruster.yaml
+
+# 4. evaluate the selected checkpoints
+python scripts/evaluate.py --system S2 --ckpt runs/s2_tfgridnet_thruster/best.pt --side test
+python scripts/evaluate.py --system S3 --ckpt runs/s3_whisper_lora_thruster/best.pt --side test
+
+# 5. statistics, paper/results.tex, paper/fig_results.pdf, runs/results/summary.md
+python scripts/make_results.py
+
+# 6. paper
+cd paper && latexmk -pdf oceans2027_abstract.tex && latexmk -pdf oceans2027_full.tex
 ```
 
-`src_head30.wav` is the first 30 s of `speech_10min.wav`. Always pass the
-offsets: the plain cross-correlation `snr_take.py` falls back on picks the wrong
-start under heavy thruster noise (it put L2 at 35.4 s instead of 19.1 s).
+Run long steps in tmux on lambda1 (sessions named `{gpu}_uwthr_<what>`).
+`python -m pytest -q` runs the test suite.
 
-Other scripts in [`scripts/`](scripts/): `clip_check.py` (peak, RMS, samples at
-full scale, flat-top runs), `clip_timeline.py` (clipping and RMS per second),
-`band_energy.py` (where the noise energy sits), `snr_levels.py` (the short
-calibration runs above).
+## Repository map
 
-## Keyboard-driven take (not recorded)
+| Path | What it is |
+|---|---|
+| `uwse/thruster/` | study-specific code: source layout and split, chirp alignment, IR estimation, noise bank, training pairs, real dev set, non-intrusive scorer |
+| `uwse/adapters/` | enhancement models behind one interface (TF-GridNet is the one this study uses) |
+| `uwse/evaluation/` | Whisper ASR wrapper, text normalization, intrusive metrics, alignment helpers, bootstrap statistics |
+| `uwse/train/` | training loop for enhancers and the Whisper-LoRA trainer |
+| `uwse/uwsim/` | noise mixing at a band-limited SNR (used by the training pairs) |
+| `configs/` | `s2_tfgridnet_thruster.yaml`, `s3_whisper_lora_thruster.yaml` |
+| `scripts/prepare.py`, `librispeech_list.py`, `train.py`, `evaluate.py`, `summarize_eval.py`, `make_results.py` | the pipeline above |
+| `scripts/fetch_librispeech.py` | downloads LibriSpeech |
+| `paper/` | `oceans2027_abstract.tex` (2 pages), `oceans2027_full.tex`, `facts.tex` (hand-written recording facts), `results.tex` and `fig_results.pdf` (generated), `refs.bib` |
+| `docs/` | design, plan, background notes, and the venue survey (`venues.md`, `venues.html`) |
+| `tests/` | pytest suite |
 
-The RoboSub repo's teleop drives the sub from the laptop keyboard through a
-NATS broker. [`teleop/teleop_up.sh`](teleop/teleop_up.sh) starts the sub side
-(NATS, `ros2 launch main hardware.py`, `ros2 run manual keyboard`) in tmux
-session `cpu_robosub_teleop`; `teleop_up.sh down` stops it and sends neutral
-PWM. [`teleop/keyboard_teleop.sh`](teleop/keyboard_teleop.sh) is the laptop
-side: it forwards port 4222 over SSH and runs the RoboSub repo's
-`manual/keyboard_local.py` from a RoboSub checkout (`ROBOSUB_DIR`, default
-`~/Documents/repos/RoboSub`; needs `nats-py`, `dataclasses-json` and `pynput`,
-and macOS Input Monitoring permission for the terminal).
+## Session scripts and teleop
 
-While teleop runs, the arduino node owns the Teensy and overrides pasted PWM
-lines, so do the fixed-level takes first. Close any other serial monitor on the
-Teensy before starting. Teleop force is capped at 1.0 (default 0.5), well below
-the fixed levels, so expect a high SNR.
+Scripts used during the pool session (run on the Orin or laptop, not part of
+the pipeline): `scripts/thruster_hold.py` holds the vertical thrusters at a
+PWM for N minutes and always sends the stop line on exit;
+`env_align.py`, `snr_take.py` and `snr_levels.py` measured each take's start
+offset and SNR on the day; `clip_check.py`, `clip_timeline.py` and
+`band_energy.py` check clipping and where the noise energy sits.
+
+`teleop/teleop_up.sh` starts keyboard teleop on the sub (NATS, the hardware
+launch and the keyboard node in tmux `cpu_robosub_teleop`; `down` stops it and
+sends neutral PWM), and `teleop/keyboard_teleop.sh` is the laptop side. A
+keyboard-driven take was planned but not recorded.

@@ -1,0 +1,9 @@
+# LaTeX build products (the PDFs themselves are committed)
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
