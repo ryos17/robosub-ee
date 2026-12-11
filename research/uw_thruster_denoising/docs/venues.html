@@ -13,7 +13,7 @@
    PICTURE: one row per venue, a diamond for the deadline, a solid bar for the days the conference is held, quarters shaded.
    COLOUR and TYPE: oxford blue band, white panels, magenta for deadlines, teal for the conference itself; Red Hat Display + Text.
    LAYOUT: title band with the chart, plan, then expandable venue cards with fit, difficulty and dates. */
-:root{color-scheme:light dark;--bg:light-dark(#f4f6fb,#070f26);--panel:light-dark(#fff,#0e1a3a);--ink:light-dark(#0b1630,#e8ecf6);--mute:light-dark(#5a6683,#9aa6c4);--line:light-dark(#dfe4ef,#22305a);--band:#0b1f4b;--acc:#e0115f;--held:light-dark(#0f8b8d,#2cc6c8);--term:light-dark(#e9eefa,#13224a);--summer:light-dark(#fff4d9,#2e2610);--sel:light-dark(#fde7f0,#3a0f24)}
+:root{color-scheme:light dark;--bg:light-dark(#f4f6fb,#070f26);--panel:light-dark(#fff,#0e1a3a);--ink:light-dark(#0b1630,#e8ecf6);--mute:light-dark(#5a6683,#9aa6c4);--line:light-dark(#dfe4ef,#22305a);--band:#0b1f4b;--acc:#e0115f;--held:light-dark(#0f8b8d,#2cc6c8);--term:light-dark(#e9eefa,#13224a);--summer:light-dark(#fff4d9,#2e2610);--sel:light-dark(#eef1fa,#182a5c)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
@@ -39,8 +39,12 @@ h1{font-size:clamp(30px,4.4vw,46px)}h2{font-size:24px;margin-bottom:14px}
 .q.t{background:var(--term)}.q.s{background:var(--summer)}
 .ql{position:absolute;top:0;font-size:12px;color:var(--mute);white-space:nowrap;padding-left:3px}
 .ml{position:absolute;bottom:0;font-size:12px;color:var(--mute);transform:translateX(-50%);white-space:nowrap}
+details.cv>summary{list-style:none}details.cv>summary::-webkit-details-marker{display:none}
+details.cv{border-radius:6px}details.cv[open]{background:var(--sel)}
 .vr{cursor:pointer;border-radius:6px;padding:2px 0}
-.vr:hover,.vr:focus-visible{background:var(--sel);outline:none}
+.cbody{padding:6px 10px 14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:10px 26px;font-size:14px}
+.cbody h3{font:600 12px "Red Hat Text",sans-serif;color:var(--mute);margin:0 0 2px}.cbody p{margin:0}.cbody .wide{grid-column:1/-1}.cbody a{color:inherit}
+.vr:hover,.vr:focus-visible{background:var(--sel)}
 .vr .nm{font-size:14px;line-height:1.2;font-weight:600}
 .vr .nm small{display:block;font-weight:400;color:var(--mute);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .vr .nm .pips{margin-left:6px}.vr .nm .pips i{width:7px;height:7px}
@@ -99,21 +103,10 @@ summary .fit{grid-area:f}summary .t1{grid-area:n}summary .dd.a{grid-area:d}summa
 <select id="g" aria-label="Community"><option value="">All fields</option></select>
 <select id="fit" aria-label="Minimum fit"><option value="1">Any fit</option><option value="3" selected>Fit 3+</option><option value="4">Fit 4+</option><option value="5">Fit 5</option></select>
 <select id="when" aria-label="When held"><option value="">Any time</option><option value="t">In a quarter</option><option value="ts">Quarter or summer</option></select>
-<select id="sort" aria-label="Sort"><option value="fit">By fit</option><option value="dl">By deadline</option><option value="easy">Easiest first</option></select>
+<select id="sort" aria-label="Sort"><option value="dl">By deadline</option><option value="fit">By fit</option><option value="easy">Easiest first</option></select>
 <span class="cnt" id="cnt"></span>
 </div><div id="chart"></div></div>
 </div></header>
-
-<section class="band plan"><div class="wrap">
-<h2>Plan</h2>
-<ol><li><b>15 Jan.</b> OCEANS&#x27;27 Aberdeen abstract + student poster competition. Held in summer: UAR grant OK, quarter-only funds not.</li><li><b>Need a quarter.</b> IROS 2027 (1 Mar) or ASLI 2027 (21 Apr), both Autumn. Full paper; no parallel OCEANS submission.</li><li><b>Easy extras.</b> Acoustics &#x27;27 (25 Jan) or UACE2027 (15 Feb): abstract-only talks.</li><li><b>Later.</b> Journal version in IEEE JOE or JASA Express Letters.</li></ol>
-</div></section>
-
-<section class="band" style="padding-top:0"><div class="wrap panel" id="all">
-<h2>Venues</h2>
-
-<div id="list"></div>
-</div></section>
 
 <footer class="band" style="padding-top:0"><div class="wrap">Fit 1–5 = match to this paper. Difficulty 1–5: 1 ≈ all accepted, 3 ≈ 50%, 5 &lt; 25%. Dashed or ? = estimated. Re-check dates on the venue's site.</div></footer>
 
@@ -139,47 +132,37 @@ const months=[];for(let y=2026,m=11;y<2028||m<6;){months.push([y,m]);m++;if(m>11
 const axis=`<div class="row axis"><div class="nm"></div><div class="trk">${Q.map(q=>`<span class="q ${q.k==='s'?'s':'t'}" style="left:${pct(q.a)}%;width:${pct(q.b)-pct(q.a)}%"></span><span class="ql" style="left:${pct(q.a)}%">${esc(q.n)}</span>`).join('')}${months.map(([y,m],i)=>`<span class="ml${i%2?' odd':''}" style="left:${pct(`${y}-${String(m+1).padStart(2,'0')}-15`)}%">${MS[m]}${m===0?` ’${String(y).slice(2)}`:''}</span>`).join('')}</div></div>`;
 const inR=s=>s&&ut(s)>=T0&&ut(s)<T1;
 function drawChart(F){
-const rows=F.map(x=>inR(x.es)?x:{...x,es:null,ee:null}).filter(x=>inR(x.dl)||x.es).sort((a,b)=>(a.dl||a.es).localeCompare(b.dl||b.es));
-if(!rows.length){C.innerHTML='<p class="empty">No dated venue matches the filters.</p>';return}
+const rows=F.map(x=>inR(x.es)?x:{...x,es:null,ee:null});
+if(!rows.length){C.innerHTML='<p class="empty">No venue matches the filters.</p>';return}
+const open=new Set([...C.querySelectorAll('details[open]')].map(d=>d.dataset.id));
 C.innerHTML=`<div class="key"><span><i class="sw kd"></i><b>Deadline</b></span><span><i class="sw kh"></i><b>Held</b></span><span><i class="sw tm"></i>Quarter</span><span><i class="sw sm"></i>Summer</span><span>▮▮▮ difficulty</span><span style="color:var(--acc)">│ today</span></div>`+axis+
 rows.map(x=>{const a=x.dl?pct(x.dl):null,b=x.es?pct(x.es):null,e=x.ee?pct(x.ee):b;
  const lk=(a!=null&&b!=null)?`<span class="lnk" style="left:${Math.min(a,b)}%;width:${Math.abs(b-a)}%"></span>`:'';
- return `<div class="row vr" tabindex="0" role="button" data-id="${esc(x.id)}" aria-label="${esc(x.n)}: open details"><div class="nm">${esc(x.n)}${x.df?pips(x.df):''}<small>${x.dl?'submit '+fs(x.dl)+(x.dle?'?':''):'deadline ?'}${x.es?' · held '+frs(x.es,x.ee)+(x.ese?'?':''):''}</small></div><div class="trk"><span class="bg">${qbg}</span><span class="now" style="left:${pct(today)}%"></span>${lk}${b!=null?`<span class="hd${x.ese?' est':''}" style="left:${b}%;width:${Math.max(e-b,.4)}%" title="Held ${esc(fr(x.es,x.ee))}"></span>`:''}${a!=null?`<span class="dl${x.dle?' est':''}" style="left:${a}%" title="Deadline ${esc(fd(x.dl))}"></span>`:''}</div></div>`}).join('');
+ return `<details class="cv" data-id="${esc(x.id)}"${open.has(x.id)?' open':''}><summary class="row vr"><div class="nm">${esc(x.n)}${x.df?pips(x.df):''}<small>${x.dl?'submit '+fs(x.dl)+(x.dle?'?':''):(/rolling/i.test(x.dtxt)?'rolling':'deadline ?')}${x.es?' · held '+frs(x.es,x.ee)+(x.ese?'?':''):''}</small></div><div class="trk"><span class="bg">${qbg}</span><span class="now" style="left:${pct(today)}%"></span>${lk}${b!=null?`<span class="hd${x.ese?' est':''}" style="left:${b}%;width:${Math.max(e-b,.4)}%" title="Held ${esc(fr(x.es,x.ee))}"></span>`:''}${a!=null?`<span class="dl${x.dle?' est':''}" style="left:${a}%" title="Deadline ${esc(fd(x.dl))}"></span>`:''}</div></summary>${body(x)}</details>`}).join('');
 }
-// list
 const gs=document.getElementById('g');gs.innerHTML+=G.map(([k,n])=>`<option value="${esc(k)}">${esc(n)}</option>`).join('');
-const $=id=>document.getElementById(id),list=$('list');
+const $=id=>document.getElementById(id);
 const ctl=['q','g','fit','when','sort'];
-try{const s=JSON.parse(localStorage.getItem('venueFilters2')||'{}');ctl.forEach(k=>{if(s[k]!=null)$(k).value=s[k]})}catch(e){}
-function card(x){return `<details class="v" id="v-${esc(x.id)}"><summary>
-<span class="fit${x.fit>=4?' hi':''}" title="fit">${x.fit}</span>
-<span class="t1">${esc(x.n)}<small>${esc(x.k.split(/[ /]/)[0])}</small></span>
-<span class="dd a">${x.dl?fs(x.dl)+(x.dle?'?':''):(/rolling/i.test(x.dtxt)?'rolling':'?')}<small>deadline</small></span>
-<span class="dd b">${x.es?frs(x.es,x.ee)+(x.ese?'?':''):'—'}<small>${x.w?`<span class="badge ${x.w}">${W[x.w]}</span>`:'held'}</small></span>
-<span class="diff">${x.df?pips(x.df):'<span class="cnt">?</span>'}<small>${x.rate?esc(x.rate.replace(' accepted','')):''}</small></span>
-<span class="chev" aria-hidden="true">›</span></summary>
-<div class="body">
-<div><h3>Acceptance</h3><p>${esc(x.acc||'No data.')}</p></div>
+try{const s=JSON.parse(localStorage.getItem('venueFilters3')||'{}');ctl.forEach(k=>{if(s[k]!=null)$(k).value=s[k]})}catch(e){}
+function body(x){return `<div class="cbody">
+<div><h3>Fit · type</h3><p>${x.fit}/5 · ${esc(x.k)}${x.w?' · held in '+W[x.w]:''}</p></div>
+<div><h3>Acceptance${x.df?' · difficulty '+x.df+'/5':''}</h3><p>${esc(x.acc||'No data.')}</p></div>
+<div><h3>Deadline</h3><p>${esc(x.dtxt)}</p></div>
 <div><h3>Format</h3><p>${esc(x.f)}</p></div>
 <div class="wide"><h3>Catch</h3><p>${esc(x.why)}</p></div>
 <div class="wide"><p><a href="${esc(x.u)}">Official site</a> · <span class="st ${esc(x.s)}">${esc(x.s)}</span></p></div>
-</div></details>`}
+</div>`}
 function render(){
  const term=$('q').value.trim().toLowerCase(),f=+$('fit').value,g=$('g').value,w=$('when').value,so=$('sort').value;
- try{localStorage.setItem('venueFilters2',JSON.stringify(Object.fromEntries(ctl.map(k=>[k,$(k).value]))))}catch(e){}
+ try{localStorage.setItem('venueFilters3',JSON.stringify(Object.fromEntries(ctl.map(k=>[k,$(k).value]))))}catch(e){}
  let r=D.filter(x=>x.fit>=f&&(!g||x.g===g)&&(!w||(w==='t'?x.w==='t':(x.w==='t'||x.w==='s')))&&(!term||[x.n,x.full,x.k,x.e,x.dtxt,x.f,x.why,x.acc].join(' ').toLowerCase().includes(term)));
- const cmp={fit:(a,b)=>b.fit-a.fit||(a.dl||'9').localeCompare(b.dl||'9'),dl:(a,b)=>(a.dl||'9').localeCompare(b.dl||'9')||b.fit-a.fit,easy:(a,b)=>(a.df||9)-(b.df||9)||b.fit-a.fit}[so];
+ const cmp={fit:(a,b)=>b.fit-a.fit||(a.dl||'9').localeCompare(b.dl||'9'),dl:(a,b)=>(a.dl||a.es||'9').localeCompare(b.dl||b.es||'9')||b.fit-a.fit,easy:(a,b)=>(a.df||9)-(b.df||9)||b.fit-a.fit}[so];
  r.sort(cmp);
  $('cnt').textContent=`${r.length} of ${D.length} shown`;
  drawChart(r);
- if(!r.length){list.innerHTML='<p class="empty">No venue matches. Lower the fit filter or clear the search.</p>';return}
- list.innerHTML=so==='fit'?G.map(([k,n])=>{const s=r.filter(x=>x.g===k);return s.length?`<h2 class="grp">${esc(n)}</h2>`+s.map(card).join(''):''}).join(''):r.map(card).join('');
 }
 ctl.forEach(k=>$(k).addEventListener('input',render));
 render();
-function openV(id){let el=document.getElementById('v-'+id);if(!el){ctl.forEach(k=>$(k).value=k==='fit'?'1':k==='sort'?'fit':'');render();el=document.getElementById('v-'+id)}if(!el)return;el.open=true;el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});el.querySelector('summary').focus({preventScroll:true})}
-C.addEventListener('click',e=>{const r=e.target.closest('.vr');if(r)openV(r.dataset.id)});
-C.addEventListener('keydown',e=>{const r=e.target.closest('.vr');if(r&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openV(r.dataset.id)}});
 }
 </script>
 </body>
