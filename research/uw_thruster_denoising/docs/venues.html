@@ -92,31 +92,30 @@ summary .fit{grid-area:f}summary .t1{grid-area:n}summary .dd.a{grid-area:d}summa
 </head>
 <body>
 <header class="band top"><div class="wrap">
-<h1>OCEANS'27 Aberdeen on 15 January is the first and best-fitting deadline</h1>
-<p>Where to send “Hearing Speech over Thruster Noise”. Each row shows when to submit and when the conference is held, over Stanford's quarters. Click a row for acceptance rate, format and the catch.</p>
-<div class="meta">60 venues · 24 confirmed · 10 corrected · 26 unverified · compiled 10 Dec 2026</div>
+<h1>Where to send the thruster paper</h1>
+<div class="meta">60 venues · 10 Dec 2026 · click a row for details</div>
 <div class="chart"><div class="ctl">
-<input id="q" type="search" placeholder="Search name, format, catch…" aria-label="Search venues">
-<select id="g" aria-label="Community"><option value="">All communities</option></select>
+<input id="q" type="search" placeholder="Search" aria-label="Search venues">
+<select id="g" aria-label="Community"><option value="">All fields</option></select>
 <select id="fit" aria-label="Minimum fit"><option value="1">Any fit</option><option value="3" selected>Fit 3+</option><option value="4">Fit 4+</option><option value="5">Fit 5</option></select>
-<select id="when" aria-label="When held"><option value="">Any time</option><option value="t">During a quarter</option><option value="ts">Quarter or summer quarter</option></select>
-<select id="sort" aria-label="Sort"><option value="fit">Sort by fit</option><option value="dl">Sort by deadline</option><option value="easy">Easiest to get in</option></select>
+<select id="when" aria-label="When held"><option value="">Any time</option><option value="t">In a quarter</option><option value="ts">Quarter or summer</option></select>
+<select id="sort" aria-label="Sort"><option value="fit">By fit</option><option value="dl">By deadline</option><option value="easy">Easiest first</option></select>
 <span class="cnt" id="cnt"></span>
 </div><div id="chart"></div></div>
 </div></header>
 
 <section class="band plan"><div class="wrap">
-<h2>Recommended plan</h2>
-<ol><li><b>By 15 Jan 2027.</b> Submit the 2-page abstract to OCEANS&#x27;27 Aberdeen, entered in the Student Poster Competition (both authors are students; about 20 finalists get travel and registration). It is held 21-24 June, the first week of Summer Quarter: the UAR Conference Grant allows summer (apply by 1 May 2027), but a fund that needs an academic quarter would not.</li><li><b>If it must be in a quarter.</b> IROS 2027 (Florence, 27 Sep - 1 Oct, Autumn; full paper by 1 Mar) or ASLI 2027 (Singapore, 29 Nov - 4 Dec, Autumn; by 21 Apr) are the strongest. ICASSP 2028 (Tokyo, late May 2028, Spring) is a later option. All three need a full paper and ban concurrent submission, so pick them instead of OCEANS, or after it with substantially new results.</li><li><b>Speech community.</b> Interspeech 2027 (9 Feb) is the best topical home but is held in summer (late Aug) and forbids work under review elsewhere, which collides with the OCEANS cycle.</li><li><b>Abstract-only talks.</b> Acoustics &#x27;27 Brussels (25 Jan) and UACE2027 Volos (15 Feb) take abstracts without a competing archival paper; both are held in June-July.</li><li><b>Archival follow-up.</b> After the conference, extend into IEEE JOE (at most about 30-33% overlap with the conference paper) or a JASA Express Letter (7 pages; clearly new material).</li></ol>
+<h2>Plan</h2>
+<ol><li><b>15 Jan.</b> OCEANS&#x27;27 Aberdeen abstract + student poster competition. Held in summer: UAR grant OK, quarter-only funds not.</li><li><b>Need a quarter.</b> IROS 2027 (1 Mar) or ASLI 2027 (21 Apr), both Autumn. Full paper; no parallel OCEANS submission.</li><li><b>Easy extras.</b> Acoustics &#x27;27 (25 Jan) or UACE2027 (15 Feb): abstract-only talks.</li><li><b>Later.</b> Journal version in IEEE JOE or JASA Express Letters.</li></ol>
 </div></section>
 
 <section class="band" style="padding-top:0"><div class="wrap panel" id="all">
-<h2>All venues</h2>
+<h2>Venues</h2>
 
 <div id="list"></div>
 </div></section>
 
-<footer class="band" style="padding-top:0"><div class="wrap">Fit is 1–5 for this paper. Difficulty is 1–5 from the acceptance rate: 1 almost everyone is accepted (abstract-only), 3 about 40–60%, 5 under 25%. Dashed marks are estimated from the previous edition. Quarters: Stanford 2026–28 academic calendar; the UAR Conference Grant allows summer, other funds may not. Verification status says whether a checker read the official page. Re-check any date on the venue's own site.</footer>
+<footer class="band" style="padding-top:0"><div class="wrap">Fit 1–5 = match to this paper. Difficulty 1–5: 1 ≈ all accepted, 3 ≈ 50%, 5 &lt; 25%. Dashed or ? = estimated. Re-check dates on the venue's site.</div></footer>
 
 <script>
 {
@@ -131,7 +130,7 @@ const fs=s=>{if(!s)return'';const [y,m,d]=s.split('-').map(Number);return `${d} 
 const frs=(a,b)=>!a?'':(!b||a===b)?fs(a):(a.slice(0,7)===b.slice(0,7)?`${+a.slice(8)}–${fs(b)}`:`${fs(a)} – ${fs(b)}`);
 const fr=(a,b)=>!a?'':(!b||a===b)?fd(a):(a.slice(0,7)===b.slice(0,7)?`${+a.slice(8)}–${fd(b)}`:`${fd(a)} – ${fd(b)}`);
 const now=new Date(),today=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
-const W={t:'During a quarter',s:'Summer quarter',b:'Between quarters'};
+const W={t:'quarter',s:'summer',b:'break'};
 const pips=n=>`<span class="pips" aria-label="difficulty ${n} of 5">${[1,2,3,4,5].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}</span>`;
 // chart
 const C=document.getElementById('chart');
@@ -142,7 +141,7 @@ const inR=s=>s&&ut(s)>=T0&&ut(s)<T1;
 function drawChart(F){
 const rows=F.map(x=>inR(x.es)?x:{...x,es:null,ee:null}).filter(x=>inR(x.dl)||x.es).sort((a,b)=>(a.dl||a.es).localeCompare(b.dl||b.es));
 if(!rows.length){C.innerHTML='<p class="empty">No dated venue matches the filters.</p>';return}
-C.innerHTML=`<div class="key"><span><i class="sw kd"></i><b>Submission deadline</b></span><span><i class="sw kh"></i><b>Conference held</b></span><span><i class="sw tm"></i>Stanford quarter</span><span><i class="sw sm"></i>Summer quarter</span><span>dashed or ? = estimated</span><span>▮▮▮ difficulty to get in</span><span style="color:var(--acc)">│ today</span></div>`+axis+
+C.innerHTML=`<div class="key"><span><i class="sw kd"></i><b>Deadline</b></span><span><i class="sw kh"></i><b>Held</b></span><span><i class="sw tm"></i>Quarter</span><span><i class="sw sm"></i>Summer</span><span>▮▮▮ difficulty</span><span style="color:var(--acc)">│ today</span></div>`+axis+
 rows.map(x=>{const a=x.dl?pct(x.dl):null,b=x.es?pct(x.es):null,e=x.ee?pct(x.ee):b;
  const lk=(a!=null&&b!=null)?`<span class="lnk" style="left:${Math.min(a,b)}%;width:${Math.abs(b-a)}%"></span>`:'';
  return `<div class="row vr" tabindex="0" role="button" data-id="${esc(x.id)}" aria-label="${esc(x.n)}: open details"><div class="nm">${esc(x.n)}${x.df?pips(x.df):''}<small>${x.dl?'submit '+fs(x.dl)+(x.dle?'?':''):'deadline ?'}${x.es?' · held '+frs(x.es,x.ee)+(x.ese?'?':''):''}</small></div><div class="trk"><span class="bg">${qbg}</span><span class="now" style="left:${pct(today)}%"></span>${lk}${b!=null?`<span class="hd${x.ese?' est':''}" style="left:${b}%;width:${Math.max(e-b,.4)}%" title="Held ${esc(fr(x.es,x.ee))}"></span>`:''}${a!=null?`<span class="dl${x.dle?' est':''}" style="left:${a}%" title="Deadline ${esc(fd(x.dl))}"></span>`:''}</div></div>`}).join('');
@@ -154,18 +153,16 @@ const ctl=['q','g','fit','when','sort'];
 try{const s=JSON.parse(localStorage.getItem('venueFilters2')||'{}');ctl.forEach(k=>{if(s[k]!=null)$(k).value=s[k]})}catch(e){}
 function card(x){return `<details class="v" id="v-${esc(x.id)}"><summary>
 <span class="fit${x.fit>=4?' hi':''}" title="fit">${x.fit}</span>
-<span class="t1">${esc(x.n)}<small>${esc(x.k)}${x.full&&x.full!==x.n?' · '+esc(x.full):''}</small></span>
-<span class="dd a">${x.dl?fd(x.dl)+(x.dle?' (est.)':''):esc(x.dtxt.length>40?x.dtxt.slice(0,40)+'…':x.dtxt)}<small>deadline</small></span>
-<span class="dd b">${x.es?fr(x.es,x.ee)+(x.ese?' (est.)':''):'—'}<small>${x.w?`<span class="badge ${x.w}">${W[x.w]}</span>`:'held'}</small></span>
-<span class="diff">${x.df?pips(x.df):'<span class="cnt">no data</span>'}<small>${esc(x.rate||'')}</small></span>
+<span class="t1">${esc(x.n)}<small>${esc(x.k.split(/[ /]/)[0])}</small></span>
+<span class="dd a">${x.dl?fs(x.dl)+(x.dle?'?':''):(/rolling/i.test(x.dtxt)?'rolling':'?')}<small>deadline</small></span>
+<span class="dd b">${x.es?frs(x.es,x.ee)+(x.ese?'?':''):'—'}<small>${x.w?`<span class="badge ${x.w}">${W[x.w]}</span>`:'held'}</small></span>
+<span class="diff">${x.df?pips(x.df):'<span class="cnt">?</span>'}<small>${x.rate?esc(x.rate.replace(' accepted','')):''}</small></span>
 <span class="chev" aria-hidden="true">›</span></summary>
 <div class="body">
-<div><h3>Edition</h3><p>${esc(x.e)}</p></div>
-<div><h3>Deadline</h3><p>${esc(x.dtxt)}</p></div>
-<div><h3>How hard to get in</h3><p>${x.df?pips(x.df)+' '+x.df+' / 5 · ':''}${esc(x.acc||'No data found.')}</p>${x.accsrc?`<p class="cnt">Source: ${x.accsrc.split(/\s*[;,]\s+|\s+/).filter(u=>/^https?:/.test(u)).map(u=>`<a href="${esc(u)}">${esc(u.replace(/^https?:\/\/(www\.)?/,'').slice(0,48))}</a>`).join(' · ')||esc(x.accsrc)} (${esc(x.accb)})</p>`:''}</div>
-<div><h3>Format and review</h3><p>${esc(x.f)}${x.rv?' '+esc(x.rv):''}</p></div>
-<div class="wide"><h3>Why it fits, and the catch</h3><p>${esc(x.why)}</p></div>
-<div class="wide"><h3>Checked</h3><p><span class="st ${esc(x.s)}">${esc(x.s)}</span> ${esc(x.note)} <a href="${esc(x.u)}">Official site</a></p></div>
+<div><h3>Acceptance</h3><p>${esc(x.acc||'No data.')}</p></div>
+<div><h3>Format</h3><p>${esc(x.f)}</p></div>
+<div class="wide"><h3>Catch</h3><p>${esc(x.why)}</p></div>
+<div class="wide"><p><a href="${esc(x.u)}">Official site</a> · <span class="st ${esc(x.s)}">${esc(x.s)}</span></p></div>
 </div></details>`}
 function render(){
  const term=$('q').value.trim().toLowerCase(),f=+$('fit').value,g=$('g').value,w=$('when').value,so=$('sort').value;

@@ -6,11 +6,10 @@ Interactive version: `venues.html`.
 
 ## Recommended plan
 
-- **By 15 Jan 2027.** Submit the 2-page abstract to OCEANS'27 Aberdeen, entered in the Student Poster Competition (both authors are students; about 20 finalists get travel and registration). It is held 21-24 June, the first week of Summer Quarter: the UAR Conference Grant allows summer (apply by 1 May 2027), but a fund that needs an academic quarter would not.
-- **If it must be in a quarter.** IROS 2027 (Florence, 27 Sep - 1 Oct, Autumn; full paper by 1 Mar) or ASLI 2027 (Singapore, 29 Nov - 4 Dec, Autumn; by 21 Apr) are the strongest. ICASSP 2028 (Tokyo, late May 2028, Spring) is a later option. All three need a full paper and ban concurrent submission, so pick them instead of OCEANS, or after it with substantially new results.
-- **Speech community.** Interspeech 2027 (9 Feb) is the best topical home but is held in summer (late Aug) and forbids work under review elsewhere, which collides with the OCEANS cycle.
-- **Abstract-only talks.** Acoustics '27 Brussels (25 Jan) and UACE2027 Volos (15 Feb) take abstracts without a competing archival paper; both are held in June-July.
-- **Archival follow-up.** After the conference, extend into IEEE JOE (at most about 30-33% overlap with the conference paper) or a JASA Express Letter (7 pages; clearly new material).
+- **15 Jan.** OCEANS'27 Aberdeen abstract + student poster competition. Held in summer: UAR grant OK, quarter-only funds not.
+- **Need a quarter.** IROS 2027 (1 Mar) or ASLI 2027 (21 Apr), both Autumn. Full paper; no parallel OCEANS submission.
+- **Easy extras.** Acoustics '27 (25 Jan) or UACE2027 (15 Feb): abstract-only talks.
+- **Later.** Journal version in IEEE JOE or JASA Express Letters.
 
 ## Ocean engineering and underwater acoustics
 
