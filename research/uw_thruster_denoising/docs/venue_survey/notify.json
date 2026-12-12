@@ -1,0 +1,548 @@
+{
+"NOISE-CON 2027": {
+"n": "NOISE-CON 2027",
+"notify": "2027-01-25",
+"notify_est": true,
+"notify_text": "Est.: the page gives no notification date (abstracts due 24 Dec 2026), so this assumes about 4 weeks after the deadline.",
+"source": "https://www.xcdsystem.com/inceusa/program/RKIPxmk/index.cfm?pgid=2621"
+},
+"ICME 2027": {
+"n": "ICME 2027",
+"notify": "2027-03-24",
+"notify_est": false,
+"notify_text": "Regular paper acceptance notification 24 Mar 2027 (Important Dates page, checked).",
+"source": "https://2027.ieeeicme.org/about/important-dates"
+},
+"ICSV33": {
+"n": "ICSV33",
+"notify": "2027-01-20",
+"notify_est": false,
+"notify_text": "Abstract acceptance 20 Jan 2027 for peer-reviewed papers and 28 Feb 2027 for non-peer-reviewed papers (Key Dates page, checked).",
+"source": "https://www.icsv33.org/index.php?va=viewpage&vaid=223"
+},
+"OCEANS'27 Aberdeen": {
+"n": "OCEANS'27 Aberdeen",
+"notify": "2027-03-15",
+"notify_est": true,
+"notify_text": "The page says 'Notification for authors: March 2027' with no day, so mid-March is used.",
+"source": "https://aberdeen27.oceansconference.org/important-dates/"
+},
+"OCEANS'27 SPC": {
+"n": "OCEANS'27 SPC",
+"notify": "2027-03-15",
+"notify_est": true,
+"notify_text": "Est.: the SPC page lists no dates, so this assumes it follows the main author notification (March 2027).",
+"source": "https://aberdeen27.oceansconference.org/student-poster-competition-2027/"
+},
+"Acoustics '27": {
+"n": "Acoustics '27",
+"notify": "2027-03-01",
+"notify_est": true,
+"notify_text": "Est.: no fixed date is posted. The page says review takes 1-4 months and should finish before the 15 Mar 2027 early-bird deadline.",
+"source": "https://acoustics27.com/index.php/important-information/"
+},
+"CAMS 2027": {
+"n": "CAMS 2027",
+"notify": "2027-03-15",
+"notify_est": false,
+"notify_text": "Notification of acceptance or rejection 15 Mar 2027 (Participate page, checked).",
+"source": "https://conferences.ifac-control.org/cams2027/index.php/participate/"
+},
+"AES Europe 2027": {
+"n": "AES Europe 2027",
+"notify": "2027-03-15",
+"notify_est": true,
+"notify_text": "Weak estimate, not verified: assumes the usual AES lag of about 6 weeks after the 1 Feb deadline.",
+"source": "https://aes2.org/events-calendar/"
+},
+"DAGA 2027": {
+"n": "DAGA 2027",
+"notify": "2027-02-15",
+"notify_est": true,
+"notify_text": "Est. for late posters (1 Feb deadline): no date is posted. Main-track acceptance went out in early December 2026.",
+"source": "https://www.daga2027.de/en/"
+},
+"EUSIPCO": {
+"n": "EUSIPCO",
+"notify": "2027-05-05",
+"notify_est": true,
+"notify_text": "Est.: EUSIPCO 2026 notified 88 days after its deadline, and 6 Feb 2027 plus 88 days is 5 May 2027.",
+"source": "https://eusipco2026.org/submissions/"
+},
+"SSP 2027": {
+"n": "SSP 2027",
+"notify": "2027-04-14",
+"notify_est": false,
+"notify_text": "Notification of acceptance 14 Apr 2027 (official site).",
+"source": "https://ssp27.ieeesps.org/"
+},
+"Interspeech 2027": {
+"n": "Interspeech 2027",
+"notify": "2027-06-02",
+"notify_est": false,
+"notify_text": "Acceptance notification 2 Jun 2027 (official site).",
+"source": "https://interspeech2027.org/"
+},
+"UACE2027": {
+"n": "UACE2027",
+"notify": "2027-03-08",
+"notify_est": false,
+"notify_text": "Abstract acceptance notification 8 Mar 2027 (official site).",
+"source": "https://uace2027.uaconferences.org/"
+},
+"ERF 2027": {
+"n": "ERF 2027",
+"notify": "2026-12-16",
+"notify_est": false,
+"notify_text": "Notification 16 Dec 2026; call closed 15 Nov 2026 (the input deadline of 2027-02-15 is wrong).",
+"source": "https://erf2027.eu/scientific-track/"
+},
+"INTER-NOISE 2027": {
+"n": "INTER-NOISE 2027",
+"notify": "2027-05-09",
+"notify_est": false,
+"notify_text": "Paper notification 9 May 2027 (official site).",
+"source": "https://internoise2027.org"
+},
+"IROS 2027": {
+"n": "IROS 2027",
+"notify": "2027-06-15",
+"notify_est": true,
+"notify_text": "Est.: IROS 2026 notified about 3.5 months after its deadline.",
+"source": "https://2026.ieee-iros.org/"
+},
+"CASE 2027": {
+"n": "CASE 2027",
+"notify": "2027-05-15",
+"notify_est": false,
+"notify_text": "Paper acceptance notification 15 May 2027 (Key Dates page).",
+"source": "https://2027.ieeecase.org/key-dates/"
+},
+"AIM 2027": {
+"n": "AIM 2027",
+"notify": "2027-05-01",
+"notify_est": true,
+"notify_text": "Est.: assumes AIM's usual gap of about 2 months after the deadline; low confidence.",
+"source": "https://www.ieee-ras.org/event/2027-ieee-asme-international-conference-on-advanced-intelligent-mechatronics-aim-69278/"
+},
+"ICAR 2027": {
+"n": "ICAR 2027",
+"notify": "2027-05-17",
+"notify_est": false,
+"notify_text": "Paper acceptance notification 17 May 2027 (How to Contribute page).",
+"source": "https://2027.ieee-icar.org/how-to-contribute/"
+},
+"ISER 2027": {
+"n": "ISER 2027",
+"notify": null,
+"notify_est": true,
+"notify_text": "Unknown: no 2027 dates found and the held date is not posted.",
+"source": "http://ifrr.org/iser"
+},
+"RO-MAN 2027": {
+"n": "RO-MAN 2027",
+"notify": "2027-05-28",
+"notify_est": true,
+"notify_text": "Est.: RO-MAN 2026 notified authors about 8.5 weeks after its extended deadline. No 2027 dates are posted.",
+"source": "https://www.ro-man2026.org/"
+},
+"ICRA 2027 WS": {
+"n": "ICRA 2027 WS",
+"notify": "2027-04-28",
+"notify_est": true,
+"notify_text": "Est.: each workshop sets its own paper notification, usually 3-4 weeks after the deadline.",
+"source": "https://2027.ieee-icra.org/contribute/call-for-workshop-and-tutorial/"
+},
+"SURPS 2027": {
+"n": "SURPS 2027",
+"notify": null,
+"notify_est": true,
+"notify_text": "No notification date is published. It falls between faculty endorsement (early Apr) and the symposium.",
+"source": "https://undergradresearch.stanford.edu/share/surps-asurps/apply"
+},
+"ICTCA 2027": {
+"n": "ICTCA 2027",
+"notify": "2027-04-30",
+"notify_est": false,
+"notify_text": "Acceptance notification for contributed papers and posters: 30 Apr 2027 (official site, verified).",
+"source": "https://ictca2027.udc.es"
+},
+"DAFx27": {
+"n": "DAFx27",
+"notify": "2027-05-16",
+"notify_est": false,
+"notify_text": "Notification of acceptance: 16 May 2027 (CFP, verified). The conference runs Aug 24-27, 2027.",
+"source": "https://dafx27.deib.polimi.it/call-for-papers/"
+},
+"ICRA 2027 LBR": {
+"n": "ICRA 2027 LBR",
+"notify": "2027-04-16",
+"notify_est": true,
+"notify_text": "Est.: the page still shows the 2025 timing, a one-week lag after the deadline.",
+"source": "https://2027.ieee-icra.org/contribute/call-for-late-breaking-results/"
+},
+"WASPAA": {
+"n": "WASPAA",
+"notify": "2027-07-02",
+"notify_est": false,
+"notify_text": "Acceptance notification: Jul 2, 2027 (waspaa.com, tentative, verified).",
+"source": "https://waspaa.com/"
+},
+"ARIS 2027": {
+"n": "ARIS 2027",
+"notify": "2027-06-30",
+"notify_est": true,
+"notify_text": "Est.: ARIS 2026 notified authors Jun 30, 2026. No 2027 date is posted.",
+"source": "https://www.ieee-ras.org/events/category/important-dates/deadlines/"
+},
+"TSD 2027": {
+"n": "TSD 2027",
+"notify": "2027-06-01",
+"notify_est": true,
+"notify_text": "Est.: TSD 2026 notified authors about 6 weeks after its deadline. No 2027 dates are posted.",
+"source": "https://www.tsdconference.org/tsd2026/conf_dates.html"
+},
+"ASLI 2027": {
+"n": "ASLI 2027",
+"notify": "2027-07-28",
+"notify_est": false,
+"notify_text": "Paper notification (regular, challenge and demo): Jul 28, 2027 (official page, verified).",
+"source": "https://2027.ieeeasli.org/important-dates/"
+},
+"MLSP": {
+"n": "MLSP",
+"notify": "2027-07-16",
+"notify_est": true,
+"notify_text": "Est.: MLSP 2026 notified 31 Jul 2026, 11 weeks after its 15 May deadline; 2027 dates not posted.",
+"source": "https://groups.google.com/g/uai-list/c/iX4yck2C2gg"
+},
+"Asilomar 2027": {
+"n": "Asilomar 2027",
+"notify": "2027-07-15",
+"notify_est": true,
+"notify_text": "Est.: 2025 CFP said acceptances by mid-July; a 2026 acceptance was seen 27 Jul 2026.",
+"source": "https://asilomarssc.org/call25_draft.pdf"
+},
+"OCEANS'27 Anchorage SPC": {
+"n": "OCEANS'27 Anchorage SPC",
+"notify": "2027-06-30",
+"notify_est": true,
+"notify_text": "Est.: OCEANS 2026 Monterey had abstracts due 4 May and notification 1 Jul 2026; Anchorage dates not posted.",
+"source": "https://monterey26.oceansconference.org/important-dates/"
+},
+"ICML 2027 WS": {
+"n": "ICML 2027 WS",
+"notify": "2027-06-18",
+"notify_est": true,
+"notify_text": "Est.: ICML 2026 workshop-paper notification came 3 weeks after the suggested deadline.",
+"source": "https://icml.cc/Conferences/2026/CallForWorkshops"
+},
+"ASJ Autumn 2027": {
+"n": "ASJ Autumn 2027",
+"notify": "2027-07-25",
+"notify_est": true,
+"notify_text": "Est.: ASJ sends no separate acceptance; the program is published about 7 weeks after applications close.",
+"source": "https://acoustics.jp/annualmeeting/"
+},
+"MetroSea 2027": {
+"n": "MetroSea 2027",
+"notify": "2027-07-10",
+"notify_est": true,
+"notify_text": "Est.: MetroSea 2026 had abstracts due 15 Jun and notification 10 Jul 2026.",
+"source": "https://metrosea.org/"
+},
+"RoboSub 2027 TDR": {
+"n": "RoboSub 2027 TDR",
+"notify": null,
+"notify_est": false,
+"notify_text": "No acceptance step: the TDR is scored as part of the competition.",
+"source": "https://robosub.org/programs/2027/"
+},
+"ASA 193rd Spokane": {
+"n": "ASA 193rd Spokane",
+"notify": "2027-08-13",
+"notify_est": true,
+"notify_text": "Est.: ASA acceptance and session-placement email usually comes about 6 weeks after the deadline; not verified (site returned 403).",
+"source": "https://acousticalsociety.org/meeting-information/"
+},
+"ASA Best Student Paper (Spokane)": {
+"n": "ASA Best Student Paper (Spokane)",
+"notify": "2027-08-13",
+"notify_est": true,
+"notify_text": "Est.: entrants opt in when submitting the abstract, so the gate is abstract acceptance; judging happens at the meeting.",
+"source": "https://asastudents.org/best-paper-awards-see-acoustical-news/"
+},
+"DCASE": {
+"n": "DCASE",
+"notify": "2027-09-06",
+"notify_est": true,
+"notify_text": "Est.: DCASE 2026 had abstracts due 5 Jul and notification 6 Sep 2026.",
+"source": "https://dcase.community/workshop2026/"
+},
+"RSS 2027": {
+"n": "RSS 2027",
+"notify": "2027-04-30",
+"notify_est": false,
+"notify_text": "Paper acceptance notification 30 Apr 2027 (official site); Stage 1 decision 5 Feb, Stage 2 decision 26 Feb.",
+"source": "https://roboticsconference.org/"
+},
+"APSIPA ASC 2027": {
+"n": "APSIPA ASC 2027",
+"notify": "2027-09-15",
+"notify_est": false,
+"notify_text": "Acceptance notification 15 Sep 2027 (official site).",
+"source": "https://www.apsipa2027.org/"
+},
+"AES Fall 2027 Convention": {
+"n": "AES Fall 2027 Convention",
+"notify": "2027-08-21",
+"notify_est": true,
+"notify_text": "Est.: 2026 convention deadline 17 Jul, acceptance 23 Aug (~37 days later); same lag applied.",
+"source": "https://auditory.org/postings/2026/198.html"
+},
+"CAMSAP 2027": {
+"n": "CAMSAP 2027",
+"notify": "2027-08-31",
+"notify_est": true,
+"notify_text": "Est.: CAMSAP 2025 deadline 15 Jul, notification 31 Aug 2025.",
+"source": "https://camsap25.ig.umons.ac.be/call-for-papers.php"
+},
+"IROS 2027 WS": {
+"n": "IROS 2027 WS",
+"notify": "2027-09-01",
+"notify_est": true,
+"notify_text": "Est.: dates vary by workshop; in 2026 a workshop with a 1 Aug deadline notified on 1 Sep.",
+"source": "https://sites.google.com/view/vas-iros-workshop/contribute"
+},
+"ROBIO 2027": {
+"n": "ROBIO 2027",
+"notify": "2027-10-01",
+"notify_est": true,
+"notify_text": "Est.: ROBIO 2026 deadline 1 Aug, notification 1 Oct (aggregator).",
+"source": "https://www.myhuiban.com/conference/1045"
+},
+"AGU27": {
+"n": "AGU27",
+"notify": "2027-10-06",
+"notify_est": true,
+"notify_text": "Est.: AGU sends abstract acceptances in early October; no exact day.",
+"source": "https://www.agu.org/Meetings/First-Timers-Guide/abstract-knowledge-center/Articles/What-Happens-After-You-Submit"
+},
+"SII 2028": {
+"n": "SII 2028",
+"notify": "2027-10-30",
+"notify_est": true,
+"notify_text": "Est.: SII 2027 notified 30 Oct 2026.",
+"source": "https://sii2027.sice-si.org/"
+},
+"UASP 2027": {
+"n": "UASP 2027",
+"notify": "2027-08-22",
+"notify_est": true,
+"notify_text": "Est.: UASP 2025 deadline 8 Aug, acceptance 22 Aug (14 days).",
+"source": "https://uasp.org/"
+},
+"URTC 2027": {
+"n": "URTC 2027",
+"notify": "2027-08-28",
+"notify_est": true,
+"notify_text": "Est.: URTC 2026 deadline 9 Aug, acceptance 28 Aug 2026.",
+"source": "https://urtc.mit.edu/"
+},
+"WUWNet'27": {
+"n": "WUWNet'27",
+"notify": "2027-09-27",
+"notify_est": true,
+"notify_text": "Est.: WUWNet'26 notified Oct 28, 2026, 37 days after its extended Sep 21 deadline (original deadline Aug 21). An extension could push the 2027 date later.",
+"source": "https://wuwnet.acm.org/2026/CallForPapers.html"
+},
+"NeurIPS 2027 WS": {
+"n": "NeurIPS 2027 WS",
+"notify": "2027-09-29",
+"notify_est": true,
+"notify_text": "Est.: NeurIPS 2026 workshops had a suggested Aug 29 deadline and a mandatory notice by Sep 29 (AoE). Individual workshops may notify earlier.",
+"source": "https://neurips.cc/Conferences/2026/CallForWorkshops"
+},
+"Sigma Xi IFoRE SRA 2027": {
+"n": "Sigma Xi IFoRE SRA 2027",
+"notify": "2027-09-30",
+"notify_est": true,
+"notify_text": "Est. upper bound: no notification date is published. In 2026, accepted students had to register by Oct 1, 26 days after the Sep 5 deadline.",
+"source": "https://www.experienceifore.org/students"
+},
+"HRI 2028": {
+"n": "HRI 2028",
+"notify": "2027-11-29",
+"notify_est": true,
+"notify_text": "Est.: HRI 2027 notified Nov 30, 2026, after a Sep 11 abstract deadline. The same lag is assumed for 2028.",
+"source": "https://humanrobotinteraction.org/2027/full-papers/"
+},
+"OCEANS'27 Anchorage": {
+"n": "OCEANS'27 Anchorage",
+"notify": "2027-06-23",
+"notify_est": true,
+"notify_text": "Est.: OCEANS'26 Monterey notified Jul 1, 2026, 82 days before its Sep 21 start. The same lead is assumed before Sep 13, 2027.",
+"source": "https://monterey26.oceansconference.org/important-dates/"
+},
+"ICRA 2028": {
+"n": "ICRA 2028",
+"notify": "2028-01-31",
+"notify_est": true,
+"notify_text": "Est.: ICRA 2027 had a Sep 15, 2026 deadline and notified Jan 31, 2027. The same cycle is assumed for 2028.",
+"source": "https://2027.ieee-icra.org/announcements/call-for-technical-papers/"
+},
+"OSM 2028": {
+"n": "OSM 2028",
+"notify": "2027-11-10",
+"notify_est": true,
+"notify_text": "Est.: OSM26 abstracts were due Aug 20, 2025 and notified in mid-October, about 8 weeks later. The same lag is assumed.",
+"source": "https://www.agu.org/ocean-sciences-meeting/present/abstract-submission"
+},
+"ICASSP": {
+"n": "ICASSP",
+"notify": "2028-01-12",
+"notify_est": true,
+"notify_text": "Est.: ICASSP 2027 notified Jan 13, 2027, after a mid-September 2026 deadline. The same slot is assumed for 2028.",
+"source": "https://2027.ieeeicassp.org/call-for-papers/"
+},
+"ACM SRC 2027": {
+"n": "ACM SRC 2027",
+"notify": "2027-11-04",
+"notify_est": true,
+"notify_text": "Est.: the SIGCSE TS 2026 SRC notified Nov 10, 2025, 35 days after its Oct 6 deadline. The same lag is assumed.",
+"source": "https://sigcse2026.sigcse.org/track/sigcse-ts-2026-acm-student-research-competition"
+},
+"AWC 2027": {
+"n": "AWC 2027",
+"notify": null,
+"notify_est": true,
+"notify_text": "Unknown: the AWC 2027 page (Halifax, Oct 6-8, 2027) lists no abstract or notification dates, and no prior-edition date was verified.",
+"source": "https://caa-aca.ca/event/acoustics-week-in-canada-2027/"
+},
+"Techno-Ocean 2027": {
+"n": "Techno-Ocean 2027",
+"notify": null,
+"notify_est": true,
+"notify_text": "No paper call or acceptance date is posted for TO2027 (Kobe, 14-16 Oct 2027).",
+"source": "https://to2027.techno-ocean.com/"
+},
+"ISOPE-2027 / ISOPE-2028": {
+"n": "ISOPE-2027 / ISOPE-2028",
+"notify": "2027-11-20",
+"notify_est": true,
+"notify_text": "Est. (low confidence): the ISOPE-2027 CFP gives no abstract-acceptance date. Assumed about 4 weeks after the 20 Oct 2027 deadline.",
+"source": "https://www.isope.org/wp-content/uploads/2026/08/CALL-2027-Osaka-DL1020-0804.pdf"
+},
+"BARS 2027": {
+"n": "BARS 2027",
+"notify": null,
+"notify_est": true,
+"notify_text": "No 2027 abstract call is posted. The site shows only BARS 2026.",
+"source": "https://bayarearoboticssymposium.github.io"
+},
+"SPIN": {
+"n": "SPIN",
+"notify": "2027-11-20",
+"notify_est": true,
+"notify_text": "Est.: SPIN2027 notified 19 days after its 1 Nov 2026 deadline. The same lag is assumed.",
+"source": "https://2027.speech-in-noise.eu"
+},
+"ICASSP 2028 SW": {
+"n": "ICASSP 2028 SW",
+"notify": "2028-01-15",
+"notify_est": true,
+"notify_text": "Est. (low confidence): ICASSP 2027 workshops set their notification dates per workshop. About 8 weeks after deadline is assumed.",
+"source": "https://2027.ieeeicassp.org/satellite-workshops/"
+},
+"AAS 2027": {
+"n": "AAS 2027",
+"notify": null,
+"notify_est": true,
+"notify_text": "No abstract or acceptance dates are posted for the 16-19 Nov 2027 conference.",
+"source": "https://www.acoustics.org.au/"
+},
+"OMAE 2028": {
+"n": "OMAE 2028",
+"notify": "2027-12-01",
+"notify_est": true,
+"notify_text": "Est.: OMAE 2027 accepted abstracts 1 week after the deadline. Full-paper acceptance is likely around Feb 2028.",
+"source": "https://event.asme.org/OMAE"
+},
+"NCUR 2028": {
+"n": "NCUR 2028",
+"notify": "2028-01-12",
+"notify_est": true,
+"notify_text": "Est.: NCUR 2027 decisions came 40 days after the deadline. The same lag is assumed.",
+"source": "https://www.cur.org/events-services/ncur/"
+},
+"ASA Spring 2028": {
+"n": "ASA Spring 2028",
+"notify": "2028-01-20",
+"notify_est": true,
+"notify_text": "Est. (low confidence): about 5 weeks after the abstract deadline. The ASA site blocked fetching.",
+"source": "https://acousticalsociety.org/meeting-information/"
+},
+"Oceanology International 2028": {
+"n": "Oceanology International 2028",
+"notify": null,
+"notify_est": true,
+"notify_text": "Only show dates (14-16 Mar 2028) are posted. There is no paper call or notification date.",
+"source": "https://www.oceanologyinternational.com/london/en-gb.html"
+},
+"ICA 2028 / FA2028": {
+"n": "ICA 2028 / FA2028",
+"notify": null,
+"notify_est": true,
+"notify_text": "Site shows only a title and logos, with no CFP or dates. The meeting is on 11 Sep 2028, so acceptance probably comes in spring 2028, but no date is posted.",
+"source": "https://ica-fa-madeira2028.org/"
+},
+"AUV 2028": {
+"n": "AUV 2028",
+"notify": null,
+"notify_est": true,
+"notify_text": "The OES page lists only AUV 2026 (1-3 Sep 2026, already held). No 2028 CFP or notification date found.",
+"source": "https://ieeeoes.org/event/auv-symposium/"
+},
+"BtS 2027": {
+"n": "BtS 2027",
+"notify": null,
+"notify_est": true,
+"notify_text": "Site still shows BtS 2026 (already held). No 2027 dates and no earlier abstract-notification date posted.",
+"source": "https://bts.fer.hr/"
+},
+"HSCMA-CHiME": {
+"n": "HSCMA-CHiME",
+"notify": null,
+"notify_est": true,
+"notify_text": "The 2026 edition is over; its archival track notified 10 Dec 2025, about 7 weeks after the deadline. No next edition announced.",
+"source": "https://sites.google.com/view/hscmachime2026/call-for-papers"
+},
+"FSR": {
+"n": "FSR",
+"notify": null,
+"notify_est": true,
+"notify_text": "The IFRR FSR page did not load (expired certificate). Next edition's dates not found.",
+"source": "http://www.ifrr.org/fsr"
+},
+"AJUR": {
+"n": "AJUR",
+"notify": null,
+"notify_est": false,
+"notify_text": "Rolling journal: each manuscript gets its own decision, so there is no fixed acceptance date.",
+"source": "https://www.ajuronline.org"
+},
+"TAROS 2027": {
+"n": "TAROS 2027",
+"notify": "2027-07-05",
+"notify_est": true,
+"notify_text": "Est.: TAROS 2023 notified 6 Jul, about 7.5 weeks after its 14 May deadline; assumes 2027 follows the same calendar.",
+"source": "https://taros-conference.org/call-for-papers/"
+},
+"UDT Australia 2027": {
+"n": "UDT Australia 2027",
+"notify": null,
+"notify_est": true,
+"notify_text": "Site shows UDT Australia 2026 (2-4 Dec 2026, just held). No CFP or acceptance timeline posted.",
+"source": "https://www.udt-australia.com/"
+}
+}

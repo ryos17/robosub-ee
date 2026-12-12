@@ -134,7 +134,7 @@ Run long steps in tmux on lambda1 (sessions named `{gpu}_uwthr_<what>`).
 | `scripts/prepare.py`, `librispeech_list.py`, `train.py`, `evaluate.py`, `summarize_eval.py`, `make_results.py` | the pipeline above |
 | `scripts/fetch_librispeech.py` | downloads LibriSpeech |
 | `paper/` | `oceans2027_abstract.tex` (2 pages), `oceans2027_full.tex`, `facts.tex` (hand-written recording facts), `results.tex` and `fig_results.pdf` (generated), `refs.bib` |
-| `docs/` | design, plan, background notes, and the venue survey (`venues.md`, `venues.html`) |
+| `docs/` | design, plan, background notes, and the venue survey (`venues.md`, `venues.html`; rebuild with `python docs/venue_survey/build.py`) |
 | `tests/` | pytest suite |
 
 ## Session scripts and teleop
