@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Venues for the thruster-noise paper</title>
+<meta name="claude:search" content="A venue planner for a research paper on underwater speech recognition over AUV thruster noise. A Gantt-style chart shows each conference's submission deadline and the days it is held, over shaded university quarters, and each venue opens to show acceptance rate, difficulty, format and fit. Similar to a conference deadline tracker or call-for-papers calendar.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;700&family=Red+Hat+Text:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a lab's planning wall-chart, factual and calm.
+   IDEA: a Gantt chart pinned above the bench: submit here, travel there, school quarters behind it.
+   PICTURE: one row per venue, a diamond for the deadline, a solid bar for the days the conference is held, quarters shaded.
+   COLOUR and TYPE: oxford blue band, white panels, magenta for deadlines, teal for the conference itself; Red Hat Display + Text.
+   LAYOUT: title band with the chart, plan, then expandable venue cards with fit, difficulty and dates. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f6fb,#070f26);--panel:light-dark(#fff,#0e1a3a);--ink:light-dark(#0b1630,#e8ecf6);--mute:light-dark(#5a6683,#9aa6c4);--line:light-dark(#dfe4ef,#22305a);--band:#0b1f4b;--acc:#e0115f;--held:light-dark(#0f8b8d,#2cc6c8);--term:light-dark(#e9eefa,#13224a);--summer:light-dark(#fff4d9,#2e2610);--sel:light-dark(#eef1fa,#182a5c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,4.4vw,46px)}h2{font-size:24px;margin-bottom:14px}
+.band{padding:clamp(28px,4vw,56px) max(4vw,14px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--band);color:#fff}
+.top p{color:#c9d3ec;max-width:72ch;margin:12px 0 0}
+.meta{font-size:13px;color:#9fb0d8;margin-top:8px}
+.chart{background:var(--panel);color:var(--ink);border-radius:10px;margin-top:24px;padding:16px clamp(10px,2vw,22px) 12px}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--mute);margin-bottom:10px}
+.key b{font-weight:500;color:var(--ink)}
+.sw{display:inline-block;vertical-align:-2px;margin-right:6px}
+.sw.kd{width:11px;height:11px;background:var(--acc);transform:rotate(45deg)}
+.sw.kh{width:22px;height:9px;border-radius:5px;background:var(--held)}
+.sw.tm{width:18px;height:12px;background:var(--term);border:1px solid var(--line)}
+.sw.sm{width:18px;height:12px;background:var(--summer);border:1px solid var(--line)}
+.row{display:grid;grid-template-columns:minmax(0,17em) minmax(0,1fr);gap:10px;align-items:center}
+.axis .trk{height:34px;background:none;overflow:visible}
+.trk{position:relative;height:28px;overflow:hidden}
+.ml.st{transform:none;padding-left:3px;font-weight:600;color:var(--ink)}
+.tick{position:absolute;bottom:0;height:6px;width:1px;background:var(--mute)}.tick.sm{height:3px;opacity:.6}.tick b{position:absolute;bottom:4px;left:2px;font:400 10px "Red Hat Text";color:var(--mute)}
+.zm{display:inline-flex;align-items:center;gap:4px;margin-left:auto}.zm button{font:600 16px "Red Hat Text",sans-serif;min-width:36px;min-height:36px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);cursor:pointer}.zm button:disabled{opacity:.4;cursor:default}.zw{font-size:13px;min-width:9.5em;text-align:center;color:var(--ink)}
+.q{position:absolute;top:0;bottom:0}
+.q.t{background:var(--term)}.q.s{background:var(--summer)}
+.ql{position:absolute;top:0;font-size:12px;color:var(--mute);white-space:nowrap;padding-left:3px}
+.ml{position:absolute;bottom:0;font-size:12px;color:var(--mute);transform:translateX(-50%);white-space:nowrap}
+details.cv>summary{list-style:none}details.cv>summary::-webkit-details-marker{display:none}
+details.cv{border-radius:6px}details.cv[open]{background:var(--sel)}
+.vr{cursor:pointer;border-radius:6px;padding:2px 0}
+.cbody{padding:6px 10px 14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:10px 26px;font-size:14px}
+.cbody h3{font:600 12px "Red Hat Text",sans-serif;color:var(--mute);margin:0 0 2px}.cbody p{margin:0}.cbody .wide{grid-column:1/-1}.cbody a{color:inherit}
+.vr:hover,.vr:focus-visible{background:var(--sel)}
+.vr .nm{font-size:14px;line-height:1.2;font-weight:600}
+.vr .nm small{display:block;font-weight:400;color:var(--mute);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vr .nm .fd{font-weight:500;font-size:12px;color:var(--mute);white-space:nowrap}.vr .nm .pips{margin-left:6px}.vr .nm .pips i{width:7px;height:7px}
+.vr .bg{position:absolute;inset:0;pointer-events:none}
+.lnk{position:absolute;top:50%;height:2px;background:var(--line);transform:translateY(-50%)}
+.dl{position:absolute;top:50%;width:12px;height:12px;background:var(--acc);transform:translate(-50%,-50%) rotate(45deg)}
+.dl.est{background:transparent;border:2px dashed var(--acc)}
+.ac{position:absolute;top:50%;width:13px;height:13px;border-radius:50%;background:var(--ok,#f4c542);border:2px solid var(--bg2,#0d1b3d);transform:translate(-50%,-50%);z-index:2}.ac.est{background:transparent;border:2px dashed var(--ok,#f4c542)}
+.sw.ka{width:11px;height:11px;border-radius:50%;background:#f4c542}
+.gb{font-size:11px;font-weight:600;padding:0 5px;border-radius:4px;margin-left:4px;white-space:nowrap}.gb.ok{background:#1f6b4a;color:#d8ffe9}.gb.tight{background:#6b5a1f;color:#fff4c8}.gb.nog{background:#5a2330;color:#ffd6de}.gb.unk{background:#333c55;color:#c9d2ea}
+.hd{position:absolute;top:50%;height:12px;min-width:6px;border-radius:6px;background:var(--held);transform:translateY(-50%)}
+.hd.est{background:transparent;border:2px dashed var(--held);min-width:10px}
+.now{position:absolute;top:0;bottom:0;width:2px;background:var(--acc);opacity:.6}
+.plan ol{margin:0;padding-left:1.2em;max-width:82ch}.plan li{margin:0 0 10px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:clamp(12px,2vw,24px)}
+.ctl{display:flex;position:sticky;top:0;z-index:2;background:var(--panel);padding:6px 0;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.ctl input,.ctl select{font:16px "Red Hat Text",sans-serif;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)}
+.ctl input{flex:1 1 200px}
+:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+.cnt{font-size:13px;color:var(--mute)}
+.grp{margin:26px 0 8px;font-size:20px}
+details.v{border-top:1px solid var(--line)}
+details.v[open]{background:light-dark(#fafbfe,#0b1531)}
+details.v>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:2.4em minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr) minmax(0,8.5em) 1.2em;gap:10px;align-items:center;padding:12px 6px;min-height:44px}
+details.v>summary::-webkit-details-marker{display:none}
+summary .fit{font:700 20px "Red Hat Display",sans-serif;text-align:right}
+summary .fit.hi{color:var(--acc)}
+summary .t1{font-weight:600}summary .t1 small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+summary .dd{font-size:14px}summary .dd small{display:block;color:var(--mute);font-size:12px}
+summary .chev{color:var(--mute);transition:transform .2s}
+details[open] .chev{transform:rotate(90deg)}
+.pips{display:inline-flex;gap:3px;vertical-align:-1px}.pips i{width:10px;height:10px;border-radius:2px;background:var(--line)}.pips i.on{background:var(--ink)}
+.diff{font-size:13px;white-space:nowrap}.diff small{display:block;color:var(--mute);font-size:12px;white-space:normal}
+.badge{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;white-space:nowrap;margin-top:2px}
+.badge.t{background:var(--term)}.badge.s{background:var(--summer)}.badge.b{border:1px solid var(--line)}
+.body{padding:4px 6px 18px calc(2.4em + 16px);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px 28px;font-size:15px}
+.body h3{font:600 13px "Red Hat Text",sans-serif;color:var(--mute);margin:0 0 2px}
+.body p{margin:0}
+.body .wide{grid-column:1/-1}
+.st{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;border:1px solid var(--line)}
+.st.confirmed{background:light-dark(#e3f4ea,#12331f);border-color:transparent}
+.st.corrected{background:light-dark(#fff1d6,#3a2a08);border-color:transparent}
+.body a{color:inherit}
+.empty{color:var(--mute);padding:20px 0}
+footer{font-size:13px;color:var(--mute)}
+@media(max-width:700px){.row{grid-template-columns:minmax(0,1fr)}.axis .nm{display:none}.vr .nm{order:-1}.ml.odd{display:none}
+details.v>summary{grid-template-columns:2em minmax(0,1fr) 1.2em;grid-template-areas:"f n c" ". d c" ". h c" ". x c"}
+summary .fit{grid-area:f}summary .t1{grid-area:n}summary .dd.a{grid-area:d}summary .dd.b{grid-area:h}summary .diff{grid-area:x}summary .chev{grid-area:c}
+.body{padding-left:8px}}
+@media(prefers-reduced-motion:reduce){summary .chev{transition:none}}
+</style>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+<h1>Where to send the thruster paper</h1>
+<div class="meta"><!--COUNTS--> · 10 Dec 2026 · click a row for details</div>
+<div class="chart"><div class="ctl">
+<input id="q" type="search" placeholder="Search" aria-label="Search venues">
+<select id="g" aria-label="Community"><option value="">All fields</option></select>
+<select id="fit" aria-label="Minimum fit"><option value="1">Any fit</option><option value="3" selected>Fit 3+</option><option value="4">Fit 4+</option><option value="5">Fit 5</option></select>
+<select id="when" aria-label="When held"><option value="">Any time</option><option value="t">In a quarter</option><option value="ts">Quarter or summer</option><option value="g">Grant OK</option><option value="gt">Grant OK or tight</option></select>
+<select id="sort" aria-label="Sort"><option value="dl">By deadline</option><option value="fit">By fit</option><option value="easy">Easiest first</option></select>
+<span class="cnt" id="cnt"></span>
+</div><div id="chart"></div></div>
+</div></header>
+
+
+<script>
+{
+const D=/*DATA*/, G=/*GROUPS*/, Q=/*QUARTERS*/;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const ut=s=>{const [y,m,d]=s.split('-').map(Number);return Date.UTC(y,m-1,d)};
+const DMIN=ut('2026-12-01'),DMAX=ut('2028-07-01'),ZL=[19,12,6,3];
+const addM=(t,n)=>{const d=new Date(t);return Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+n,1)};
+let zi=0,T0=DMIN,T1=addM(T0,ZL[0]);
+const inR=s=>s&&ut(s)>=DMIN&&ut(s)<DMAX;
+const pct=s=>(ut(s)-T0)/(T1-T0)*100;
+const fd=s=>{if(!s)return'';const [y,m,d]=s.split('-').map(Number);return `${d} ${MS[m-1]} ${y}`};
+const fs=s=>{if(!s)return'';const [y,m,d]=s.split('-').map(Number);return `${d} ${MS[m-1]}${y===2027?'':' ’'+String(y).slice(2)}`};
+const frs=(a,b)=>!a?'':(!b||a===b)?fs(a):(a.slice(0,7)===b.slice(0,7)?`${+a.slice(8)}–${fs(b)}`:`${fs(a)} – ${fs(b)}`);
+const fr=(a,b)=>!a?'':(!b||a===b)?fd(a):(a.slice(0,7)===b.slice(0,7)?`${+a.slice(8)}–${fd(b)}`:`${fd(a)} – ${fd(b)}`);
+const now=new Date(),today=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
+const W={t:'quarter',s:'summer',b:'break'};
+const pips=n=>`<span class="pips" aria-label="difficulty ${n} of 5">${[1,2,3,4,5].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}</span>`;
+// chart
+const C=document.getElementById('chart');
+const iso=t=>new Date(t).toISOString().slice(0,10);
+const qband=lab=>Q.map(q=>{const a=Math.max(pct(q.a),0),b=Math.min(pct(q.b),100);if(b<=0||a>=100)return'';return `<span class="q ${q.k==='s'?'s':'t'}" style="left:${a}%;width:${b-a}%"></span>`+(lab?`<span class="ql" style="left:${a}%">${esc(q.n)}</span>`:'')}).join('');
+function axis(){const ms=[];for(let t=T0;t<T1;t=addM(t,1))ms.push(t);const sp=ZL[zi];
+ const lab=ms.map((t,i)=>{const d=new Date(t),m=d.getUTCMonth(),y=d.getUTCFullYear();const mid=iso(t+14*864e5);
+  let s=`<span class="ml${sp>12&&i%2?' odd':''}${sp<=3?' st':''}" style="left:${pct(sp<=3?iso(t):mid)}%">${MS[m]}${(m===0||i===0)?` ’${String(y).slice(2)}`:''}</span>`;
+  if(sp<=6)s+=`<span class="tick" style="left:${pct(iso(t))}%"></span>`;
+  if(sp<=3)for(const dd of [8,15,22])s+=`<span class="tick sm" style="left:${pct(iso(t+(dd-1)*864e5))}%"><b>${dd}</b></span>`;
+  return s}).join('');
+ return `<div class="row axis"><div class="nm"></div><div class="trk">${qband(true)}${lab}</div></div>`}
+let LAST=[];
+function zoom(dz,pan){if(dz){zi=Math.max(0,Math.min(ZL.length-1,zi+dz))}
+ if(pan)T0=addM(T0,pan*Math.max(1,Math.round(ZL[zi]/3)));
+ if(dz===0&&!pan){zi=0;T0=DMIN}
+ T1=addM(T0,ZL[zi]);if(T1>DMAX){T1=DMAX;T0=addM(T1,-ZL[zi])}if(T0<DMIN){T0=DMIN;T1=addM(T0,ZL[zi])}
+ drawChart(LAST)}
+function drawChart(F){LAST=F;
+const rows=F;
+if(!rows.length){C.innerHTML='<p class="empty">No venue matches the filters.</p>';return}
+const open=new Set([...C.querySelectorAll('details[open]')].map(d=>d.dataset.id));
+const win=`${MS[new Date(T0).getUTCMonth()]} ’${String(new Date(T0).getUTCFullYear()).slice(2)} – ${MS[new Date(addM(T1,-1)).getUTCMonth()]} ’${String(new Date(addM(T1,-1)).getUTCFullYear()).slice(2)}`;
+C.innerHTML=`<div class="key"><span><i class="sw kd"></i><b>Deadline</b></span><span><i class="sw ka"></i><b>Decision</b></span><span><i class="sw kh"></i><b>Held</b></span><span><i class="sw tm"></i>Quarter</span><span><i class="sw sm"></i>Summer</span><span style="color:var(--acc)">│ today</span>
+<span class="zm" role="group" aria-label="Zoom calendar"><button type="button" data-z="pl" aria-label="Earlier">‹</button><button type="button" data-z="out" aria-label="Zoom out"${zi===0?' disabled':''}>−</button><span class="zw">${win}</span><button type="button" data-z="in" aria-label="Zoom in"${zi===ZL.length-1?' disabled':''}>+</button><button type="button" data-z="pr" aria-label="Later">›</button><button type="button" data-z="all">All</button></span></div>`+axis()+
+rows.map(x=>{const a=x.dl?pct(x.dl):null,b=x.es?pct(x.es):null,e=x.ee?pct(x.ee):b;
+ const lk=(a!=null&&b!=null)?`<span class="lnk" style="left:${Math.min(a,b)}%;width:${Math.abs(b-a)}%"></span>`:'';
+ return `<details class="cv" data-id="${esc(x.id)}"${open.has(x.id)?' open':''}><summary class="row vr"><div class="nm">${esc(x.n)} <span class="fd">fit ${x.fit} · diff ${x.df}/5</span>${x.gr?`<span class="gb ${x.gr==='?'?'unk':x.gr==='no'?'nog':x.gr}">${{ok:'grant ✓',tight:'grant tight',no:'no grant','?':'grant ?'}[x.gr]}</span>`:''}<small>${esc(x.pl)} · ${esc(x.th)}</small></div><div class="trk"><span class="bg">${qband(false)}</span><span class="now" style="left:${pct(today)}%"></span>${lk}${b!=null?`<span class="hd${x.ese?' est':''}" style="left:${b}%;width:${Math.max(e-b,.4)}%" title="Held ${esc(fr(x.es,x.ee))}"></span>`:''}${x.nt&&inR(x.nt)?`<span class="ac${x.nte?' est':''}" style="left:${pct(x.nt)}%" title="Decision ${esc(fd(x.nt))}"></span>`:''}${a!=null?`<span class="dl${x.dle?' est':''}" style="left:${a}%" title="Deadline ${esc(fd(x.dl))}"></span>`:''}</div></summary>${body(x)}</details>`}).join('');
+}
+C.addEventListener('click',e=>{const b=e.target.closest('.zm button');if(!b)return;e.preventDefault();const z=b.dataset.z;if(z==='in')zoom(1);else if(z==='out')zoom(-1);else if(z==='pl')zoom(null,-1);else if(z==='pr')zoom(null,1);else zoom(0)});
+const gs=document.getElementById('g');gs.innerHTML+=G.map(([k,n])=>`<option value="${esc(k)}">${esc(n)}</option>`).join('');
+const $=id=>document.getElementById(id);
+const ctl=['q','g','fit','when','sort'];
+try{const s=JSON.parse(localStorage.getItem('venueFilters3')||'{}');ctl.forEach(k=>{if(s[k]!=null)$(k).value=s[k]})}catch(e){}
+function body(x){return `<div class="cbody">
+<div><h3>Dates</h3><p>${x.dl?'Submit '+fd(x.dl)+(x.dle?' (est.)':''):'Deadline: see below'}${x.nt?'<br>Decision '+fd(x.nt)+(x.nte?' (est.)':''):''}${x.es?'<br>Held '+fr(x.es,x.ee)+(x.ese?' (est.)':'')+(x.w?' · '+W[x.w]:''):''}</p></div>
+<div><h3>UAR grant</h3><p>${esc(x.grt)}${x.ntxt?'<br><small>'+esc(x.ntxt)+'</small>':''}</p></div>
+<div><h3>Fit · type</h3><p>${x.fit}/5 · ${esc(x.k)} · ${esc(x.pl)}</p></div>
+<div><h3>Acceptance${x.df?' · difficulty '+x.df+'/5':''}</h3><p>${esc(x.acc||'No data.')}</p></div>
+<div><h3>Deadline</h3><p>${esc(x.dtxt)}</p></div>
+<div><h3>Format</h3><p>${esc(x.f)}</p></div>
+<div><h3>Proceedings</h3><p>${esc(x.arch)}</p></div>
+<div><h3>Same work elsewhere?</h3><p>${esc(x.dual)}</p></div>
+<div><h3>Student cost</h3><p>${esc(x.cost)}</p></div>
+<div><h3>In person</h3><p>${esc(x.inp)}</p></div>
+<div class="wide"><h3>Catch</h3><p>${esc(x.why)}</p></div>
+<div class="wide"><p><a href="${esc(x.u)}">Official site</a> · <span class="st ${esc(x.s)}">${esc(x.s)}</span></p></div>
+</div>`}
+function render(){
+ const term=$('q').value.trim().toLowerCase(),f=+$('fit').value,g=$('g').value,w=$('when').value,so=$('sort').value;
+ try{localStorage.setItem('venueFilters3',JSON.stringify(Object.fromEntries(ctl.map(k=>[k,$(k).value]))))}catch(e){}
+ let r=D.filter(x=>x.fit>=f&&(!g||x.g===g)&&(!w||(w==='g'?x.gr==='ok':w==='gt'?(x.gr==='ok'||x.gr==='tight'):w==='t'?x.w==='t':(x.w==='t'||x.w==='s')))&&(!term||[x.n,x.full,x.k,x.e,x.dtxt,x.f,x.why,x.acc,x.arch,x.dual,x.cost,x.inp].join(' ').toLowerCase().includes(term)));
+ const cmp={fit:(a,b)=>b.fit-a.fit||(a.dl||'9').localeCompare(b.dl||'9'),dl:(a,b)=>(a.dl||a.es||'9').localeCompare(b.dl||b.es||'9')||b.fit-a.fit,easy:(a,b)=>(a.df||9)-(b.df||9)||b.fit-a.fit}[so];
+ r.sort(cmp);
+ $('cnt').textContent=`${r.length} of ${D.length} shown`;
+ drawChart(r);
+}
+ctl.forEach(k=>$(k).addEventListener('input',render));
+render();
+}
+</script>
+</body>
+</html>

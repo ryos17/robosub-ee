@@ -1,0 +1,50 @@
+# S2 of the thruster study (plan Task 4.3): full fine-tune of the URGENT-2025
+# TF-GridNet (kohei0209/tfgridnet_urgent25, 8.5M params) on ThrusterPairs at 16 kHz.
+# Loss -SI-SDR + 0.5 multi-resolution STFT magnitude L1 (uwse/adapters/tfgridnet.py).
+# Checkpoint selection: best real-dev SI-SDR (train-side L1/L2 cuts, 35 x 2 x 4,
+# against the lag-shifted clean-take cut; uwse/thruster/devset.py). No test-side audio.
+# Output: runs/s2_tfgridnet_thruster/best.pt (adapter state dict, load with
+# build("tfgridnet_urgent25").load_pretrained(); .load_checkpoint(path)).
+# Launch (lambda1): CUDA_VISIBLE_DEVICES=1 python scripts/train.py --config configs/s2_tfgridnet_thruster.yaml
+run_name: s2_tfgridnet_thruster
+seed_suffix: false
+condition: S2
+task: se
+adapter:
+  name: tfgridnet_urgent25
+data:
+  kind: thruster
+  file_list: data/librispeech_train.jsonl   # train-clean-100 + 360 (scripts/librispeech_list.py)
+  prepared: data/prepared                   # irs/ch{0..3}.wav, noise/{L1,L2}_ch{c}.wav
+  n_train_items: 1000000
+  snr_range: [-15.0, 5.0]                   # dB, 300-8000 Hz, speech-active
+  level_dbfs_range: [-35.0, -15.0]
+  ir_stretch: 0.02
+  max_utt_s: null
+dev:
+  levels: [L1, L2]
+  channels: all          # 280 items
+  max_items: null
+  smoke_items: 16
+train:
+  out_dir: runs
+  lr: 1.0e-4
+  betas: [0.9, 0.999]
+  weight_decay: 1.0e-4
+  warmup_steps: 1000
+  max_steps: 30000
+  grad_clip: 5.0
+  param_mode: full
+  segment_s: 4.0
+  batch_size: 4           # batch 8 OOMs a 48 GB card (bf16); 4 uses 22.8 GB
+  accum_steps: 2          # 4 x 2 x 4 s = 32 s of audio per step (= batch 8 x 4 s)
+  # smoke on RTX 6000 Ada: 30 audio s / compute s -> 1.07 s/step, 30k steps ~ 8.9 h + evals
+  amp: true
+  amp_dtype: bf16
+  eval_every: 1000
+  patience: 8
+  log_every: 50
+  ckpt_every: 1000
+  num_workers: 8
+  val_num_workers: 0
+seeds: [0]
